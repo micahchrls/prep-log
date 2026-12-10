@@ -50,6 +50,7 @@ Run all of them before reporting any task complete, and paste the output. If a t
 - Boost owns the generated guidelines block at the end of this file and replaces it on `php artisan boost:update`. Edit above it, never inside it, and never write its opening tag elsewhere in this file: Boost's regex would swallow everything from there to the closing tag.
 - Boost's files (`AGENTS.md`, `.claude/skills/`, `.mcp.json`, `boost.json`) are generated and gitignored; only `CLAUDE.md`, `.claude/settings.json` and `.claude/hooks/` are tracked. After a fresh clone run `php artisan boost:update` (composer also runs it after `composer update`).
 - Run Vite+ (`npm run check`) only inside this repo's own git checkout: outside one, the studio's `projects/*` ignore rule hides every file and it fails with "Expected at least one target file".
+- Vite+ formats Markdown and JSON too: after writing files under `intent/` or `docs/`, run `npm run check:fix`, or CI's `npm run check` fails.
 
 <laravel-boost-guidelines>
 === foundation rules ===
