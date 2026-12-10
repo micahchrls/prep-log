@@ -33,9 +33,9 @@ Run all of them before reporting any task complete, and paste the output. If a t
 ## Studio workflow
 
 - Every change has a folder `intent/<slug>/` at the repo root, the source of truth for what was asked and decided. GitHub issues only link to it.
-  - Feature: `intent.md` (`/studio:to-intent`) and `spec.md` (`/studio:to-spec`) merge together in a planning PR; then one `plan-<issue>.md` per ticket.
-  - Small change: `intent/<issue>-<slug>/plan.md` with the acceptance criteria at its top.
-  - Spike: no folder.
+    - Feature: `intent.md` (`/studio:to-intent`) and `spec.md` (`/studio:to-spec`) merge together in a planning PR; then one `plan-<issue>.md` per ticket.
+    - Small change: `intent/<issue>-<slug>/plan.md` with the acceptance criteria at its top.
+    - Spike: no folder.
 - superpowers skills save specs and plans in that folder, never in `docs/superpowers/`.
 - Sessions start in plan mode, which blocks file edits. Leave it (`Shift+Tab`) before `/studio:grill-with-docs`, `/studio:to-intent`, `/studio:to-spec`, `/studio:architecture` or `/studio:to-tickets`: they write files. A plan names the files that change, the order, the risks, and the tests that prove it, citing the spec's R-numbers. Commit the approved plan on the ticket branch; if the work departs from it, update the plan in the same commit.
 - Work happens on a branch per ticket (`<issue-number>-<slug>`), never directly on `main`. Open a PR; CI must be green before merge.
