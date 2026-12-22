@@ -44,6 +44,7 @@ class StartGoal
             $today = $user->profile->today();
             $target = StartingTarget::for($type, $body, $user->ownMaintenance($body));
 
+            $user->activeGoal()->first()?->expireSuggestion();
             $user->activeGoal()->update(['ended_on' => $today->toDateString()]);
 
             $goal = $user->goals()->create([

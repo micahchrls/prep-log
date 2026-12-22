@@ -11,7 +11,8 @@ import type {
 } from '@/components/check-in-result';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
-import { TargetFigures } from '@/components/target-figures';
+import { Suggestion } from '@/components/suggestion';
+import type { Decision } from '@/components/suggestion';
 import type { TargetFiguresData } from '@/components/target-figures';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -23,11 +24,14 @@ import { store } from '@/routes/check-ins';
 
 type SavedCheckIn = {
     id: number;
+    goal: GoalType;
     date: string;
     result: CheckInResultName;
     reasons: string[];
     figures: CheckInFigures;
     suggestion: TargetFiguresData | null;
+    decision: Decision | null;
+    decidedOn: string | null;
 };
 
 type Props = {
@@ -39,6 +43,8 @@ type Props = {
     fastLoss: { weeklyRate: number; isBelowTarget: boolean } | null;
     unjudged: { result: CheckInResultName; reasons: string[] } | null;
     latest: SavedCheckIn | null;
+    /** The other judged ones, of every goal, newest first. */
+    history: SavedCheckIn[];
 };
 
 export default function CheckIn({
@@ -48,6 +54,7 @@ export default function CheckIn({
     fastLoss,
     unjudged,
     latest,
+    history,
 }: Props) {
     return (
         <>
@@ -119,6 +126,7 @@ export default function CheckIn({
                     )}
                 </section>
                 {latest && <Latest checkIn={latest} />}
+                {history.length > 0 && <History checkIns={history} />}
             </div>
         </>
     );
@@ -170,27 +178,54 @@ function Latest({ checkIn }: { checkIn: SavedCheckIn }) {
                     {resultNames[checkIn.result]}
                 </h3>
             </div>
+            <Details checkIn={checkIn} />
+        </section>
+    );
+}
+
+function Details({ checkIn }: { checkIn: SavedCheckIn }) {
+    return (
+        <>
             <Reasons reasons={checkIn.reasons} />
             {checkIn.suggestion && (
-                <div className="grid gap-2 rounded-md border p-3">
-                    <h4 className="text-sm font-medium">
-                        Suggested daily target
-                    </h4>
-                    <TargetFigures target={checkIn.suggestion} />
-                    <p className="text-sm text-muted-foreground">
-                        Your target hasn&apos;t changed. To use this one, set it
-                        under{' '}
-                        <Link
-                            href={goalPage()}
-                            className="underline underline-offset-4"
-                        >
-                            Goal
-                        </Link>
-                        .
-                    </p>
-                </div>
+                <Suggestion
+                    checkInId={checkIn.id}
+                    suggestion={checkIn.suggestion}
+                    decision={checkIn.decision}
+                    decidedOn={checkIn.decidedOn}
+                />
             )}
             <FiguresUsed figures={checkIn.figures} />
+        </>
+    );
+}
+
+function History({ checkIns }: { checkIns: SavedCheckIn[] }) {
+    return (
+        <section className="grid gap-3">
+            <h3 className="font-medium">Earlier check-ins</h3>
+            <ul className="divide-y rounded-md border">
+                {checkIns.map((checkIn) => (
+                    <li key={checkIn.id}>
+                        <details>
+                            <summary className="cursor-pointer rounded-md px-3 py-2 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                                <span className="font-medium">
+                                    {resultNames[checkIn.result]}
+                                </span>
+                                <span className="block text-muted-foreground">
+                                    {formatDate(checkIn.date)},{' '}
+                                    {goalNames[checkIn.goal].toLowerCase()} goal
+                                    {checkIn.decision &&
+                                        `, ${checkIn.decision}`}
+                                </span>
+                            </summary>
+                            <div className="grid gap-3 px-3 pb-3">
+                                <Details checkIn={checkIn} />
+                            </div>
+                        </details>
+                    </li>
+                ))}
+            </ul>
         </section>
     );
 }
