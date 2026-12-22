@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Casts\DateOnly;
 use App\Enums\ActivityLevel;
 use App\Enums\Formula;
+use App\Guidance\BodyFigures;
 use Carbon\CarbonImmutable;
 use Database\Factories\ProfileFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -44,6 +45,28 @@ class Profile extends Model
     public function today(): CarbonImmutable
     {
         return self::todayIn($this->timezone);
+    }
+
+    /**
+     * The lowest calorie target this person may have.
+     */
+    public function calorieFloor(): int
+    {
+        return $this->formula->calorieFloor();
+    }
+
+    /**
+     * What targets are worked out from today, at a given weight.
+     */
+    public function bodyFigures(float $weightKg): BodyFigures
+    {
+        return new BodyFigures(
+            $this->formula,
+            $this->activity_level,
+            $this->height_cm,
+            (int) $this->date_of_birth->diffInYears($this->today()),
+            $weightKg,
+        );
     }
 
     /**

@@ -3,6 +3,7 @@
 use App\Http\Controllers\FoodEntryController;
 use App\Http\Controllers\GoalController;
 use App\Http\Controllers\SetupController;
+use App\Http\Controllers\TargetController;
 use App\Http\Controllers\TodayController;
 use App\Http\Controllers\TrendsController;
 use App\Http\Controllers\WeighInController;
@@ -28,6 +29,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         Route::get('goal', [GoalController::class, 'show'])->name('goal');
         Route::post('goals', [GoalController::class, 'store'])->name('goals.store');
+        Route::post('targets', [TargetController::class, 'store'])->name('targets.store');
 
         Route::resource('weigh-ins', WeighInController::class)->only(['store', 'update', 'destroy']);
         Route::resource('food-entries', FoodEntryController::class)->only(['store', 'update', 'destroy']);

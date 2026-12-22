@@ -12,19 +12,25 @@ final readonly class StartingTarget
     private function __construct(
         public GoalType $goal,
         public BodyFigures $body,
+        public ?OwnMaintenance $ownMaintenance,
         public Macros $macros,
         public bool $raisedToFloor,
     ) {}
 
-    public static function for(GoalType $goal, BodyFigures $body): self
+    /**
+     * Maintenance comes from the person's own logs when they hold enough data, otherwise from the formula.
+     */
+    public static function for(GoalType $goal, BodyFigures $body, ?OwnMaintenance $ownMaintenance = null): self
     {
         $rule = Rules::STARTING_TARGETS[$goal->value];
-        $wanted = $body->maintenanceCalories() * (100 + $rule['caloriesChange']) / 100;
+        $maintenance = $ownMaintenance->calories ?? $body->maintenanceCalories();
+        $wanted = $maintenance * (100 + $rule['caloriesChange']) / 100;
         $calories = max($wanted, $body->calorieFloor());
 
         return new self(
             $goal,
             $body,
+            $ownMaintenance,
             Macros::fit(
                 calories: $calories,
                 protein: $body->referenceWeightKg() * $rule['proteinPerKg'],
@@ -38,7 +44,7 @@ final readonly class StartingTarget
     /**
      * The figures to show and keep as an explanation.
      *
-     * @return array<string, bool|float|int>
+     * @return array<string, bool|float|int|string>
      */
     public function workings(): array
     {
@@ -48,7 +54,14 @@ final readonly class StartingTarget
             'weightKg' => round($this->body->weightKg, 1),
             'restingCalories' => (int) round($this->body->restingCalories()),
             'activityFactor' => $this->body->activityFactor(),
-            'maintenanceCalories' => (int) round($this->body->maintenanceCalories()),
+            'formulaCalories' => (int) round($this->body->maintenanceCalories()),
+            'maintenanceFrom' => $this->ownMaintenance === null ? 'formula' : 'logs',
+            'maintenanceCalories' => (int) round($this->ownMaintenance->calories ?? $this->body->maintenanceCalories()),
+            ...$this->ownMaintenance === null ? [] : [
+                'averageCalories' => (int) round($this->ownMaintenance->averageCalories),
+                'weightChangeKg' => round($this->ownMaintenance->weightChangeKg, 2),
+                'maintenanceLimited' => $this->ownMaintenance->limited,
+            ],
             'caloriesChange' => $rule['caloriesChange'],
             'calorieFloor' => $this->body->calorieFloor(),
             'raisedToFloor' => $this->raisedToFloor,
