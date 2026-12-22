@@ -15,6 +15,8 @@ final readonly class StartingTarget
         public ?OwnMaintenance $ownMaintenance,
         public Macros $macros,
         public bool $raisedToFloor,
+        /** Whether a cut was raised to its limit instead, because that is above the floor. */
+        public bool $raisedToCutLimit,
     ) {}
 
     /**
@@ -25,7 +27,8 @@ final readonly class StartingTarget
         $rule = Rules::STARTING_TARGETS[$goal->value];
         $maintenance = $ownMaintenance->calories ?? $body->maintenanceCalories();
         $wanted = $maintenance * (100 + $rule['caloriesChange']) / 100;
-        $calories = max($wanted, $body->calorieFloor());
+        $lowest = $body->lowestCalories($goal);
+        $calories = max($wanted, $lowest);
 
         return new self(
             $goal,
@@ -37,7 +40,8 @@ final readonly class StartingTarget
                 fat: $calories * Rules::STARTING_FAT_SHARE / 9,
                 referenceWeightKg: $body->referenceWeightKg(),
             ),
-            raisedToFloor: $wanted < $body->calorieFloor(),
+            raisedToFloor: $wanted < $lowest && $lowest === $body->calorieFloor(),
+            raisedToCutLimit: $wanted < $lowest && $lowest > $body->calorieFloor(),
         );
     }
 
@@ -65,6 +69,8 @@ final readonly class StartingTarget
             'caloriesChange' => $rule['caloriesChange'],
             'calorieFloor' => $this->body->calorieFloor(),
             'raisedToFloor' => $this->raisedToFloor,
+            'cutLimit' => $this->body->cutLimit(),
+            'raisedToCutLimit' => $this->raisedToCutLimit,
             'proteinPerKg' => $rule['proteinPerKg'],
             'referenceWeightKg' => round($this->body->referenceWeightKg(), 1),
         ];

@@ -56,12 +56,12 @@ it('saves a judged check-in with its figures, reasons and suggestion', function 
         ->and($checkIn->figures['lastWeekKg'])->toEqual(80)
         ->and($checkIn->figures['target']['calories'])->toBe(2000)
         ->and($checkIn->reasons)->not->toBeEmpty()
-        ->and($checkIn->calories)->toBe(1752)
+        ->and($checkIn->calories)->toBe(1968)
         ->and($checkIn->protein)->toBe(150);
 
     $this->get(route('check-in'))->assertInertia(fn (AssertableInertia $page) => $page
         ->where('latest.result', 'lower')
-        ->where('latest.suggestion.calories', 1752)
+        ->where('latest.suggestion.calories', 1968)
         ->where('nextOn', '2026-04-05'));
 });
 

@@ -4,6 +4,7 @@ namespace App\Guidance;
 
 use App\Enums\ActivityLevel;
 use App\Enums\Formula;
+use App\Enums\GoalType;
 
 /**
  * The body details that targets are worked out from.
@@ -62,6 +63,23 @@ final readonly class BodyFigures
     public function calorieFloor(): int
     {
         return $this->formula->calorieFloor();
+    }
+
+    /**
+     * The calories a cut may go down to, by the formula's maintenance and never by the person's logs.
+     */
+    public function cutLimit(): int
+    {
+        // Rounded first, so that a stray 0.0000001 doesn't add a calorie.
+        return (int) ceil(round($this->maintenanceCalories() * (1 - Rules::LARGEST_CUT), 6));
+    }
+
+    /**
+     * The lowest target Prep Log works out for a goal. One set by hand may go down to the calorie floor.
+     */
+    public function lowestCalories(GoalType $goal): int
+    {
+        return $goal === GoalType::Cut ? max($this->calorieFloor(), $this->cutLimit()) : $this->calorieFloor();
     }
 
     private function weightAtBmi(float $bmi): float

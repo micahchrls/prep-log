@@ -122,7 +122,7 @@ it('sizes a change to the gap', function (GoalType $goal, float $rate, float $we
     '177 rounds to 175 more on a cut' => [GoalType::Cut, -1.01, 62, new Macros(150, 259, 60)],
     '177 rounds to 175 fewer on a cut' => [GoalType::Cut, -0.49, 62, new Macros(150, 172, 60)],
     'at least 100' => [GoalType::Bulk, 0.24, 50, new Macros(150, 240, 60)],
-    'at most 250' => [GoalType::Cut, 0.5, 80, new Macros(150, 153, 60)],
+    'at most 250, but not below the cut limit of 1,966' => [GoalType::Cut, 0.5, 80, new Macros(150, 207, 60)],
 ]);
 
 it('changes recomp and maintenance by 100', function (GoalType $goal) {
@@ -143,11 +143,11 @@ it('never suggests less than the calorie floor', function (int $carbs, int $fat,
 
     $result === CheckInResult::AtFloor
         ? expect($outcome->suggestion)->toBeNull()
-        : expect($outcome->suggestion->calories())->toBeBetween(1500, 1504);
+        : expect($outcome->suggestion->calories())->toBeBetween(1966, 1970);
 })->with([
     'on the floor' => [120, 47, CheckInResult::AtFloor], // 1,503 kcal
     '25 above it' => [130, 45, CheckInResult::AtFloor], // 1,525 kcal
-    '26 above it' => [128, 46, CheckInResult::Lower], // 1,526 kcal
+    '26 above the cut limit of 1,966' => [213, 60, CheckInResult::Lower], // 1,992 kcal
 ]);
 
 it('never suggests fewer calories below a BMI of 18.5', function (GoalType $goal, float $rate, float $startingWeightKg) {

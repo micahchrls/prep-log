@@ -16,6 +16,9 @@ export type Workings = {
     caloriesChange: number;
     calorieFloor: number;
     raisedToFloor: boolean;
+    /** Missing on targets saved before cuts had a limit. */
+    cutLimit?: number;
+    raisedToCutLimit?: boolean;
     proteinPerKg: number;
     referenceWeightKg: number;
 };
@@ -85,6 +88,8 @@ export function TargetWorkings({
                     kcal.
                     {workings.raisedToFloor &&
                         ` That is below the lowest target Prep Log sets, so it was raised to ${formatWhole(workings.calorieFloor)} kcal.`}
+                    {workings.raisedToCutLimit &&
+                        ` That is more than 30% below what the formula gives, so it was raised to ${formatWhole(workings.cutLimit ?? 0)} kcal, the lowest Prep Log sets for a cut.`}
                 </li>
                 <li>
                     Protein starts at {workings.proteinPerKg} g per kg of{' '}
