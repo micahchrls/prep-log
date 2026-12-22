@@ -76,16 +76,16 @@ it('raises a cut from very low logs to the limit and explains it', function () {
 });
 
 it('never lowers or changes a target below the limit in a check-in', function () {
-    // The limit for this person is 1,952 kcal.
-    $user = steadyEater(80, 1500);
-    $goal = onCut($user, new Macros(120, 138, 52));
+    // The limit for this person is 1,952 kcal, and the calorie floor 1,500.
+    $user = steadyEater(80, 1700);
+    $goal = onCut($user, new Macros(120, 188, 52));
 
     $this->actingAs($user)->post(route('check-ins.store'))->assertSessionHasNoErrors();
 
     $checkIn = $goal->checkIns()->sole();
     expect($checkIn->result)->toBe(CheckInResult::AtFloor)
         ->and($checkIn->suggestion())->toBeNull()
-        ->and($goal->targets()->sole()->calories)->toBe(1500);
+        ->and($goal->targets()->sole()->calories)->toBe(1700);
 });
 
 it('still lets a cut be set by hand down to the calorie floor', function () {
