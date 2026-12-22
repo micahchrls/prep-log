@@ -68,4 +68,12 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     {
         return $this->hasMany(WeighIn::class);
     }
+
+    /**
+     * @return HasMany<FoodEntry, $this>
+     */
+    public function foodEntries(): HasMany
+    {
+        return $this->hasMany(FoodEntry::class);
+    }
 }
