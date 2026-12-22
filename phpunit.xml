@@ -33,6 +33,8 @@
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
         <env name="REGISTRATION_ALLOWED_EMAILS" value="test@example.com" force="true"/>
+        <env name="ANTHROPIC_API_KEY" value="" force="true"/>
+        <server name="ANTHROPIC_API_KEY" value=""/>
         <server name="REGISTRATION_ALLOWED_EMAILS" value="test@example.com"/>
     </php>
 </phpunit>

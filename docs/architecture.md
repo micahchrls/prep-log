@@ -33,12 +33,12 @@ flowchart LR
   web -- "chat and draft requests over HTTPS (planned)" --> ai[Anthropic API]
 ```
 
-| Container    | Tech                                        | Responsibility                                                                                         | Decided in                                                           |
-| :----------- | :------------------------------------------ | :----------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------- |
-| Browser UI   | React 19, Inertia 3, TypeScript, Tailwind 4 | Screens and forms; charts with Recharts                                                                | Starter kit; charts in the spec                                      |
-| Web app      | PHP 8.5, Laravel 13, Fortify                | Sign-in, settings, weigh-ins, food, lifts, measurements, goals, targets and check-ins; coach (planned) | Starter kit; [ADR 0001](adr/0001-rules-set-targets-not-the-coach.md) |
-| PostgreSQL   | PostgreSQL 17                               | All records, plus sessions, cache and the job queue                                                    | Project set-up                                                       |
-| Queue worker | Laravel queue, started by the dev command   | Runs background jobs. The app has none, and the MVP adds none.                                         | Starter kit                                                          |
+| Container    | Tech                                        | Responsibility                                                                                                                   | Decided in                                                           |
+| :----------- | :------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------- |
+| Browser UI   | React 19, Inertia 3, TypeScript, Tailwind 4 | Screens and forms; charts with Recharts                                                                                          | Starter kit; charts in the spec                                      |
+| Web app      | PHP 8.5, Laravel 13, Fortify                | Sign-in, settings, weigh-ins, food, lifts, measurements, goals, targets and check-ins; coach consent; the coach itself (planned) | Starter kit; [ADR 0001](adr/0001-rules-set-targets-not-the-coach.md) |
+| PostgreSQL   | PostgreSQL 17                               | All records, plus sessions, cache and the job queue                                                                              | Project set-up                                                       |
+| Queue worker | Laravel queue, started by the dev command   | Runs background jobs. The app has none, and the MVP adds none.                                                                   | Starter kit                                                          |
 
 The MVP adds no containers. It adds one outside service, Anthropic, called through `laravel/ai` (planned).
 
@@ -68,6 +68,7 @@ erDiagram
 - **One active goal:** at most one goal per person has no end date.
 - **Targets are dated.** The latest one effective on a day applies to that day, so past days keep the target they had.
 - **Averages, weekly rates, e1RM and totals are calculated, not stored.** Two exceptions keep the figures they used: a goal with its starting target, and a saved check-in.
+- **Coach consent is a time on the profile.** Empty means no data may be sent to Anthropic. One check, `CoachAccess`, covers the key and the consent for every coach feature.
 - **Deleting an account deletes the person's records.** AI requests stay for cost tracking, with the link to the person removed. They hold no message text.
 - **Starter exercises have no owner.** A person's own exercises are visible only to them.
 
@@ -158,6 +159,7 @@ flowchart LR
   ui -- "questions, typed text" --> coach["Coach (planned)"]
   check -- "figures" --> rules[Rules module]
   coach -- "worst-case cost" --> budget["AI budget (planned)"]
+  coach -- "consent" --> db
   auth -- "users, passkeys, sessions" --> db[(PostgreSQL)]
   log -- "log entries" --> db
   check -- "goals, targets, check-ins" --> db
@@ -178,7 +180,7 @@ Local only. Hosting is the first follow-up after the MVP.
 | PostgreSQL                | Docker container `pg`, port 5433                                      |
 | CI                        | GitHub Actions, on every pull request and on `main`; in-memory SQLite |
 
-Two new environment variables configure the MVP: `ANTHROPIC_API_KEY` (planned) and `REGISTRATION_ALLOWED_EMAILS`. Without a key, only the coach is unavailable. Without allowed emails, nobody can register.
+Two new environment variables configure the MVP: `ANTHROPIC_API_KEY` and `REGISTRATION_ALLOWED_EMAILS`. Without a key, only the coach is unavailable, and its screen says so. Without allowed emails, nobody can register.
 
 ## 7. Decisions and open risks
 

@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\BodyController;
 use App\Http\Controllers\CheckInController;
+use App\Http\Controllers\CoachConsentController;
+use App\Http\Controllers\CoachController;
 use App\Http\Controllers\ExerciseController;
 use App\Http\Controllers\FoodEntryController;
 use App\Http\Controllers\GoalController;
@@ -36,7 +38,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('trends', TrendsController::class)->name('trends');
         Route::get('lifts', LiftsController::class)->name('lifts');
         Route::get('body', BodyController::class)->name('body');
-        Route::inertia('coach', 'coach')->name('coach');
+        Route::get('coach', CoachController::class)->name('coach');
+        Route::post('coach/consent', [CoachConsentController::class, 'store'])->name('coach-consent.store');
+        Route::delete('coach/consent', [CoachConsentController::class, 'destroy'])->name('coach-consent.destroy');
 
         Route::get('goal', [GoalController::class, 'show'])->name('goal');
         Route::post('goals', [GoalController::class, 'store'])->name('goals.store');
