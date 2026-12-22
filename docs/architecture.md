@@ -7,7 +7,7 @@ Updated: 2026-12-22. Parts marked (planned) come from the [MVP spec](../intent/m
 
 Prep Log is for adults working toward a fitness goal. They log weight, food, lifts and measurements, and a check-in based on fixed rules may suggest a target change. Terms are defined in the [glossary](../GLOSSARY.md).
 
-Today the repo holds accounts, sign-in, settings, invite-only registration and navigation between the five main screens. The rest is planned.
+Today the repo holds accounts, sign-in, settings, invite-only registration, navigation between the five main screens, and set-up with adult and health screening. The rest is planned.
 
 ## 1. System context
 
@@ -44,7 +44,7 @@ The MVP adds no containers. It adds one outside service, Anthropic, called throu
 
 ## 3. Data model
 
-Only `USER` and `PASSKEY` exist today. Every other entity is planned.
+`USER`, `PASSKEY`, `PROFILE` and `WEIGH_IN` exist today. Every other entity is planned.
 
 ```mermaid
 erDiagram

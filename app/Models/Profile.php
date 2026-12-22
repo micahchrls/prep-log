@@ -1,0 +1,70 @@
+<?php
+
+namespace App\Models;
+
+use App\Casts\DateOnly;
+use App\Enums\ActivityLevel;
+use App\Enums\Formula;
+use Carbon\CarbonImmutable;
+use Database\Factories\ProfileFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/**
+ * The body details a person's targets are calculated from. Account details stay on the user.
+ *
+ * @property int $id
+ * @property int $user_id
+ * @property CarbonImmutable $date_of_birth
+ * @property float $height_cm
+ * @property Formula $formula
+ * @property ActivityLevel $activity_level
+ * @property string $timezone
+ * @property bool $tracking_only
+ */
+#[Fillable(['date_of_birth', 'height_cm', 'formula', 'activity_level', 'timezone', 'tracking_only'])]
+class Profile extends Model
+{
+    /** @use HasFactory<ProfileFactory> */
+    use HasFactory;
+
+    /**
+     * Today's date in a timezone, as midnight UTC so that it compares with stored dates.
+     */
+    public static function todayIn(string $timezone): CarbonImmutable
+    {
+        return CarbonImmutable::parse(now($timezone)->toDateString());
+    }
+
+    /**
+     * Today's date for this person.
+     */
+    public function today(): CarbonImmutable
+    {
+        return self::todayIn($this->timezone);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'date_of_birth' => DateOnly::class,
+            'height_cm' => 'float',
+            'formula' => Formula::class,
+            'activity_level' => ActivityLevel::class,
+            'tracking_only' => 'boolean',
+        ];
+    }
+}
