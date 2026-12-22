@@ -4,11 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Concerns\LogValidationRules;
 use App\Models\FoodEntry;
-use App\Models\Profile;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -32,7 +30,7 @@ class TodayController extends Controller
                 'average' => $this->rounded($weighIns->sevenDayAverage($today), 1),
                 'weeklyRate' => $this->rounded($weighIns->weeklyRate($today), 2),
             ],
-            'food' => $this->food($user, $this->chosenDate($request, $user->profile)),
+            'food' => $this->food($user, $this->chosenLogDate($request, $user->profile)),
             // Left out for someone tracking only, who sees no goal.
             ...$user->profile->tracking_only ? [] : [
                 'goal' => $user->activeGoal?->only('type'),
@@ -43,16 +41,6 @@ class TodayController extends Controller
     private function rounded(?float $figure, int $decimals): ?float
     {
         return $figure === null ? null : round($figure, $decimals);
-    }
-
-    /**
-     * The day whose food to show: today unless the address names another usable one.
-     */
-    private function chosenDate(Request $request, Profile $profile): string
-    {
-        $chosen = Validator::make($request->query(), ['date' => $this->logDateRules($profile)]);
-
-        return $chosen->passes() ? $chosen->validated()['date'] : $profile->today()->toDateString();
     }
 
     /**

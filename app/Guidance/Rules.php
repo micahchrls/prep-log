@@ -44,6 +44,9 @@ final class Rules
 
     public const float LOWEST_PROTEIN_PER_KG = 1.6;
 
+    /** Sets with more repetitions say too little about a single heavy one. */
+    public const int E1RM_MAX_REPS = 12;
+
     /** A day is on target within this share of its calories, and with at least this share of its protein. */
     public const float CALORIES_TOLERANCE = 0.10;
 

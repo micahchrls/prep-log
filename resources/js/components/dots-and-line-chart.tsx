@@ -13,7 +13,7 @@ export type DotsAndLinePoint = {
     date: string;
     dot: number;
     /** Null where the line has a gap. */
-    line: number | null;
+    line?: number | null;
 };
 
 /** A line needs two values in a row, so one without a neighbour gets a mark of its own. */
@@ -34,18 +34,23 @@ export function DotsAndLineChart({
     formatLine,
     lineColor,
     stepped = false,
+    joinDots = false,
     domain,
 }: {
     points: DotsAndLinePoint[];
     dotName: string;
     lineName?: string;
     formatDot: (value: number) => string;
-    formatLine: (value: number) => string;
+    formatLine?: (value: number) => string;
     lineColor: string;
     /** For a value that holds until it changes, such as a target. */
     stepped?: boolean;
+    /** Draws the line through the dots themselves, for a single series. */
+    joinDots?: boolean;
     domain: [(min: number) => number, (max: number) => number];
 }) {
+    const dotColor = joinDots ? lineColor : 'var(--muted-foreground)';
+
     return (
         <ResponsiveContainer width="100%" height="100%">
             <LineChart
@@ -79,7 +84,7 @@ export function DotsAndLineChart({
                 <Tooltip
                     labelFormatter={(time) => formatTimestamp(Number(time))}
                     formatter={(value, name) => [
-                        name === lineName
+                        name === lineName && formatLine
                             ? formatLine(Number(value))
                             : formatDot(Number(value)),
                         name,
@@ -95,15 +100,17 @@ export function DotsAndLineChart({
                 <Line
                     dataKey="dot"
                     name={dotName}
-                    stroke="none"
+                    type="linear"
+                    stroke={joinDots ? lineColor : 'none'}
+                    strokeWidth={2}
                     dot={{
                         r: 4,
-                        fill: 'var(--muted-foreground)',
-                        fillOpacity: 0.55,
+                        fill: dotColor,
+                        fillOpacity: joinDots ? 1 : 0.55,
                         stroke: 'var(--background)',
                         strokeWidth: 1,
                     }}
-                    activeDot={{ r: 5, fill: 'var(--muted-foreground)' }}
+                    activeDot={{ r: 5, fill: dotColor }}
                     isAnimationActive={false}
                 />
                 {lineName && (
