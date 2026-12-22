@@ -24,8 +24,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property ActivityLevel $activity_level
  * @property string $timezone
  * @property bool $tracking_only
+ * @property CarbonImmutable|null $coach_consented_at null until the person agrees, and again after withdrawing
  */
-#[Fillable(['date_of_birth', 'height_cm', 'formula', 'activity_level', 'timezone', 'tracking_only'])]
+#[Fillable(['date_of_birth', 'height_cm', 'formula', 'activity_level', 'timezone', 'tracking_only', 'coach_consented_at'])]
 class Profile extends Model
 {
     /** @use HasFactory<ProfileFactory> */
@@ -88,6 +89,7 @@ class Profile extends Model
             'formula' => Formula::class,
             'activity_level' => ActivityLevel::class,
             'tracking_only' => 'boolean',
+            'coach_consented_at' => 'immutable_datetime',
         ];
     }
 }
