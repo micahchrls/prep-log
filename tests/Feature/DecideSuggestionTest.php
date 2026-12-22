@@ -166,8 +166,8 @@ it('returns not found for someone else\'s check-in', function () {
     expect($someoneElses->fresh()->decision)->toBeNull();
 });
 
-it('dates the new target in the person\'s timezone', function (string $timezone, string $today) {
-    $this->travelTo('2026-03-28 23:30:00');
+it('dates the new target in the person\'s timezone', function (string $timezone, string $now, string $today) {
+    $this->travelTo($now);
     $user = personWithSuggestion(['timezone' => $timezone]);
 
     $this->actingAs($user)->put(route('check-ins.decide', $user->activeGoal->checkIns()->sole()), ['decision' => 'accepted']);
@@ -175,6 +175,6 @@ it('dates the new target in the person\'s timezone', function (string $timezone,
     expect($user->activeGoal->currentTarget()->sole()->effective_on->toDateString())->toBe($today);
     $this->get(route('check-in'))->assertInertia(fn (AssertableInertia $page) => $page->where('latest.decidedOn', $today));
 })->with([
-    'ahead of UTC' => ['Pacific/Auckland', '2026-03-29'],
-    'behind UTC' => ['America/Los_Angeles', '2026-03-28'],
+    'ahead of UTC' => ['Pacific/Auckland', '2026-03-28 23:30:00', '2026-03-29'],
+    'behind UTC' => ['America/Los_Angeles', '2026-03-29 00:30:00', '2026-03-28'],
 ]);
