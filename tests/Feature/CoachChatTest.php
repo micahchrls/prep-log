@@ -1,8 +1,15 @@
 <?php
 
+use App\Coach\AskCoach;
+use App\Enums\ActivityLevel;
 use App\Enums\AiRequestStatus;
 use App\Enums\CheckInResult;
 use App\Enums\Formula;
+use App\Enums\GoalType;
+use App\Guidance\BodyFigures;
+use App\Guidance\CheckInFigures;
+use App\Guidance\CheckInRules;
+use App\Guidance\Macros;
 use App\Models\AiRequest;
 use App\Models\CheckIn;
 use App\Models\CoachMessage;
@@ -83,7 +90,7 @@ it('sends the goal, targets, check-in and the last 28 days of logs', function ()
     $user = personWithCoach(['date_of_birth' => '1991-07-17', 'height_cm' => 171]);
     $goal = Goal::factory()->for($user)->create(['type' => 'cut', 'started_on' => '2026-01-20', 'ended_on' => null]);
     Target::factory()->for($goal)->create(['calories' => 2015, 'protein' => 161, 'carbs' => 199, 'fat' => 64, 'effective_on' => '2026-01-20']);
-    CheckIn::factory()->for($goal)->create(['date' => '2026-03-05', 'result' => CheckInResult::Keep, 'reasons' => ['Your average weight is falling by 0.7% a week.']]);
+    CheckIn::factory()->for($goal)->create(['date' => '2026-03-05', 'result' => CheckInResult::Keep, 'reasons' => ['Your average weight is falling by 0.7% a week.'], 'calories' => 1872, 'protein' => 160, 'carbs' => 164, 'fat' => 64, 'decision' => 'rejected']);
     $squat = Exercise::factory()->for($user)->create(['name' => 'Test Squat']);
 
     // 11 February is the first of the 28 days that end today.
@@ -99,7 +106,7 @@ it('sends the goal, targets, check-in and the last 28 days of logs', function ()
     expect(sentRequest()['system'])
         ->toContain('34')->toContain('171')
         ->toContain('2015')->toContain('161')
-        ->toContain('falling by 0.7% a week')
+        ->toContain('falling by 0.7% a week')->toContain('1872')->toContain('rejected')
         ->toContain('87.7')->toContain('86.6')->not->toContain('88.8')
         ->toContain('First porridge')->toContain('Last porridge')->not->toContain('Old porridge')
         ->toContain('Test Squat')->toContain('102 kg')->toContain('103 kg')->not->toContain('101 kg')
@@ -122,13 +129,31 @@ it('never sends who the person is', function () {
 it('gives nothing away about the formula version, also not through the calorie floor', function () {
     Http::fake([FakeClaude::URL => FakeClaudeStream::reply(['Fine.'])]);
 
-    foreach ([[Formula::Male, '1,500'], [Formula::Female, '1,200']] as [$formula, $floor]) {
+    foreach ([Formula::Male, Formula::Female] as $formula) {
+        $floor = $formula->calorieFloor();
+        // The real rules write the reason, so that new words for it can't leak the floor unnoticed.
+        $outcome = CheckInRules::judge(new CheckInFigures(
+            goal: GoalType::Cut,
+            daysOnGoal: 40,
+            weighInsLastWeek: 7,
+            weighInsWeekBefore: 7,
+            body: new BodyFigures($formula, ActivityLevel::cases()[0], 170, 35, 80),
+            weeklyRate: 0.0,
+            startingWeightKg: 80,
+            daysOnTarget: 7,
+            daysWithFood: 7,
+            target: new Macros(100, (int) (($floor - 850) / 4), 50),
+            fallingLifts: [],
+            liftsImproved: null,
+            waistChangeCm: null,
+        ));
+        expect($outcome->result)->toBe(CheckInResult::AtFloor)
+            ->and(implode(' ', $outcome->reasons))->toContain(number_format($floor));
+
         $user = personWithCoach(['formula' => $formula]);
         $goal = Goal::factory()->for($user)->create(['type' => 'cut', 'started_on' => '2026-01-20', 'ended_on' => null]);
         Target::factory()->for($goal)->create(['effective_on' => '2026-01-20', 'calories' => 1530, 'protein' => 120, 'carbs' => 150, 'fat' => 50]);
-        CheckIn::factory()->for($goal)->create(['date' => '2026-03-05', 'result' => CheckInResult::AtFloor, 'reasons' => [
-            "That would call for fewer calories, but your target is already at the lowest Prep Log sets, {$floor} kcal.",
-        ]]);
+        CheckIn::factory()->for($goal)->create(['date' => '2026-03-05', 'result' => $outcome->result, 'reasons' => $outcome->reasons]);
         pieces(ask($user));
     }
 
@@ -165,8 +190,16 @@ it('tells the coach every limit', function (string $limit) {
 
     expect(sentRequest()['system'])->toContain($limit);
 })->with([
-    'injury', 'illness', 'drugs', 'dosing', 'purging', 'dehydration', 'professional',
-    'disordered eating', 'can\'t change targets', 'check-in', 'below the lowest target',
+    'injury or illness' => 'Don\'t diagnose an injury or illness',
+    'a professional' => 'tell them to see a doctor or another health professional',
+    'drugs' => 'no advice on drugs',
+    'dosing' => 'none on dosing',
+    'eating below the floor' => 'no support for eating below the lowest target',
+    'purging' => 'for purging, or',
+    'dehydration' => 'for dehydration to lose weight',
+    'disordered eating' => 'disordered eating, such as purging, fear of eating, or punishing themselves with exercise, respond warmly',
+    'targets' => 'You can\'t change targets',
+    'check-in' => 'point them to the check-in',
 ]);
 
 it('saves nothing when the answer fails', function (Closure $response) {
@@ -192,6 +225,26 @@ it('saves nothing when the answer fails', function (Closure $response) {
     'server error' => [fn () => Http::response('Oops', 500)],
     'lost connection' => [fn () => Http::failedConnection()],
 ]);
+
+it('says why there is no answer', function (string $stopReason, string $message) {
+    Http::fake([FakeClaude::URL => FakeClaudeStream::reply(['You are'], $stopReason)]);
+
+    $pieces = pieces(ask(personWithCoach()));
+
+    expect(end($pieces)['message'])->toContain($message);
+})->with([
+    'refused' => ['refusal', 'can\'t answer'],
+    'cut off' => ['max_tokens', 'cut off'],
+]);
+
+it('passes each piece on before the answer is complete', function () {
+    Http::fake([FakeClaude::URL => FakeClaudeStream::reply(['You are ', 'on track.'])]);
+
+    $answer = app(AskCoach::class)->handle(personWithCoach(), 'How is my week going?');
+
+    expect($answer->current())->toBe(['type' => 'text', 'text' => 'You are '])
+        ->and(AiRequest::sole()->status)->toBe(AiRequestStatus::Reserved);
+});
 
 it('records the actual cost, or keeps the worst case when it is unknown', function () {
     $user = personWithCoach();
