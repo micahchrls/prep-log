@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Casts\DateOnly;
 use App\Enums\GoalType;
+use App\Enums\SuggestionDecision;
 use App\Guidance\Rules;
 use Carbon\CarbonImmutable;
 use Database\Factories\GoalFactory;
@@ -72,6 +73,17 @@ class Goal extends Model
     public function latestCheckIn(): HasOne
     {
         return $this->hasOne(CheckIn::class)->ofMany(['date' => 'max', 'id' => 'max']);
+    }
+
+    /**
+     * Settle a suggestion that still waits, because what it was based on has changed.
+     */
+    public function expireSuggestion(): void
+    {
+        $this->checkIns()->whereNotNull('calories')->whereNull('decision')->update([
+            'decision' => SuggestionDecision::Expired,
+            'decided_at' => now(),
+        ]);
     }
 
     /**

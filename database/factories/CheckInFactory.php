@@ -27,4 +27,18 @@ class CheckInFactory extends Factory
             'reasons' => ['Your weight is on track.'],
         ];
     }
+
+    /**
+     * Indicate that it suggested 1,752 kcal and waits for a decision.
+     */
+    public function suggesting(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'result' => CheckInResult::Lower,
+            'calories' => 1752,
+            'protein' => 150,
+            'carbs' => 153,
+            'fat' => 60,
+        ]);
+    }
 }

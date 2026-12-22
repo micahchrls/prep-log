@@ -10,13 +10,14 @@ use App\Models\Target;
 class SetTarget
 {
     /**
-     * Give a goal a new target from the person's today.
+     * Give a goal a new target from the person's today. A suggestion that still waits expires.
      *
      * After a move to an earlier timezone the current target can be dated tomorrow. The new one then takes that date,
      * so that it still replaces it.
      */
     public function handle(Goal $goal, Macros $macros, TargetSource $source): Target
     {
+        $goal->expireSuggestion();
         $today = $goal->user->profile->today();
 
         return $goal->targets()->create([

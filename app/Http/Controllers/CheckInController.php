@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\DecideSuggestion;
 use App\Actions\RunCheckIn;
+use App\Enums\SuggestionDecision;
 use App\Guidance\FastLoss;
 use App\Guidance\IntakeReport;
 use App\Models\CheckIn;
@@ -34,7 +36,15 @@ class CheckInController extends Controller
             'fastLoss' => $this->fastLoss($user),
             // Set right after a check-in that couldn't be judged, which isn't saved.
             'unjudged' => $request->session()->get('unjudgedCheckIn'),
-            'latest' => $latest === null ? null : $this->present($latest),
+            'latest' => $latest === null ? null : $this->present($latest, $user),
+            // Every other judged check-in, of past goals as well.
+            'history' => CheckIn::query()
+                ->whereRelation('goal', 'user_id', $user->id)
+                ->when($latest, fn ($query) => $query->whereKeyNot($latest->id))
+                ->with('goal')
+                ->latest('date')->latest('id')
+                ->get()
+                ->map(fn (CheckIn $checkIn): array => $this->present($checkIn, $user)),
         ]);
     }
 
@@ -51,6 +61,24 @@ class CheckInController extends Controller
                 'result' => $outcome->result->value,
                 'reasons' => $outcome->reasons,
             ]);
+    }
+
+    /**
+     * Accept or reject a suggested target.
+     */
+    public function decide(Request $request, int $check_in, DecideSuggestion $decideSuggestion): RedirectResponse
+    {
+        $decision = $request->validate(['decision' => ['required', 'string', 'in:accepted,rejected']])['decision'];
+        $accepted = $decision === SuggestionDecision::Accepted->value;
+
+        $decideSuggestion->handle($request->user(), $check_in, $accepted);
+
+        Inertia::flash('toast', [
+            'type' => 'success',
+            'message' => $accepted ? __('Target changed.') : __('Suggestion rejected. Your target stays the same.'),
+        ]);
+
+        return to_route('check-in');
     }
 
     /**
@@ -83,12 +111,13 @@ class CheckInController extends Controller
     /**
      * @return array<string, mixed>
      */
-    private function present(CheckIn $checkIn): array
+    private function present(CheckIn $checkIn, User $user): array
     {
         $suggestion = $checkIn->suggestion();
 
         return [
             'id' => $checkIn->id,
+            'goal' => $checkIn->goal->type,
             'date' => $checkIn->date->toDateString(),
             'result' => $checkIn->result,
             'reasons' => $checkIn->reasons,
@@ -99,6 +128,8 @@ class CheckInController extends Controller
                 'carbs' => $suggestion->carbs,
                 'fat' => $suggestion->fat,
             ],
+            'decision' => $checkIn->decision,
+            'decidedOn' => $checkIn->decided_at?->setTimezone($user->profile->timezone)->toDateString(),
         ];
     }
 }

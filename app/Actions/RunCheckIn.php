@@ -43,6 +43,7 @@ class RunCheckIn
             $outcome = CheckInRules::judge($figures);
 
             if ($outcome->result->isJudged()) {
+                $goal->expireSuggestion();
                 $goal->checkIns()->create([
                     'date' => $today,
                     'result' => $outcome->result,

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Casts\DateOnly;
 use App\Enums\CheckInResult;
+use App\Enums\SuggestionDecision;
 use App\Guidance\Macros;
 use Carbon\CarbonImmutable;
 use Database\Factories\CheckInFactory;
@@ -25,8 +26,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int|null $protein
  * @property int|null $carbs
  * @property int|null $fat
+ * @property SuggestionDecision|null $decision null while a suggestion waits, and always without one
+ * @property CarbonImmutable|null $decided_at
+ * @property-read Goal $goal
  */
-#[Fillable(['date', 'result', 'figures', 'reasons', 'calories', 'protein', 'carbs', 'fat'])]
+#[Fillable(['date', 'result', 'figures', 'reasons', 'calories', 'protein', 'carbs', 'fat', 'decision', 'decided_at'])]
 class CheckIn extends Model
 {
     /** @use HasFactory<CheckInFactory> */
@@ -60,6 +64,8 @@ class CheckIn extends Model
             'result' => CheckInResult::class,
             'figures' => 'array',
             'reasons' => 'array',
+            'decision' => SuggestionDecision::class,
+            'decided_at' => 'immutable_datetime',
         ];
     }
 }
