@@ -11,6 +11,7 @@ import type {
 } from '@/components/check-in-result';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
+import { StopCutAlert } from '@/components/stop-cut-alert';
 import { Suggestion } from '@/components/suggestion';
 import type { Decision } from '@/components/suggestion';
 import type { TargetFiguresData } from '@/components/target-figures';
@@ -41,6 +42,8 @@ type Props = {
     canRun: boolean;
     /** Set while losing over 1% a week, whatever the goal. */
     fastLoss: { weeklyRate: number; isBelowTarget: boolean } | null;
+    /** On a cut with a BMI below 18.5. */
+    stopCut: boolean;
     unjudged: { result: CheckInResultName; reasons: string[] } | null;
     latest: SavedCheckIn | null;
     /** The other judged ones, of every goal, newest first. */
@@ -52,6 +55,7 @@ export default function CheckIn({
     nextOn,
     canRun,
     fastLoss,
+    stopCut,
     unjudged,
     latest,
     history,
@@ -70,6 +74,7 @@ export default function CheckIn({
                         }
                         variant="small"
                     />
+                    {stopCut && <StopCutAlert />}
                     {fastLoss && (
                         <Alert>
                             <TriangleAlert aria-hidden />

@@ -38,6 +38,14 @@ final class Rules
 
     public const float UNDERWEIGHT_BMI = 18.5;
 
+    /**
+     * From underweight up to here, a warning comes before a cut.
+     *
+     * A judgement call: a large study found somewhat higher death rates at a BMI of 18.5 to 20 than at 20 to 25, but
+     * that doesn't prove low weight was the cause.
+     */
+    public const float LOW_WEIGHT_BMI = 20.0;
+
     /** Protein is worked out from actual weight, or from the weight at this BMI if that is lower. */
     public const int REFERENCE_BMI = 30;
 

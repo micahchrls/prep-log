@@ -42,7 +42,7 @@ R11. As a person, I want to set targets by hand, so that I stay in control. Done
 
 R12. As a person, I want no target below the calorie floor from any source, so that the app never advises an unsafe intake. Done when: starting, check-in and hand-set targets all respect it.
 
-R13. As a person with a BMI below 18.5, I want the app not to offer a cut, so that it doesn't push me further. Done when: starting a cut is refused with an explanation, using the 7-day average and my height.
+R13. As a person with a BMI below 18.5, I want the app not to offer a cut, so that it doesn't push me further. Done when: starting a cut is refused with an explanation, using the 7-day average and my height. From 18.5 up to, but not including, 20, the cut option shows a warning that suggests maintenance, recomp or strength, and I can still start the cut.
 
 R14. As a person, I want past days judged against the target I had then, so that history stays fair. Done when: changing a target today leaves earlier days' comparisons unchanged.
 
@@ -64,7 +64,7 @@ R21. As a person, I want dates to follow my timezone, so that late entries land 
 
 ### Seeing progress
 
-R22. As a person, I want Today to show my 7-day average, weekly rate, today's totals against targets and today's entries, so that I know where I stand. Done when: each figure matches the logs, and missing data shows what to log instead of a zero.
+R22. As a person, I want Today to show my 7-day average, weekly rate, today's totals against targets and today's entries, so that I know where I stand. Done when: each figure matches the logs, and missing data shows what to log instead of a zero. On a cut with a BMI below 18.5 it also shows the advice to switch (R33).
 
 R23. As a person, I want weight trends over 4 weeks, 12 weeks or all time, so that I can see past daily noise. Done when: weigh-ins appear as dots and the 7-day average as a line for the chosen range.
 
@@ -88,7 +88,7 @@ R31. As a person, I want changes sized to the gap, so that corrections are propo
 
 R32. As a person losing weight quickly, I want a warning whatever my goal, so that I don't undereat unnoticed. Done when: losing over 1% a week shows a warning even when no change is allowed, and tells me to eat up to my target if I'm below it.
 
-R33. As a person on a cut who can't safely eat less, I want another option, so that I'm not stuck. Done when: at the lowest target for a cut (the calorie floor or the cut limit, whichever is higher), a check-in advises accepting a slower rate or moving to maintenance, without changing any setting; below a BMI of 18.5 it suggests switching to maintenance, and no goal suggests fewer calories.
+R33. As a person on a cut who can't safely eat less, I want another option, so that I'm not stuck. Done when: at the lowest target for a cut (the calorie floor or the cut limit, whichever is higher), a check-in advises accepting a slower rate or moving to maintenance, without changing any setting; below a BMI of 18.5 it suggests switching to maintenance, and no goal suggests fewer calories or lets me accept fewer that were suggested earlier. On a cut, Today and Check-in show that advice to switch on any day, without a check-in and with any number of weigh-ins, and it changes nothing by itself.
 
 R34. As a person on a recomp, I want to know when neither my waist nor my lifts improve, so that I can rethink. Done when: with weight on track and no progress after 28 days, calories stay and the check-in suggests reviewing training or changing goal, or says what to log.
 
@@ -199,7 +199,7 @@ Fat or protein already below its minimum, because it was set by hand, isn't chan
 | Review training          | On a recomp for 28 days or more, with weight on track and no progress                                      | Yes   |
 | Keep                     | Nothing else applies                                                                                       | Yes   |
 
-Saved results are the judged check-ins that start the 7-day wait. The fast-loss warning (R32) is separate: it shows on the check-in screen at any time, whatever the result. It uses W1 and W2 even if they began before this goal.
+Saved results are the judged check-ins that start the 7-day wait. The fast-loss warning (R32) is separate: it shows on the check-in screen at any time, whatever the result. It uses W1 and W2 even if they began before this goal. The advice to stop a cut below a BMI of 18.5 is separate too: Today and Check-in show it on any day, by the same weight as the Goal screen. It needs no check-in and isn't saved, so "switch goal" stays a result of its own.
 
 **Goal rules.** Weight decides first, and lifts count only when weight is on track.
 
@@ -322,6 +322,7 @@ The owner decides each one. Merging the planning PR accepts the proposed resolut
 9. **Small choices nobody discussed:** optional RPE stays from the prototype, a 1 cm waist change counts as progress, a target within 25 kcal of the floor counts as at it, and a single rep counts as its own weight instead of using Epley. Proposed: accept.
 10. **Check-in timing changed slightly.** The interview said every 7 days, with each result kept. Here, results that can't be judged aren't saved and don't use up the wait, and the first can be judged after 14 days. Otherwise one missed log would cost a week. Proposed: accept.
 11. **The coach also gets the latest check-in,** which the interview didn't list. Without it, the coach can't explain a suggestion. Proposed: accept, and name it on the consent screen.
+12. **The warning before a cut near underweight is a draft.** The cut-off of 20 and the warning signs are judgement calls. Proposed: a health professional checks the wording before anyone else is invited.
 
 ## Further Notes
 

@@ -2,6 +2,7 @@
 
 namespace App\Actions;
 
+use App\Enums\CheckInResult;
 use App\Enums\SuggestionDecision;
 use App\Enums\TargetSource;
 use App\Models\CheckIn;
@@ -41,6 +42,13 @@ class DecideSuggestion
                     'decision' => __('This target is now below :floor kcal, the lowest Prep Log allows for you. Reject it instead.', [
                         'floor' => number_format($user->profile->calorieFloor()),
                     ]),
+                ]);
+            }
+
+            // Possible when weight fell after the check-in.
+            if ($accept && $checkIn->result === CheckInResult::Lower && $user->bodyFigures()?->isUnderweight()) {
+                throw ValidationException::withMessages([
+                    'decision' => __('Your weight now gives a BMI below 18.5, so eating less isn\'t safe. Reject it instead.'),
                 ]);
             }
 

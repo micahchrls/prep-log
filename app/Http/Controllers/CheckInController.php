@@ -34,6 +34,7 @@ class CheckInController extends Controller
             // Before the first one a person can still try, and is told what is missing.
             'canRun' => $goal !== null && ($waitEndsOn === null || $user->profile->today()->gte($waitEndsOn)),
             'fastLoss' => $this->fastLoss($user),
+            'stopCut' => $user->shouldStopCut(),
             // Set right after a check-in that couldn't be judged, which isn't saved.
             'unjudged' => $request->session()->get('unjudgedCheckIn'),
             'latest' => $latest === null ? null : $this->present($latest, $user),

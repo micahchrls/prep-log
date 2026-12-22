@@ -24,6 +24,16 @@ class StartGoal
     }
 
     /**
+     * What this person should think about before starting this goal, or null. They can still start it.
+     */
+    public static function warning(GoalType $type, BodyFigures $body): ?string
+    {
+        return $type === GoalType::Cut && $body->isNearUnderweight()
+            ? 'Your weight is close to the underweight range, so a cut may not be good for you. Consider maintenance, recomp or strength instead. If your periods have stopped, you keep getting injured, or you\'re always tired, don\'t cut, and see a doctor.'
+            : null;
+    }
+
+    /**
      * End the current goal and start a new one, with its target from today.
      *
      * @throws ValidationException
