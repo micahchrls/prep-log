@@ -1,16 +1,28 @@
 import { Head } from '@inertiajs/react';
 import Heading from '@/components/heading';
+import { WeighInForm } from '@/components/weigh-in-form';
+import { formatDate } from '@/lib/dates';
 import { dashboard } from '@/routes';
 
-export default function Today() {
+type Props = {
+    today: string;
+    weightToday: number | null;
+};
+
+export default function Today({ today, weightToday }: Props) {
     return (
         <>
             <Head title="Today" />
-            <div className="p-4 md:p-6">
+            <div className="grid max-w-xl gap-6 p-4 md:p-6">
                 <Heading
                     title="Today"
-                    description="Your weight, food and targets for the day will be here."
+                    description={formatDate(today)}
+                    variant="small"
                 />
+                <section className="grid gap-3">
+                    <h3 className="font-medium">Weight</h3>
+                    <WeighInForm today={today} weightToday={weightToday} />
+                </section>
             </div>
         </>
     );
