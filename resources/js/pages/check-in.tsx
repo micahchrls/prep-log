@@ -1,4 +1,5 @@
 import { Form, Head, Link } from '@inertiajs/react';
+import { TriangleAlert } from 'lucide-react';
 import {
     FiguresUsed,
     Reasons,
@@ -12,6 +13,7 @@ import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { TargetFigures } from '@/components/target-figures';
 import type { TargetFiguresData } from '@/components/target-figures';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { formatDate } from '@/lib/dates';
 import { goalNames } from '@/lib/goals';
@@ -33,6 +35,8 @@ type Props = {
     /** The first day the next one can be judged. */
     nextOn: string | null;
     canRun: boolean;
+    /** Set while losing over 1% a week, whatever the goal. */
+    fastLoss: { weeklyRate: number; isBelowTarget: boolean } | null;
     unjudged: { result: CheckInResultName; reasons: string[] } | null;
     latest: SavedCheckIn | null;
 };
@@ -41,6 +45,7 @@ export default function CheckIn({
     goal,
     nextOn,
     canRun,
+    fastLoss,
     unjudged,
     latest,
 }: Props) {
@@ -58,6 +63,28 @@ export default function CheckIn({
                         }
                         variant="small"
                     />
+                    {fastLoss && (
+                        <Alert>
+                            <TriangleAlert aria-hidden />
+                            <AlertTitle>
+                                You&apos;re losing weight fast
+                            </AlertTitle>
+                            <AlertDescription>
+                                <p>
+                                    Your average fell by{' '}
+                                    {Math.abs(fastLoss.weeklyRate)}% last week.
+                                    Losing over 1% a week can cost you muscle
+                                    and energy.
+                                </p>
+                                {fastLoss.isBelowTarget && (
+                                    <p>
+                                        You ate less than your target. Eat up to
+                                        it.
+                                    </p>
+                                )}
+                            </AlertDescription>
+                        </Alert>
+                    )}
                     {goal ? (
                         <Run
                             nextOn={nextOn}

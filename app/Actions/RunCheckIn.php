@@ -30,7 +30,9 @@ class RunCheckIn
             $goal = $user->activeGoal()->firstOrFail();
             $today = $user->profile->today();
 
-            if ($goal->latestCheckIn !== null && $today->lt($goal->nextCheckInOn())) {
+            $waitEndsOn = $goal->checkInWaitEndsOn();
+
+            if ($waitEndsOn !== null && $today->lt($waitEndsOn)) {
                 throw ValidationException::withMessages([
                     'check_in' => __('It\'s too soon for another check-in.'),
                 ]);
@@ -86,7 +88,26 @@ class RunCheckIn
             target: $goal->currentTarget()->firstOrFail()->macros(),
             fallingLifts: array_keys(array_filter($lifts, fn (LiftSeries $lift): bool => $lift->isFalling($today))),
             liftsImproved: $improvements === [] ? null : in_array(true, $improvements, true),
+            waistChangeCm: $this->waistChange($user, $goal, $today),
         );
+    }
+
+    /**
+     * How the latest waist of the last two weeks differs from the latest of the two before, on this goal.
+     */
+    private function waistChange(User $user, Goal $goal, CarbonImmutable $today): ?float
+    {
+        $latest = fn (CarbonImmutable $from, CarbonImmutable $to): ?float => $user->measurements()
+            ->whereNotNull('waist_cm')
+            ->whereBetween('date', [$from->max($goal->started_on)->toDateString(), $to->toDateString()])
+            ->latest('date')
+            ->first()
+            ?->waist_cm;
+
+        $recent = $latest($today->subDays(14), $today->subDay());
+        $earlier = $latest($today->subDays(28), $today->subDays(15));
+
+        return $recent === null || $earlier === null ? null : $recent - $earlier;
     }
 
     /**
@@ -126,6 +147,7 @@ class RunCheckIn
             'thirdWeekKg' => $average(2),
             'weeklyRate' => $figures->weeklyRate === null ? null : round($figures->weeklyRate, 2),
             'bmi' => $figures->body === null ? null : round($figures->body->bmi(), 1),
+            'waistChangeCm' => $figures->waistChangeCm === null ? null : round($figures->waistChangeCm, 1),
             'daysOnTarget' => $figures->daysOnTarget,
             'target' => [
                 'calories' => $figures->target->calories(),

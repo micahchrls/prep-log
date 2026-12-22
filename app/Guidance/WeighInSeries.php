@@ -78,6 +78,17 @@ final readonly class WeighInSeries
     }
 
     /**
+     * How much the last week's average differs from the week before's, in percent. Null when either isn't usable.
+     */
+    public function lastWeekChange(CarbonImmutable $today): ?float
+    {
+        $last = $this->usableWeekAverage($today->subDay());
+        $before = $this->usableWeekAverage($today->subDay()->subWeek());
+
+        return $last === null || $before === null ? null : ($last - $before) / $before * 100;
+    }
+
+    /**
      * The weigh-ins from one date to another, both included.
      *
      * @return array<string, float>
