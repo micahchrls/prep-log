@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Concerns\LogValidationRules;
+use App\Enums\CoachAccess;
 use App\Models\FoodEntry;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -30,6 +31,7 @@ class TodayController extends Controller
                 'average' => $this->rounded($weighIns->sevenDayAverage($today), 1),
                 'weeklyRate' => $this->rounded($weighIns->weeklyRate($today), 2),
             ],
+            'coachAccess' => CoachAccess::for($user),
             'food' => $this->food($user, $this->chosenLogDate($request, $user->profile)),
             // Left out for someone tracking only, who sees no goal.
             ...$user->profile->tracking_only ? [] : [

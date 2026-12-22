@@ -15,7 +15,7 @@ export type FoodEntry = {
     isEstimate: boolean;
 };
 
-const figures = [
+export const figures = [
     { name: 'calories', label: 'Calories (kcal)', max: 20000 },
     { name: 'protein', label: 'Protein (g)', max: 2000 },
     { name: 'carbs', label: 'Carbs (g)', max: 2000 },

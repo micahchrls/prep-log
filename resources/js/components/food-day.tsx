@@ -1,4 +1,5 @@
-import { router } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
+import { FoodDraft } from '@/components/food-draft';
 import { FoodEntryForm } from '@/components/food-entry-form';
 import type { FoodEntry } from '@/components/food-entry-form';
 import { RowActions } from '@/components/row-actions';
@@ -7,7 +8,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { formatDate } from '@/lib/dates';
 import { formatFigure, formatWhole } from '@/lib/goals';
-import { dashboard } from '@/routes';
+import type { CoachAccess } from '@/pages/coach';
+import { coach, dashboard } from '@/routes';
 import { destroy } from '@/routes/food-entries';
 
 export type Food = {
@@ -19,7 +21,15 @@ export type Food = {
 };
 
 /** One day's food: its totals, its entries and a form that adds to it. */
-export function FoodDay({ today, food }: { today: string; food: Food }) {
+export function FoodDay({
+    today,
+    food,
+    coachAccess,
+}: {
+    today: string;
+    food: Food;
+    coachAccess: CoachAccess;
+}) {
     return (
         <section className="grid gap-4">
             <div className="flex items-center justify-between gap-3">
@@ -105,6 +115,22 @@ export function FoodDay({ today, food }: { today: string; food: Food }) {
                     . Add an entry to see the day&apos;s totals.
                     {food.target &&
                         ` The target is ${formatWhole(food.target.calories)} kcal and ${food.target.protein} g protein.`}
+                </p>
+            )}
+
+            {coachAccess === 'ready' && (
+                <FoodDraft today={today} date={food.date} />
+            )}
+            {coachAccess === 'needs_consent' && (
+                <p className="text-sm text-muted-foreground">
+                    You can also describe what you ate and let the coach fill in
+                    the figures.{' '}
+                    <Link
+                        href={coach()}
+                        className="underline underline-offset-4"
+                    >
+                        Turn on the coach
+                    </Link>
                 </p>
             )}
 

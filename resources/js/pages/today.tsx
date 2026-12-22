@@ -6,6 +6,7 @@ import { WeighInForm } from '@/components/weigh-in-form';
 import { formatDate } from '@/lib/dates';
 import { formatChange, goalNames } from '@/lib/goals';
 import type { GoalType } from '@/lib/goals';
+import type { CoachAccess } from '@/pages/coach';
 import { checkIn, dashboard, goal as goalPage } from '@/routes';
 
 type Props = {
@@ -13,6 +14,7 @@ type Props = {
     weightToday: number | null;
     weight: { average: number | null; weeklyRate: number | null };
     food: Food;
+    coachAccess: CoachAccess;
     /** Missing for someone tracking only, null before a goal is started. */
     goal?: { type: GoalType } | null;
 };
@@ -22,6 +24,7 @@ export default function Today({
     weightToday,
     weight,
     food,
+    coachAccess,
     goal,
 }: Props) {
     return (
@@ -63,7 +66,7 @@ export default function Today({
                     <WeightFigures weight={weight} />
                     <WeighInForm today={today} weightToday={weightToday} />
                 </section>
-                <FoodDay today={today} food={food} />
+                <FoodDay coachAccess={coachAccess} today={today} food={food} />
             </div>
         </>
     );

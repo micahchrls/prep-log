@@ -81,6 +81,14 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
+     * @return HasMany<AiRequest, $this>
+     */
+    public function aiRequests(): HasMany
+    {
+        return $this->hasMany(AiRequest::class);
+    }
+
+    /**
      * @return HasMany<FoodEntry, $this>
      */
     public function foodEntries(): HasMany

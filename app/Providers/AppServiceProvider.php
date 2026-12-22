@@ -2,11 +2,16 @@
 
 namespace App\Providers;
 
+use App\Coach\SingleAttemptGateway;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Ai\Ai;
+use Laravel\Ai\Providers\AnthropicProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -24,6 +29,19 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureCoach();
+    }
+
+    /**
+     * Send each request to Anthropic once.
+     */
+    protected function configureCoach(): void
+    {
+        Ai::extend('anthropic', fn (Application $app, array $config): AnthropicProvider => new AnthropicProvider(
+            new SingleAttemptGateway($app->make(Dispatcher::class)),
+            $config,
+            $app->make(Dispatcher::class),
+        ));
     }
 
     /**
