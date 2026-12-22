@@ -74,6 +74,10 @@ _Avoid_: Body stats, body composition
 A weekly review that compares recent logs with the active goal and may suggest a target change, which the person accepts or rejects.
 _Avoid_: Review, report, weigh-in
 
+**Falling lift**:
+A key lift whose best weekly e1RM has dropped by more than 1% two weeks in a row.
+_Avoid_: Stalled lift, regression
+
 **Coach**:
 The AI that answers questions from a person's own logs and writes drafts. It never sets targets or saves entries.
 _Avoid_: Assistant, bot, trainer
