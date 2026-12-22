@@ -27,6 +27,10 @@ class TodayController extends Controller
             'today' => $today,
             'weightToday' => $user->weighIns()->firstWhere('date', $today)?->weight_kg,
             'food' => $this->food($user, $this->chosenDate($request, $user->profile)),
+            // Left out for someone tracking only, who sees no goal.
+            ...$user->profile->tracking_only ? [] : [
+                'goal' => $user->activeGoal?->only('type'),
+            ],
         ]);
     }
 

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\FoodEntryController;
+use App\Http\Controllers\GoalController;
 use App\Http\Controllers\SetupController;
 use App\Http\Controllers\TodayController;
 use App\Http\Controllers\TrendsController;
@@ -24,6 +25,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::inertia('lifts', 'lifts')->name('lifts');
         Route::inertia('body', 'body')->name('body');
         Route::inertia('coach', 'coach')->name('coach');
+
+        Route::get('goal', [GoalController::class, 'show'])->name('goal');
+        Route::post('goals', [GoalController::class, 'store'])->name('goals.store');
 
         Route::resource('weigh-ins', WeighInController::class)->only(['store', 'update', 'destroy']);
         Route::resource('food-entries', FoodEntryController::class)->only(['store', 'update', 'destroy']);
