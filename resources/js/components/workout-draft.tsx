@@ -72,6 +72,17 @@ function DraftForm({
             ),
         );
 
+    /** A new exercise is saved once, so all its lines share this. */
+    const changeBodyweight = (exercise: string, isBodyweight: boolean) =>
+        form.setData(
+            'lines',
+            form.data.lines.map((line) =>
+                line.is_new && nameKey(line.exercise) === nameKey(exercise)
+                    ? { ...line, is_bodyweight: isBodyweight }
+                    : line,
+            ),
+        );
+
     const remove = (index: number) => {
         form.clearErrors();
         form.setData(
@@ -114,11 +125,19 @@ function DraftForm({
                     exercises={exercises}
                     keyLiftIds={keyLiftIds}
                     onChange={(changes) => change(index, changes)}
+                    onBodyweightChange={(isBodyweight) =>
+                        changeBodyweight(line.exercise, isBodyweight)
+                    }
                     onRemove={() => remove(index)}
                 />
             ))}
         </DraftFrame>
     );
+}
+
+/** Letter case and spacing don't make a name different, as on the server. */
+function nameKey(name: string): string {
+    return name.trim().replace(/\s+/g, ' ').toLowerCase();
 }
 
 function SetLine({
@@ -129,6 +148,7 @@ function SetLine({
     exercises,
     keyLiftIds,
     onChange,
+    onBodyweightChange,
     onRemove,
 }: {
     line: Line;
@@ -138,6 +158,7 @@ function SetLine({
     exercises: Exercise[];
     keyLiftIds: number[];
     onChange: (changes: Partial<Line>) => void;
+    onBodyweightChange: (isBodyweight: boolean) => void;
     onRemove: () => void;
 }) {
     const id = (field: string) => `draft-${index}-${field}`;
@@ -216,7 +237,7 @@ function SetLine({
                             id={id('bodyweight')}
                             checked={line.is_bodyweight}
                             onCheckedChange={(checked) =>
-                                onChange({ is_bodyweight: checked === true })
+                                onBodyweightChange(checked === true)
                             }
                         />
                         <Label htmlFor={id('bodyweight')}>

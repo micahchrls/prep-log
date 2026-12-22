@@ -3,6 +3,7 @@
 use App\Enums\AiRequestStatus;
 use App\Models\AiRequest;
 use App\Models\Exercise;
+use App\Models\LiftSet;
 use App\Models\Profile;
 use App\Models\User;
 use Illuminate\Http\Client\Request;
@@ -107,6 +108,34 @@ it('sends the text, today\'s date and the exercises this person can use', functi
     });
 });
 
+it('sends the same request whoever asks', function () {
+    $this->travelTo('2026-03-10 12:00:00');
+    fakeWorkout([workoutAnswer()]);
+
+    foreach (['1990-01-01', '1970-12-31'] as $dateOfBirth) {
+        $user = lifterUsingCoach(['date_of_birth' => $dateOfBirth]);
+        $user->weighIns()->create(['date' => '2026-03-09', 'weight_kg' => fake()->numberBetween(60, 120)]);
+        $this->actingAs($user)->postJson(route('workout-drafts.store'), ['text' => 'press 3x5 80'])->assertOk();
+    }
+
+    [$first, $second] = Http::recorded()->map(fn (array $exchange) => $exchange[0]->body())->all();
+    expect($first)->toBe($second);
+});
+
+it('sends and matches the starter exercises, and drafts for the day in the text', function () {
+    $this->travelTo('2026-03-10 12:00:00');
+    $starter = Exercise::query()->whereNull('user_id')->firstOrFail();
+    fakeWorkout([workoutAnswer(['exercise' => strtoupper($starter->name)])], '2026-03-09');
+
+    $this->actingAs(lifterUsingCoach())->postJson(route('workout-drafts.store'), ['text' => 'yesterday 3x5 80'])
+        ->assertOk()
+        ->assertJsonPath('date', '2026-03-09')
+        ->assertJsonPath('lines.0.exercise', $starter->name)
+        ->assertJsonPath('lines.0.is_new', false);
+
+    Http::assertSent(fn (Request $request): bool => str_contains($request->body(), $starter->name));
+});
+
 it('makes no draft from a bad answer', function (Closure $response) {
     $this->travelTo('2026-03-10 12:00:00');
     Http::fake([FakeClaude::URL => $response]);
@@ -123,6 +152,7 @@ it('makes no draft from a bad answer', function (Closure $response) {
     'no lines' => [fn () => FakeClaude::reply(['date' => null, 'lines' => []])],
     'no weight given' => [fn () => FakeClaude::reply(['date' => null, 'lines' => [workoutAnswer(['weight' => null])]])],
     'no reps given' => [fn () => FakeClaude::reply(['date' => null, 'lines' => [workoutAnswer(['reps' => null])]])],
+    'no weight given for body weight' => [fn () => FakeClaude::reply(['date' => null, 'lines' => [workoutAnswer(['is_bodyweight' => true, 'weight' => null])]])],
     'nothing lifted' => [fn () => FakeClaude::reply(['date' => null, 'lines' => [workoutAnswer(['weight' => 0])]])],
     'impossible weight' => [fn () => FakeClaude::reply(['date' => null, 'lines' => [workoutAnswer(['weight' => 1001])]])],
     'too many reps' => [fn () => FakeClaude::reply(['date' => null, 'lines' => [workoutAnswer(['reps' => 101])]])],
@@ -200,6 +230,18 @@ it('saves nothing when one line is wrong', function (array $wrong) {
     'too many sets' => [['count' => 21]],
     'RPE between half steps' => [['rpe' => 8.2]],
 ]);
+
+it('saves nothing when saving breaks off halfway', function () {
+    $user = lifterUsingCoach();
+    $exercises = Exercise::count();
+    LiftSet::creating(fn (LiftSet $set) => $set->reps === 7 ? throw new RuntimeException('Broken off') : null);
+
+    $this->actingAs($user)->post(route('workout-drafts.save'), ['date' => now()->toDateString(), 'lines' => [confirmedSets(), confirmedSets(['reps' => 7])]])
+        ->assertServerError();
+
+    $this->assertDatabaseEmpty('lift_sets');
+    expect(Exercise::count())->toBe($exercises);
+});
 
 it('goes by the exercise list on what counts as body weight', function () {
     $user = lifterUsingCoach();
