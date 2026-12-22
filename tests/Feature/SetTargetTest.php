@@ -72,7 +72,7 @@ it('refuses grams that are missing, negative, absurd or not whole', function (st
         ->assertSessionHasErrors($field);
 
     $this->assertDatabaseCount('targets', 1);
-})->with([['protein', ''], ['carbs', '-1'], ['fat', '99999'], ['protein', '150.5']]);
+})->with([['protein', ''], ['carbs', '-1'], ['fat', '1001'], ['protein', '150.5']]);
 
 it('needs a goal', function () {
     $this->actingAs(User::factory()->has(Profile::factory())->create())

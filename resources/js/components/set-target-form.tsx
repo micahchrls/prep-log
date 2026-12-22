@@ -59,7 +59,7 @@ export function SetTargetForm({
                                         type="number"
                                         inputMode="numeric"
                                         min="0"
-                                        max="2000"
+                                        max="1000"
                                         step="1"
                                         value={grams[name]}
                                         onChange={(event) =>

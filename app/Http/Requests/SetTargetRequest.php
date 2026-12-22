@@ -23,7 +23,7 @@ class SetTargetRequest extends FormRequest
      */
     public function rules(): array
     {
-        $grams = ['required', 'integer', 'between:0,2000'];
+        $grams = ['required', 'integer', 'between:0,1000'];
 
         return ['protein' => $grams, 'carbs' => $grams, 'fat' => $grams];
     }
