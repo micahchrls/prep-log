@@ -1,4 +1,5 @@
 import { Form, Head, Link } from '@inertiajs/react';
+import { TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
@@ -7,6 +8,7 @@ import { TargetFigures } from '@/components/target-figures';
 import type { TargetFiguresData } from '@/components/target-figures';
 import { TargetWorkings } from '@/components/target-workings';
 import type { Workings } from '@/components/target-workings';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { formatDate } from '@/lib/dates';
 import { goalAims, goalNames } from '@/lib/goals';
@@ -18,6 +20,8 @@ import { store } from '@/routes/goals';
 type Option = TargetFiguresData & {
     type: GoalType;
     refusal: string | null;
+    /** Something to consider first. The goal can still be started. */
+    warning: string | null;
     workings: Workings;
 };
 
@@ -197,6 +201,14 @@ function StartGoal({
                                 )}
                                 {option && !option.refusal && (
                                     <>
+                                        {option.warning && (
+                                            <Alert>
+                                                <TriangleAlert aria-hidden />
+                                                <AlertDescription>
+                                                    <p>{option.warning}</p>
+                                                </AlertDescription>
+                                            </Alert>
+                                        )}
                                         <TargetFigures target={option} />
                                         <TargetWorkings
                                             goal={option.type}

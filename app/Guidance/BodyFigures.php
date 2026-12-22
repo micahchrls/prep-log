@@ -24,6 +24,15 @@ final readonly class BodyFigures
         return round($this->weightKg, 6) < round($this->weightAtBmi(Rules::UNDERWEIGHT_BMI), 6);
     }
 
+    /**
+     * Whether a cut would soon make this person underweight.
+     */
+    public function isNearUnderweight(): bool
+    {
+        return ! $this->isUnderweight()
+            && round($this->weightKg, 6) < round($this->weightAtBmi(Rules::LOW_WEIGHT_BMI), 6);
+    }
+
     public function bmi(): float
     {
         return $this->weightKg / ($this->heightCm / 100) ** 2;

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\GoalType;
 use App\Guidance\BodyFigures;
 use App\Guidance\LiftSeries;
 use App\Guidance\OwnMaintenance;
@@ -172,6 +173,14 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             ?? $this->weighIns()->latest('date')->first()?->weight_kg;
 
         return $weightKg === null ? null : $this->profile->bodyFigures((float) $weightKg);
+    }
+
+    /**
+     * Whether this person is on a cut that is no longer safe. It holds on any day, without waiting for a check-in.
+     */
+    public function shouldStopCut(): bool
+    {
+        return $this->activeGoal?->type === GoalType::Cut && $this->bodyFigures()?->isUnderweight() === true;
     }
 
     /**

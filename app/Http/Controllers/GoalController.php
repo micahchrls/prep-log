@@ -79,6 +79,7 @@ class GoalController extends Controller
         return [
             'type' => $type,
             'refusal' => StartGoal::refusal($type, $body),
+            'warning' => StartGoal::warning($type, $body),
             'calories' => $target->macros->calories(),
             'protein' => $target->macros->protein,
             'carbs' => $target->macros->carbs,

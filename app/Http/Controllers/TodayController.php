@@ -36,6 +36,7 @@ class TodayController extends Controller
             // Left out for someone tracking only, who sees no goal.
             ...$user->profile->tracking_only ? [] : [
                 'goal' => $user->activeGoal?->only('type'),
+                'stopCut' => $user->shouldStopCut(),
             ],
         ]);
     }

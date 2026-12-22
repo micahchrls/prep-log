@@ -2,6 +2,7 @@ import { Head, Link } from '@inertiajs/react';
 import { FoodDay } from '@/components/food-day';
 import type { Food } from '@/components/food-day';
 import Heading from '@/components/heading';
+import { StopCutAlert } from '@/components/stop-cut-alert';
 import { WeighInForm } from '@/components/weigh-in-form';
 import { formatDate } from '@/lib/dates';
 import { formatChange, goalNames } from '@/lib/goals';
@@ -17,6 +18,8 @@ type Props = {
     coachAccess: CoachAccess;
     /** Missing for someone tracking only, null before a goal is started. */
     goal?: { type: GoalType } | null;
+    /** On a cut with a BMI below 18.5. Missing for someone tracking only. */
+    stopCut?: boolean;
 };
 
 export default function Today({
@@ -26,6 +29,7 @@ export default function Today({
     food,
     coachAccess,
     goal,
+    stopCut,
 }: Props) {
     return (
         <>
@@ -36,6 +40,7 @@ export default function Today({
                     description={formatDate(today)}
                     variant="small"
                 />
+                {stopCut && <StopCutAlert />}
                 {goal !== undefined && (
                     <p className="flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm">
                         <span>
