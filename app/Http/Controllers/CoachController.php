@@ -19,6 +19,10 @@ class CoachController extends Controller
         return Inertia::render('coach', [
             'access' => CoachAccess::for($user),
             'hasConsented' => $user->profile->coach_consented_at !== null,
+            // Someone tracking only can't ask questions. Their conversation is kept, but not shown.
+            ...$user->profile->tracking_only ? [] : [
+                'messages' => $user->coachMessages()->orderBy('id')->get(['id', 'role', 'text']),
+            ],
         ]);
     }
 }

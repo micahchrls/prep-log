@@ -14,7 +14,7 @@ export function CoachConsent() {
             <SharedData
                 title="When you ask a question"
                 items={[
-                    'Your question and the last 20 messages of the conversation',
+                    'Your question, today’s date and the last 20 messages of the conversation',
                     'Your age, height, goal and targets',
                     'Your latest check-in, with its result and reasons',
                     'Your last 28 days of weigh-ins, food, lifts and measurements',
