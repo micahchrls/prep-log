@@ -1,6 +1,6 @@
 # prep-log
 
-Track any fitness goal (cut, bulk, recomp, maintenance or strength) with weigh-ins, macros, lifts, measurements and progress photos; get a weekly check-in that adjusts targets to that goal; and ask an AI coach questions or have it turn spoken or typed workouts and meals into log entries.
+Track any fitness goal (cut, bulk, recomp, maintenance or strength) with weigh-ins, macros, lifts, measurements and progress photos; get a check-in every two weeks that adjusts targets to that goal; and ask an AI coach questions or have it turn spoken or typed workouts and meals into log entries.
 
 Stack: laravel. Part of the AI dev studio; studio-wide conventions load from the studio's root `CLAUDE.md`.
 

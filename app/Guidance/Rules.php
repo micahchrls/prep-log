@@ -72,10 +72,11 @@ final class Rules
 
     public const int KCAL_PER_KG = 7700;
 
-    /** Days on a goal before its first check-in can be judged, and between judged ones. */
+    /** Days on a goal before its first check-in can be judged. */
     public const int FIRST_CHECK_IN_DAYS = 14;
 
-    public const int CHECK_IN_INTERVAL_DAYS = 7;
+    /** Days between judged ones. After only 7, most of the weekly rate would still come from before the last change. */
+    public const int CHECK_IN_INTERVAL_DAYS = 14;
 
     /** Days on target that the last week needs. */
     public const int DAYS_ON_TARGET = 6;
@@ -87,7 +88,7 @@ final class Rules
         'strength' => ['lowest' => -0.25, 'highest' => 0.25, 'aim' => 0.125],
     ];
 
-    /** Losing faster than this a week, in percent, brings a warning on every goal. */
+    /** Losing faster than this a week, in percent, brings a warning on every goal, and after two weeks advice to eat more. */
     public const float FASTEST_SAFE_RATE = -1.0;
 
     /** Centimetres off the waist that count as progress on a recomp. */

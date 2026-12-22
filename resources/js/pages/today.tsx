@@ -69,6 +69,10 @@ export default function Today({
                 <section className="grid gap-3">
                     <h3 className="font-medium">Weight</h3>
                     <WeightFigures weight={weight} />
+                    <p className="text-sm text-muted-foreground">
+                        Aim for 5 to 7 weigh-ins a week, so that one odd day
+                        counts for less.
+                    </p>
                     <WeighInForm today={today} weightToday={weightToday} />
                 </section>
                 <FoodDay coachAccess={coachAccess} today={today} food={food} />
@@ -95,7 +99,7 @@ function WeightFigures({ weight }: { weight: Props['weight'] }) {
                 <dd className="font-semibold">
                     {weight.weeklyRate === null ? (
                         <Missing>
-                            Weigh in on 3 days a week for two weeks
+                            Weigh in at least 3 days a week for two weeks
                         </Missing>
                     ) : (
                         formatChange(weight.weeklyRate)
