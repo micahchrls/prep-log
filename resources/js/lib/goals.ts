@@ -23,3 +23,20 @@ const whole = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 });
 export function formatWhole(value: number): string {
     return whole.format(value);
 }
+
+const oneDecimal = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 1 });
+
+/** 1,234.5 */
+export function formatFigure(value: number): string {
+    return oneDecimal.format(value);
+}
+
+/** −0.42%, +0.3% or 0% */
+export function formatChange(percent: number): string {
+    return `${change.format(percent)}%`;
+}
+
+const change = new Intl.NumberFormat('en-GB', {
+    maximumFractionDigits: 2,
+    signDisplay: 'exceptZero',
+});

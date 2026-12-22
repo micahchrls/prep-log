@@ -44,6 +44,11 @@ final class Rules
 
     public const float LOWEST_PROTEIN_PER_KG = 1.6;
 
+    /** A day is on target within this share of its calories, and with at least this share of its protein. */
+    public const float CALORIES_TOLERANCE = 0.10;
+
+    public const float ENOUGH_PROTEIN = 0.90;
+
     /** Weigh-ins a week needs before its average is used. */
     public const int WEIGH_INS_PER_WEEK = 3;
 

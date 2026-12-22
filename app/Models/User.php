@@ -4,7 +4,9 @@ namespace App\Models;
 
 use App\Guidance\BodyFigures;
 use App\Guidance\OwnMaintenance;
+use App\Guidance\TargetHistory;
 use App\Guidance\WeighInSeries;
+use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -120,19 +122,64 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function ownMaintenance(BodyFigures $body): ?OwnMaintenance
     {
         $today = $this->profile->today();
-        $from = $today->subDays(14)->toDateString();
+        $from = $today->subDays(14);
 
         return OwnMaintenance::from(
-            $this->foodEntries()->where('date', '>=', $from)->get()
-                ->groupBy(fn (FoodEntry $entry): string => $entry->date->toDateString())
-                ->map(fn (Collection $entries): float => (float) $entries->sum('calories'))
-                ->all(),
-            new WeighInSeries($this->weighIns()->where('date', '>=', $from)->get()
-                ->mapWithKeys(fn (WeighIn $weighIn): array => [$weighIn->date->toDateString() => $weighIn->weight_kg])
-                ->all()),
+            array_map(fn (array $day): float => $day['calories'], $this->dailyIntake($from)),
+            $this->weighInSeries($from),
             $today,
             $body->maintenanceCalories(),
         );
+    }
+
+    /**
+     * The person's weigh-ins from a date on, or all of them.
+     */
+    public function weighInSeries(?CarbonImmutable $from = null): WeighInSeries
+    {
+        return new WeighInSeries($this->weighIns()
+            ->when($from, fn ($query) => $query->where('date', '>=', $from->toDateString()))
+            ->get()
+            ->mapWithKeys(fn (WeighIn $weighIn): array => [$weighIn->date->toDateString() => $weighIn->weight_kg])
+            ->all());
+    }
+
+    /**
+     * Calories and protein eaten on each day with food, from a date on or since the first entry.
+     *
+     * @return array<string, array{calories: float, protein: float}> by Y-m-d date
+     */
+    public function dailyIntake(?CarbonImmutable $from = null): array
+    {
+        return $this->foodEntries()
+            ->when($from, fn ($query) => $query->where('date', '>=', $from->toDateString()))
+            ->get()
+            ->groupBy(fn (FoodEntry $entry): string => $entry->date->toDateString())
+            ->map(fn (Collection $entries): array => [
+                'calories' => round((float) $entries->sum('calories'), 1),
+                'protein' => round((float) $entries->sum('protein'), 1),
+            ])
+            ->all();
+    }
+
+    /**
+     * The targets of all the person's goals. Empty for someone tracking only, who sees none.
+     */
+    public function targetHistory(): TargetHistory
+    {
+        return new TargetHistory($this->profile->tracking_only ? [] : array_values($this->goals()
+            ->with(['targets' => fn ($query) => $query->orderBy('effective_on')->orderBy('id')])
+            ->orderBy('started_on')->orderBy('id')
+            ->get()
+            ->map(fn (Goal $goal): array => [
+                'from' => $goal->started_on->toDateString(),
+                'until' => $goal->ended_on?->toDateString(),
+                'targets' => array_values($goal->targets->map(fn (Target $target): array => [
+                    'from' => $target->effective_on->toDateString(),
+                    'macros' => $target->macros(),
+                ])->all()),
+            ])
+            ->all()));
     }
 
     /**
