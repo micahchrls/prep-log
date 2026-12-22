@@ -1,11 +1,13 @@
 <?php
 
+use App\Http\Controllers\BodyController;
 use App\Http\Controllers\ExerciseController;
 use App\Http\Controllers\FoodEntryController;
 use App\Http\Controllers\GoalController;
 use App\Http\Controllers\KeyLiftController;
 use App\Http\Controllers\LiftsController;
 use App\Http\Controllers\LiftSetController;
+use App\Http\Controllers\MeasurementController;
 use App\Http\Controllers\SetupController;
 use App\Http\Controllers\TargetController;
 use App\Http\Controllers\TodayController;
@@ -18,6 +20,7 @@ use Illuminate\Support\Facades\Route;
 Route::pattern('weigh_in', '[0-9]{1,18}');
 Route::pattern('food_entry', '[0-9]{1,18}');
 Route::pattern('lift_set', '[0-9]{1,18}');
+Route::pattern('measurement', '[0-9]{1,18}');
 Route::pattern('exercise', '[0-9]{1,18}');
 
 Route::inertia('/', 'welcome')->name('home');
@@ -30,7 +33,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('dashboard', TodayController::class)->name('dashboard');
         Route::get('trends', TrendsController::class)->name('trends');
         Route::get('lifts', LiftsController::class)->name('lifts');
-        Route::inertia('body', 'body')->name('body');
+        Route::get('body', BodyController::class)->name('body');
         Route::inertia('coach', 'coach')->name('coach');
 
         Route::get('goal', [GoalController::class, 'show'])->name('goal');
@@ -39,6 +42,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         Route::resource('weigh-ins', WeighInController::class)->only(['store', 'update', 'destroy']);
         Route::resource('food-entries', FoodEntryController::class)->only(['store', 'update', 'destroy']);
+        Route::resource('measurements', MeasurementController::class)->only(['store', 'update', 'destroy']);
         Route::resource('lift-sets', LiftSetController::class)->only(['store', 'update', 'destroy']);
         Route::post('exercises', [ExerciseController::class, 'store'])->name('exercises.store');
         Route::post('key-lifts', [KeyLiftController::class, 'store'])->name('key-lifts.store');
