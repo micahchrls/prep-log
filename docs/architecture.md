@@ -153,7 +153,7 @@ Inside the web app. This view exists to show one boundary: the coach can't reach
 ```mermaid
 flowchart LR
   ui[Browser UI] -- "credentials, settings" --> auth[Accounts and settings]
-  ui -- "entries, confirmed drafts" --> log["Logging (planned)"]
+  ui -- "entries, confirmed drafts" --> log[Logging]
   ui -- "run, accept, reject" --> check["Check-ins and targets (planned)"]
   ui -- "questions, typed text" --> coach["Coach (planned)"]
   check -- "figures" --> rules["Rules module (planned)"]
