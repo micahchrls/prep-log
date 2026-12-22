@@ -72,6 +72,12 @@ final class Rules
         'strength' => ['lowest' => -0.25, 'highest' => 0.25, 'aim' => 0.125],
     ];
 
+    /** Losing faster than this a week, in percent, brings a warning on every goal. */
+    public const float FASTEST_SAFE_RATE = -1.0;
+
+    /** Centimetres off the waist that count as progress on a recomp. */
+    public const float WAIST_PROGRESS_CM = 1.0;
+
     /** How far from the starting weight a recomp or maintenance may drift. */
     public const float WEIGHT_RANGE = 0.02;
 

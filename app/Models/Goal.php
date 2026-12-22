@@ -75,15 +75,24 @@ class Goal extends Model
     }
 
     /**
-     * The first day the next check-in can be judged. Only the first one ignores target changes.
+     * The day the wait after the last judged check-in ends, or null before the first one, which target changes don't
+     * delay.
+     */
+    public function checkInWaitEndsOn(): ?CarbonImmutable
+    {
+        return $this->latestCheckIn?->date
+            ->max($this->currentTarget->effective_on ?? $this->started_on)
+            ->addDays(Rules::CHECK_IN_INTERVAL_DAYS);
+    }
+
+    /**
+     * The first day the next check-in can be judged. An unsafe cut can be told to switch sooner.
      */
     public function nextCheckInOn(): CarbonImmutable
     {
-        return $this->latestCheckIn === null
-            ? $this->started_on->addDays(Rules::FIRST_CHECK_IN_DAYS)
-            : $this->latestCheckIn->date
-                ->max($this->currentTarget->effective_on ?? $this->started_on)
-                ->addDays(Rules::CHECK_IN_INTERVAL_DAYS);
+        $first = $this->started_on->addDays(Rules::FIRST_CHECK_IN_DAYS);
+
+        return $first->max($this->checkInWaitEndsOn() ?? $first);
     }
 
     /**

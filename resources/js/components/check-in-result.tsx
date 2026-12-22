@@ -1,21 +1,25 @@
 import { formatChange, formatWhole } from '@/lib/goals';
 
 export type CheckInResultName =
+    | 'switch_goal'
     | 'too_early'
     | 'needs_data'
     | 'off_target'
     | 'raise'
     | 'lower'
     | 'at_floor'
+    | 'review_training'
     | 'keep';
 
 export const resultNames: Record<CheckInResultName, string> = {
+    switch_goal: 'Switch to maintenance',
     too_early: 'Too early to judge',
     needs_data: 'More weigh-ins needed',
     off_target: 'Not enough days on target',
     raise: 'Eat a little more',
     lower: 'Eat a little less',
     at_floor: 'Already at the lowest target',
+    review_training: 'No progress to see',
     keep: 'Keep your target',
 };
 
@@ -27,6 +31,8 @@ export type CheckInFigures = {
     thirdWeekKg: number | null;
     weeklyRate: number | null;
     bmi: number | null;
+    /** Missing from check-ins saved before the waist counted. */
+    waistChangeCm?: number | null;
     daysOnTarget: number;
     target: { calories: number; protein: number };
     lifts: { name: string; weeklyBests: (number | null)[] }[];
@@ -59,6 +65,15 @@ export function FiguresUsed({ figures }: { figures: CheckInFigures }) {
         ],
         ['BMI', figures.bmi === null ? 'unknown' : figures.bmi.toFixed(1)],
         ['Weight when the goal started', kilograms(figures.startingWeightKg)],
+        ...(figures.waistChangeCm === null ||
+        figures.waistChangeCm === undefined
+            ? []
+            : [
+                  [
+                      'Waist, compared with two weeks earlier',
+                      `${figures.waistChangeCm > 0 ? '+' : ''}${figures.waistChangeCm.toFixed(1)} cm`,
+                  ],
+              ]),
         ['Days on target', `${figures.daysOnTarget} of 7`],
         [
             'Target at the time',

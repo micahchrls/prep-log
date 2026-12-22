@@ -14,6 +14,7 @@ final readonly class CheckInFigures
      * @param  float|null  $weeklyRate  in percent, or null when either week has too few weigh-ins
      * @param  list<string>  $fallingLifts  names of the key lifts that fell two weeks in a row
      * @param  bool|null  $liftsImproved  whether any key lift improved over four weeks, or null when none can be compared
+     * @param  float|null  $waistChangeCm  over the same four weeks, or null without a waist in both halves
      */
     public function __construct(
         public GoalType $goal,
@@ -28,5 +29,6 @@ final readonly class CheckInFigures
         public Macros $target,
         public array $fallingLifts = [],
         public ?bool $liftsImproved = null,
+        public ?float $waistChangeCm = null,
     ) {}
 }
