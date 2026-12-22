@@ -1,6 +1,6 @@
 # Prep Log architecture
 
-Artifact: not published yet.
+Artifact: <https://claude.ai/artifact/QyznbQF6jPUYLn29N9WAkL> (private to the owner; slug `c23773c6-2056-42dd-ad73-5f2b9873d0bd`, last published 2026-12-22 from commit `0919816`).
 Updated: 2026-12-22. Parts marked (planned) come from the [MVP spec](../intent/mvp/spec.md) and aren't built yet.
 
 ## Purpose
