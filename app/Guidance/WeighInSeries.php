@@ -40,11 +40,19 @@ final readonly class WeighInSeries
     }
 
     /**
+     * How many weigh-ins the week ending on a date has.
+     */
+    public function weekCount(CarbonImmutable $lastDay): int
+    {
+        return count($this->between($lastDay->subDays(6), $lastDay));
+    }
+
+    /**
      * The mean of the week ending on a date, or null when it has too few weigh-ins to rely on.
      */
     public function usableWeekAverage(CarbonImmutable $lastDay): ?float
     {
-        return count($this->between($lastDay->subDays(6), $lastDay)) < Rules::WEIGH_INS_PER_WEEK
+        return $this->weekCount($lastDay) < Rules::WEIGH_INS_PER_WEEK
             ? null
             : $this->sevenDayAverage($lastDay);
     }

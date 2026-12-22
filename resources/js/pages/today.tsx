@@ -6,7 +6,7 @@ import { WeighInForm } from '@/components/weigh-in-form';
 import { formatDate } from '@/lib/dates';
 import { formatChange, goalNames } from '@/lib/goals';
 import type { GoalType } from '@/lib/goals';
-import { dashboard, goal as goalPage } from '@/routes';
+import { checkIn, dashboard, goal as goalPage } from '@/routes';
 
 type Props = {
     today: string;
@@ -40,12 +40,22 @@ export default function Today({
                                 ? `Goal: ${goalNames[goal.type].toLowerCase()}`
                                 : 'No goal yet'}
                         </span>
-                        <Link
-                            href={goalPage()}
-                            className="font-medium underline underline-offset-4"
-                        >
-                            {goal ? 'See targets' : 'Choose a goal'}
-                        </Link>
+                        <span className="flex gap-4">
+                            <Link
+                                href={goalPage()}
+                                className="font-medium underline underline-offset-4"
+                            >
+                                {goal ? 'Targets' : 'Choose a goal'}
+                            </Link>
+                            {goal && (
+                                <Link
+                                    href={checkIn()}
+                                    className="font-medium underline underline-offset-4"
+                                >
+                                    Check-in
+                                </Link>
+                            )}
+                        </span>
                     </p>
                 )}
                 <section className="grid gap-3">
