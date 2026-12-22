@@ -47,7 +47,7 @@ class KeyLiftController extends Controller
      */
     public function destroy(Request $request, string $exercise): RedirectResponse
     {
-        $request->user()->keyLifts()->detach($exercise);
+        abort_if($request->user()->keyLifts()->detach($exercise) === 0, 404);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Key lift removed.')]);
 

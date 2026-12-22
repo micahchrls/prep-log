@@ -55,3 +55,11 @@ it('refuses another person\'s exercise as a key lift', function () {
         ->post(route('key-lifts.store'), ['exercise_id' => Exercise::factory()->for(User::factory())->create()->id])
         ->assertSessionHasErrors('exercise_id');
 });
+
+it('returns not found when removing an exercise that is not the person\'s key lift', function () {
+    [$user, $others] = personWithKeyLifts(1);
+
+    $this->actingAs($user)->delete(route('key-lifts.destroy', $others[0]))->assertNotFound();
+
+    expect($user->keyLifts()->count())->toBe(1);
+});
