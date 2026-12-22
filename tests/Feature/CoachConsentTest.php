@@ -3,7 +3,10 @@
 use App\Enums\CoachAccess;
 use App\Models\Profile;
 use App\Models\User;
+use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia;
+
+beforeEach(fn () => Http::preventStrayRequests());
 
 it('has no API key in tests, whatever the shell exports', function () {
     // phpunit.xml sets it to empty, so no test can make a paid call.
