@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { FormField } from '@/components/form-field';
 import { NativeSelect } from '@/components/native-select';
 import { Input } from '@/components/ui/input';
@@ -18,8 +18,15 @@ export type BodyDetails = {
     timezone: string;
 };
 
-function browserTimezone(): string {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone;
+/**
+ * The browser's timezone. A server render can't know it, so it uses UTC and the page corrects it once loaded.
+ */
+function useBrowserTimezone(): string {
+    return useSyncExternalStore(
+        () => () => {},
+        () => Intl.DateTimeFormat().resolvedOptions().timeZone,
+        () => 'UTC',
+    );
 }
 
 /** The details targets are calculated from. The timezone starts as the browser's. */
@@ -30,18 +37,12 @@ export function BodyDetailFields({
     details?: BodyDetails;
     errors: Partial<Record<string, string>>;
 }) {
-    const [timezone, setTimezone] = useState(
-        () => details?.timezone ?? browserTimezone(),
-    );
-    const [timezones] = useState(() =>
-        [
-            ...new Set([
-                ...Intl.supportedValuesOf('timeZone'),
-                'UTC',
-                timezone,
-            ]),
-        ].sort(),
-    );
+    const browserTimezone = useBrowserTimezone();
+    const [chosenTimezone, setChosenTimezone] = useState(details?.timezone);
+    const timezone = chosenTimezone ?? browserTimezone;
+    const timezones = [
+        ...new Set([...Intl.supportedValuesOf('timeZone'), 'UTC', timezone]),
+    ].sort();
 
     return (
         <>
@@ -132,7 +133,7 @@ export function BodyDetailFields({
                     id="timezone"
                     name="timezone"
                     value={timezone}
-                    onChange={(event) => setTimezone(event.target.value)}
+                    onChange={(event) => setChosenTimezone(event.target.value)}
                     required
                 >
                     {timezones.map((name) => (
