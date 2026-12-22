@@ -21,6 +21,13 @@ it('gives each goal its own target', function (GoalType $goal, array $expected) 
     'strength' => [GoalType::Strength, [2929, 128, 422, 81]],
 ]);
 
+it('works protein out from the weight at a BMI of 30 for a heavier body', function (GoalType $goal, int $protein) {
+    // At 178 cm that is 95.05 kg.
+    $body = new BodyFigures(Formula::Male, ActivityLevel::Light, heightCm: 178, age: 35, weightKg: 120);
+
+    expect(StartingTarget::for($goal, $body)->macros->protein)->toBe($protein);
+})->with([[GoalType::Cut, 190], [GoalType::Maintenance, 152]]);
+
 it('raises a target below the calorie floor to it', function () {
     $body = new BodyFigures(Formula::Female, ActivityLevel::Sitting, heightCm: 150, age: 60, weightKg: 45);
 

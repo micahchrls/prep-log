@@ -67,7 +67,7 @@ erDiagram
 
 - **One active goal:** at most one goal per person has no end date.
 - **Targets are dated.** The latest one effective on a day applies to that day, so past days keep the target they had.
-- **Averages, weekly rates, e1RM and totals are calculated, not stored.** A saved check-in is the exception: it keeps the figures it used.
+- **Averages, weekly rates, e1RM and totals are calculated, not stored.** Two exceptions keep the figures they used: a goal with its starting target, and a saved check-in.
 - **Deleting an account deletes the person's records.** AI requests stay for cost tracking, with the link to the person removed. They hold no message text.
 - **Starter exercises have no owner.** A person's own exercises are visible only to them.
 

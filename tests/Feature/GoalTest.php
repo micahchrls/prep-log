@@ -15,6 +15,7 @@ beforeEach(fn () => $this->travelTo('2026-03-10 12:00:00'));
 it('starts a goal with a target from today', function (string $type, int $calories) {
     // 178 cm, 35 years, male, light activity: 2,788 kcal maintenance at 80 kg.
     $user = User::factory()->has(Profile::factory())->create();
+    WeighIn::factory()->for($user)->create(['date' => '2026-03-03', 'weight_kg' => 100]); // too old to count
     WeighIn::factory()->for($user)->create(['date' => '2026-03-04', 'weight_kg' => 79]);
     WeighIn::factory()->for($user)->create(['date' => '2026-03-10', 'weight_kg' => 81]);
 
