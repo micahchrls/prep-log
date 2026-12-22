@@ -23,7 +23,8 @@ Ticket: [#41](https://github.com/micahchrls/prep-log/issues/41). Evidence: [repo
 2. **`StartGoal::warning()`** beside `refusal()`. The Goal screen gets it with each option and shows it above the target. Nothing checks it when a goal starts.
 3. **`User::shouldStopCut()`**: the active goal is a cut and `bodyFigures()` is underweight. Today and Check-in pass it to the screen as `stopCut`. Today leaves it out for someone tracking only, as it does the goal.
 4. **`StopCutAlert`**, one component for both screens, linking to the Goal screen.
-5. **Spec**, as the ticket lists.
+5. **`DecideSuggestion`** refuses to accept a "lower" while the person is underweight. Added after review: otherwise the stop advice could stand above an older suggestion to eat less, against R33.
+6. **Spec**, as the ticket lists.
 
 `CheckInRules` doesn't change, so the "switch goal" result works as before.
 

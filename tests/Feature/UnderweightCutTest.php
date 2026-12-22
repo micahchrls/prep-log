@@ -1,6 +1,8 @@
 <?php
 
+use App\Enums\CheckInResult;
 use App\Enums\GoalType;
+use App\Enums\SuggestionDecision;
 use App\Models\CheckIn;
 use App\Models\Goal;
 use App\Models\Profile;
@@ -127,6 +129,30 @@ it('never says so without a goal or to someone tracking only', function () {
     threeWeeksInto($trackingOnly);
     $this->actingAs($trackingOnly)->get(route('dashboard'))->assertInertia(fn (AssertableInertia $page) => $page->missing('stopCut'));
 });
+
+it('doesn\'t let an underweight person accept fewer calories suggested earlier', function (float $kg, bool $accepted) {
+    $user = tallPerson($kg);
+    $goal = threeWeeksInto($user);
+    $checkIn = CheckIn::factory()->for($goal)->suggesting()->create(['date' => '2026-03-27']);
+
+    $response = $this->actingAs($user)->put(route('check-ins.decide', $checkIn), ['decision' => 'accepted']);
+
+    $accepted ? $response->assertSessionHasNoErrors() : $response->assertSessionHasErrors('decision');
+    expect($goal->targets()->count())->toBe($accepted ? 2 : 1)
+        ->and($checkIn->fresh()->decision)->toBe($accepted ? SuggestionDecision::Accepted : null);
+})->with(['below 18.5' => [73.9, false], 'exactly 18.5' => [74, true]]);
+
+it('still lets an underweight person reject fewer calories or accept more', function (CheckInResult $result, SuggestionDecision $decision) {
+    $user = tallPerson(73.9);
+    $checkIn = CheckIn::factory()->for(threeWeeksInto($user))->suggesting()->create(['date' => '2026-03-27', 'result' => $result]);
+
+    $this->actingAs($user)->put(route('check-ins.decide', $checkIn), ['decision' => $decision->value])->assertSessionHasNoErrors();
+
+    expect($checkIn->fresh()->decision)->toBe($decision);
+})->with([
+    'reject a lower' => [CheckInResult::Lower, SuggestionDecision::Rejected],
+    'accept a raise' => [CheckInResult::Raise, SuggestionDecision::Accepted],
+]);
 
 it('follows the person\'s own days near midnight UTC', function (string $timezone, bool $stop) {
     // 29 March in Auckland, where 22 March no longer counts. Still 28 March in Los Angeles, where it does.

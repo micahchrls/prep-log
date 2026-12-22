@@ -202,7 +202,8 @@ function StartGoal({
                                 {option && !option.refusal && (
                                     <>
                                         {option.warning && (
-                                            <Alert>
+                                            // The live region around it already announces it.
+                                            <Alert role="note">
                                                 <TriangleAlert aria-hidden />
                                                 <AlertDescription>
                                                     <p>{option.warning}</p>

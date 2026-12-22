@@ -88,7 +88,7 @@ R31. As a person, I want changes sized to the gap, so that corrections are propo
 
 R32. As a person losing weight quickly, I want a warning whatever my goal, so that I don't undereat unnoticed. Done when: losing over 1% a week shows a warning even when no change is allowed, and tells me to eat up to my target if I'm below it.
 
-R33. As a person on a cut who can't safely eat less, I want another option, so that I'm not stuck. Done when: at the lowest target for a cut (the calorie floor or the cut limit, whichever is higher), a check-in advises accepting a slower rate or moving to maintenance, without changing any setting; below a BMI of 18.5 it suggests switching to maintenance, and no goal suggests fewer calories. On a cut, Today and Check-in show that advice to switch on any day, without a check-in and with any number of weigh-ins, and it changes nothing by itself.
+R33. As a person on a cut who can't safely eat less, I want another option, so that I'm not stuck. Done when: at the lowest target for a cut (the calorie floor or the cut limit, whichever is higher), a check-in advises accepting a slower rate or moving to maintenance, without changing any setting; below a BMI of 18.5 it suggests switching to maintenance, and no goal suggests fewer calories or lets me accept fewer that were suggested earlier. On a cut, Today and Check-in show that advice to switch on any day, without a check-in and with any number of weigh-ins, and it changes nothing by itself.
 
 R34. As a person on a recomp, I want to know when neither my waist nor my lifts improve, so that I can rethink. Done when: with weight on track and no progress after 28 days, calories stay and the check-in suggests reviewing training or changing goal, or says what to log.
 
