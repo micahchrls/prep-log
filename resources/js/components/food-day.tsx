@@ -30,7 +30,6 @@ export function FoodDay({ today, food }: { today: string; food: Food }) {
                         Day to show
                     </Label>
                     <Input
-                        key={food.date}
                         id="food-day"
                         type="date"
                         max={today}
@@ -45,7 +44,11 @@ export function FoodDay({ today, food }: { today: string; food: Food }) {
                                         query: date === today ? {} : { date },
                                     }),
                                     {},
-                                    { preserveScroll: true },
+                                    // Keeps focus while a date is typed digit by digit.
+                                    {
+                                        preserveScroll: true,
+                                        preserveState: true,
+                                    },
                                 );
                             }
                         }}
