@@ -120,6 +120,16 @@ it('tells someone who ate below their target to eat up to it instead', function 
         ->where('fastLoss.suggestsRaise', false));
 });
 
+it('suggests a raise to someone who logged no food, as nothing shows they ate too little', function () {
+    $user = personByWeek([78, 79, 80]);
+    fiveWeeksInto($user);
+    $user->foodEntries()->delete();
+
+    $this->actingAs($user)->get(route('check-in'))->assertInertia(fn (AssertableInertia $page) => $page
+        ->where('fastLoss.isBelowTarget', false)
+        ->where('fastLoss.suggestsRaise', true));
+});
+
 it('suggests no raise to someone without a goal, who has no target', function () {
     $this->actingAs(personByWeek([78, 79, 80]))->get(route('check-in'))->assertInertia(fn (AssertableInertia $page) => $page
         ->where('fastLoss.weeklyRate', -1.27)

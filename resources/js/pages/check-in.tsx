@@ -44,7 +44,7 @@ type Props = {
     fastLoss: {
         weeklyRate: number;
         isBelowTarget: boolean;
-        /** After two weeks in a row, for someone who ate their target. */
+        /** After two weeks in a row, unless they ate below their target. */
         suggestsRaise: boolean;
     } | null;
     /** On a cut with a BMI below 18.5. */
@@ -101,7 +101,7 @@ export default function CheckIn({
                                 )}
                                 {fastLoss.suggestsRaise && (
                                     <p>
-                                        This is the second week in a row.
+                                        You also lost over 1% the week before.
                                         Consider setting a higher target by hand
                                         on the{' '}
                                         <Link
