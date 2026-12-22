@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { formatDate } from '@/lib/dates';
 import { goalAims, goalNames } from '@/lib/goals';
 import type { GoalType } from '@/lib/goals';
-import { dashboard, goal as goalPage } from '@/routes';
+import { checkIn, dashboard, goal as goalPage } from '@/routes';
 import { edit as editBody } from '@/routes/body-settings';
 import { store } from '@/routes/goals';
 
@@ -111,6 +111,12 @@ function Current({
                             workings={goal.target.workings}
                         />
                     )}
+                    <Link
+                        href={checkIn()}
+                        className="w-fit text-sm font-medium underline underline-offset-4"
+                    >
+                        Check in on this target
+                    </Link>
                     <SetTargetForm
                         key={`${goal.target.protein}-${goal.target.carbs}-${goal.target.fat}`}
                         target={goal.target}

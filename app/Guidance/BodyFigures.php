@@ -20,7 +20,12 @@ final readonly class BodyFigures
 
     public function isUnderweight(): bool
     {
-        return $this->weightKg < $this->weightAtBmi(Rules::UNDERWEIGHT_BMI);
+        return round($this->weightKg, 6) < round($this->weightAtBmi(Rules::UNDERWEIGHT_BMI), 6);
+    }
+
+    public function bmi(): float
+    {
+        return $this->weightKg / ($this->heightCm / 100) ** 2;
     }
 
     /**
