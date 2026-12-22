@@ -44,7 +44,7 @@ final readonly class IntakeReport
     /**
      * The week ending on a date. Figures the logs can't give are null.
      *
-     * @return array{from: string, to: string, averageWeight: float|null, weeklyChange: float|null, averageCalories: int|null, averageProtein: int|null, daysOnTarget: int|null, daysWithTarget: int}
+     * @return array{from: string, to: string, averageWeight: float|null, weeklyChange: float|null, averageCalories: int|null, averageProtein: int|null, daysOnTarget: int|null, daysWithTarget: int, daysWithFood: int}
      */
     public function week(CarbonImmutable $lastDay): array
     {
@@ -77,6 +77,7 @@ final readonly class IntakeReport
             'averageProtein' => $eaten === [] ? null : (int) round(array_sum(array_column($eaten, 'protein')) / count($eaten)),
             'daysOnTarget' => $daysWithTarget === 0 ? null : $daysOnTarget,
             'daysWithTarget' => $daysWithTarget,
+            'daysWithFood' => count($eaten),
         ];
     }
 }

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\BodyController;
+use App\Http\Controllers\CheckInController;
 use App\Http\Controllers\ExerciseController;
 use App\Http\Controllers\FoodEntryController;
 use App\Http\Controllers\GoalController;
@@ -39,6 +40,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('goal', [GoalController::class, 'show'])->name('goal');
         Route::post('goals', [GoalController::class, 'store'])->name('goals.store');
         Route::post('targets', [TargetController::class, 'store'])->name('targets.store');
+
+        Route::get('check-in', [CheckInController::class, 'show'])->name('check-in');
+        Route::post('check-ins', [CheckInController::class, 'store'])->name('check-ins.store');
 
         Route::resource('weigh-ins', WeighInController::class)->only(['store', 'update', 'destroy']);
         Route::resource('food-entries', FoodEntryController::class)->only(['store', 'update', 'destroy']);

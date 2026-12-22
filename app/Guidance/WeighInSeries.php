@@ -40,11 +40,31 @@ final readonly class WeighInSeries
     }
 
     /**
+     * Only the weigh-ins from a date on.
+     */
+    public function since(CarbonImmutable $date): self
+    {
+        return new self(array_filter(
+            $this->kgByDate,
+            fn (string $day): bool => $day >= $date->toDateString(),
+            ARRAY_FILTER_USE_KEY,
+        ));
+    }
+
+    /**
+     * How many weigh-ins the week ending on a date has.
+     */
+    public function weekCount(CarbonImmutable $lastDay): int
+    {
+        return count($this->between($lastDay->subDays(6), $lastDay));
+    }
+
+    /**
      * The mean of the week ending on a date, or null when it has too few weigh-ins to rely on.
      */
     public function usableWeekAverage(CarbonImmutable $lastDay): ?float
     {
-        return count($this->between($lastDay->subDays(6), $lastDay)) < Rules::WEIGH_INS_PER_WEEK
+        return $this->weekCount($lastDay) < Rules::WEIGH_INS_PER_WEEK
             ? null
             : $this->sevenDayAverage($lastDay);
     }

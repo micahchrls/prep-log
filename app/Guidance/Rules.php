@@ -57,6 +57,45 @@ final class Rules
 
     public const int KCAL_PER_KG = 7700;
 
+    /** Days on a goal before its first check-in can be judged, and between judged ones. */
+    public const int FIRST_CHECK_IN_DAYS = 14;
+
+    public const int CHECK_IN_INTERVAL_DAYS = 7;
+
+    /** Days on target that the last week needs. */
+    public const int DAYS_ON_TARGET = 6;
+
+    /** Weekly rates in percent: a change is suggested outside lowest and highest, and sized by the distance to the aim. */
+    public const array WEEKLY_RATES = [
+        'cut' => ['lowest' => -1.0, 'highest' => -0.5, 'aim' => -0.75],
+        'bulk' => ['lowest' => 0.25, 'highest' => 0.5, 'aim' => 0.375],
+        'strength' => ['lowest' => -0.25, 'highest' => 0.25, 'aim' => 0.125],
+    ];
+
+    /** How far from the starting weight a recomp or maintenance may drift. */
+    public const float WEIGHT_RANGE = 0.02;
+
+    /** A lift has changed when it differs by more than this. */
+    public const float LIFT_CHANGE = 0.01;
+
+    /** Falling key lifts that make a cut eat more. */
+    public const int FALLING_LIFTS = 2;
+
+    /** Days on a goal before a lack of progress means anything. */
+    public const int PROGRESS_DAYS = 28;
+
+    /** Changes in kcal: from a rate, rounded to the step and kept between smallest and largest; otherwise the fixed one. */
+    public const int CHANGE_STEP = 25;
+
+    public const int SMALLEST_CHANGE = 100;
+
+    public const int LARGEST_CHANGE = 250;
+
+    public const int FIXED_CHANGE = 100;
+
+    /** A target this close to the calorie floor counts as at it. */
+    public const int FLOOR_MARGIN = 25;
+
     /** Of the last 14 days, how many need calories before maintenance is worked out from them. */
     public const int OWN_MAINTENANCE_DAYS = 10;
 

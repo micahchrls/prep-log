@@ -23,6 +23,11 @@ final readonly class BodyFigures
         return $this->weightKg < $this->weightAtBmi(Rules::UNDERWEIGHT_BMI);
     }
 
+    public function bmi(): float
+    {
+        return $this->weightKg / ($this->heightCm / 100) ** 2;
+    }
+
     /**
      * The weight protein is worked out from.
      */
