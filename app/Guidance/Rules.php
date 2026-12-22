@@ -43,4 +43,15 @@ final class Rules
     public const int WANTED_CARBS = 100;
 
     public const float LOWEST_PROTEIN_PER_KG = 1.6;
+
+    /** Weigh-ins a week needs before its average is used. */
+    public const int WEIGH_INS_PER_WEEK = 3;
+
+    public const int KCAL_PER_KG = 7700;
+
+    /** Of the last 14 days, how many need calories before maintenance is worked out from them. */
+    public const int OWN_MAINTENANCE_DAYS = 10;
+
+    /** How far that maintenance may be from the formula's. */
+    public const float OWN_MAINTENANCE_LIMIT = 0.20;
 }

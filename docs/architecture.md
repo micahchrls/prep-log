@@ -7,7 +7,7 @@ Updated: 2026-12-22. Parts marked (planned) come from the [MVP spec](../intent/m
 
 Prep Log is for adults working toward a fitness goal. They log weight, food, lifts and measurements, and a check-in based on fixed rules may suggest a target change. Terms are defined in the [glossary](../GLOSSARY.md).
 
-Today the repo holds accounts, sign-in, settings, invite-only registration, navigation between the five main screens, set-up with adult and health screening, weigh-ins with their trend, food entries with daily totals, and goals with their starting targets. The rest is planned.
+Today the repo holds accounts, sign-in, settings, invite-only registration, navigation between the five main screens, set-up with adult and health screening, weigh-ins with their trend, food entries with daily totals, and goals with targets that start from formulas or logs and can be set by hand. The rest is planned.
 
 ## 1. System context
 
@@ -154,7 +154,7 @@ Inside the web app. This view exists to show one boundary: the coach can't reach
 flowchart LR
   ui[Browser UI] -- "credentials, settings" --> auth[Accounts and settings]
   ui -- "entries, confirmed drafts" --> log[Logging]
-  ui -- "start a goal; run, accept, reject (planned)" --> check["Goals and targets; check-ins (planned)"]
+  ui -- "start a goal, set targets; run, accept, reject (planned)" --> check["Goals and targets; check-ins (planned)"]
   ui -- "questions, typed text" --> coach["Coach (planned)"]
   check -- "figures" --> rules[Rules module]
   coach -- "worst-case cost" --> budget["AI budget (planned)"]

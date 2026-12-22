@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Guidance\BodyFigures;
+use App\Guidance\OwnMaintenance;
+use App\Guidance\WeighInSeries;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -13,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
@@ -108,12 +111,37 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         $weightKg = $this->weighIns()->where('date', '>', $today->subDays(7)->toDateString())->avg('weight_kg')
             ?? $this->weighIns()->latest('date')->first()?->weight_kg;
 
-        return $weightKg === null ? null : new BodyFigures(
-            $this->profile->formula,
-            $this->profile->activity_level,
-            $this->profile->height_cm,
-            (int) $this->profile->date_of_birth->diffInYears($today),
-            (float) $weightKg,
+        return $weightKg === null ? null : $this->profile->bodyFigures((float) $weightKg);
+    }
+
+    /**
+     * Maintenance calories worked out from the last two weeks of logs, or null when they hold too little data.
+     */
+    public function ownMaintenance(BodyFigures $body): ?OwnMaintenance
+    {
+        $today = $this->profile->today();
+        $from = $today->subDays(14)->toDateString();
+
+        return OwnMaintenance::from(
+            $this->foodEntries()->where('date', '>=', $from)->get()
+                ->groupBy(fn (FoodEntry $entry): string => $entry->date->toDateString())
+                ->map(fn (Collection $entries): float => (float) $entries->sum('calories'))
+                ->all(),
+            new WeighInSeries($this->weighIns()->where('date', '>=', $from)->get()
+                ->mapWithKeys(fn (WeighIn $weighIn): array => [$weighIn->date->toDateString() => $weighIn->weight_kg])
+                ->all()),
+            $today,
+            $body->maintenanceCalories(),
         );
+    }
+
+    /**
+     * Inside a transaction, wait for any other change to this person's goal, targets or profile, then read them afresh.
+     */
+    public function lockForChange(): void
+    {
+        self::query()->whereKey($this->id)->lockForUpdate()->first();
+
+        $this->unsetRelations();
     }
 }

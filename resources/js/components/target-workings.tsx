@@ -6,12 +6,27 @@ export type Workings = {
     restingCalories: number;
     activityFactor: number;
     maintenanceCalories: number;
+    /** Missing on targets saved before maintenance could come from logs. */
+    formulaCalories?: number;
+    maintenanceFrom?: 'logs' | 'formula';
+    /** These three only come with maintenance from logs. */
+    averageCalories?: number;
+    weightChangeKg?: number;
+    maintenanceLimited?: boolean;
     caloriesChange: number;
     calorieFloor: number;
     raisedToFloor: boolean;
     proteinPerKg: number;
     referenceWeightKg: number;
 };
+
+function describeChange(kg: number): string {
+    if (kg === 0) {
+        return 'did not change';
+    }
+
+    return `${kg < 0 ? 'fell' : 'rose'} by ${Math.abs(kg)} kg`;
+}
 
 /** The steps from body details to a starting target. */
 export function TargetWorkings({
@@ -36,9 +51,28 @@ export function TargetWorkings({
                 </li>
                 <li>
                     Times {workings.activityFactor} for your activity gives
-                    about {formatWhole(workings.maintenanceCalories)} kcal to
-                    hold your weight.
+                    about{' '}
+                    {formatWhole(
+                        workings.formulaCalories ??
+                            workings.maintenanceCalories,
+                    )}{' '}
+                    kcal to hold your weight.
+                    {workings.maintenanceFrom !== 'logs' &&
+                        ' Your own logs would replace this estimate, but they need calories on 10 of the last 14 days and 3 weigh-ins in each of those weeks.'}
                 </li>
+                {workings.maintenanceFrom === 'logs' && (
+                    <li>
+                        Your own logs replace that estimate. Over the last 14
+                        days you averaged{' '}
+                        {formatWhole(workings.averageCalories ?? 0)} kcal and
+                        your weekly average weight{' '}
+                        {describeChange(workings.weightChangeKg ?? 0)}, so it
+                        takes about {formatWhole(workings.maintenanceCalories)}{' '}
+                        kcal to hold your weight.
+                        {workings.maintenanceLimited &&
+                            ' This is as far from the formula as Prep Log goes.'}
+                    </li>
+                )}
                 <li>
                     {goalNames[goal]}:{' '}
                     {change === 0

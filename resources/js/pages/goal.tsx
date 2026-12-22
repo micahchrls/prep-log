@@ -2,6 +2,7 @@ import { Form, Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
+import { SetTargetForm } from '@/components/set-target-form';
 import { TargetFigures } from '@/components/target-figures';
 import type { TargetFiguresData } from '@/components/target-figures';
 import { TargetWorkings } from '@/components/target-workings';
@@ -11,6 +12,7 @@ import { formatDate } from '@/lib/dates';
 import { goalAims, goalNames } from '@/lib/goals';
 import type { GoalType } from '@/lib/goals';
 import { dashboard, goal as goalPage } from '@/routes';
+import { edit as editBody } from '@/routes/body-settings';
 import { store } from '@/routes/goals';
 
 type Option = TargetFiguresData & {
@@ -38,6 +40,7 @@ type Props =
     | {
           trackingOnly: false;
           goal: CurrentGoal | null;
+          calorieFloor: number;
           options: Option[];
           pastGoals: PastGoal[];
       };
@@ -48,14 +51,27 @@ export default function Goal(props: Props) {
             <Head title="Goal" />
             <div className="grid max-w-xl gap-8 p-4 md:p-6">
                 {props.trackingOnly ? (
-                    <Heading
-                        title="Goal"
-                        description="Your account is for tracking only, because general calorie formulas may not be safe for you. You can still log everything."
-                        variant="small"
-                    />
+                    <div>
+                        <Heading
+                            title="Goal"
+                            description="Your account is for tracking only, because general calorie formulas may not be safe for you. You can still log everything."
+                            variant="small"
+                        />
+                        <Link
+                            href={editBody()}
+                            className="text-sm font-medium underline underline-offset-4"
+                        >
+                            Change your health answer
+                        </Link>
+                    </div>
                 ) : (
                     <>
-                        {props.goal && <Current goal={props.goal} />}
+                        {props.goal && (
+                            <Current
+                                goal={props.goal}
+                                calorieFloor={props.calorieFloor}
+                            />
+                        )}
                         <StartGoal
                             // Clears the choice once a goal has started.
                             key={props.goal?.id}
@@ -72,7 +88,13 @@ export default function Goal(props: Props) {
     );
 }
 
-function Current({ goal }: { goal: CurrentGoal }) {
+function Current({
+    goal,
+    calorieFloor,
+}: {
+    goal: CurrentGoal;
+    calorieFloor: number;
+}) {
     return (
         <section className="grid gap-3">
             <Heading
@@ -89,6 +111,11 @@ function Current({ goal }: { goal: CurrentGoal }) {
                             workings={goal.target.workings}
                         />
                     )}
+                    <SetTargetForm
+                        key={`${goal.target.protein}-${goal.target.carbs}-${goal.target.fat}`}
+                        target={goal.target}
+                        calorieFloor={calorieFloor}
+                    />
                 </>
             )}
         </section>

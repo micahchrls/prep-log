@@ -25,6 +25,16 @@ final readonly class WeighInSeries
     }
 
     /**
+     * The mean of the week ending on a date, or null when it has too few weigh-ins to rely on.
+     */
+    public function usableWeekAverage(CarbonImmutable $lastDay): ?float
+    {
+        return count($this->between($lastDay->subDays(6), $lastDay)) < Rules::WEIGH_INS_PER_WEEK
+            ? null
+            : $this->sevenDayAverage($lastDay);
+    }
+
+    /**
      * The weigh-ins from one date to another, both included.
      *
      * @return array<string, float>

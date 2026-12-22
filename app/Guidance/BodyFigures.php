@@ -56,7 +56,7 @@ final readonly class BodyFigures
 
     public function calorieFloor(): int
     {
-        return Rules::CALORIE_FLOORS[$this->formula->value];
+        return $this->formula->calorieFloor();
     }
 
     private function weightAtBmi(float $bmi): float

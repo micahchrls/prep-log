@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Actions\StartGoal;
 use App\Enums\GoalType;
 use App\Guidance\BodyFigures;
+use App\Guidance\OwnMaintenance;
 use App\Guidance\StartingTarget;
 use App\Http\Requests\StartGoalRequest;
 use App\Models\Goal;
@@ -28,6 +29,7 @@ class GoalController extends Controller
 
         $goal = $user->activeGoal;
         $body = $user->bodyFigures();
+        $ownMaintenance = $body === null ? null : $user->ownMaintenance($body);
 
         return Inertia::render('goal', [
             'trackingOnly' => false,
@@ -37,9 +39,10 @@ class GoalController extends Controller
                 'startedOn' => $goal->started_on->toDateString(),
                 'target' => $goal->currentTarget?->only(['calories', 'protein', 'carbs', 'fat', 'workings']),
             ],
+            'calorieFloor' => $user->profile->calorieFloor(),
             // Empty until there is a weigh-in to work from.
             'options' => $body === null ? [] : array_map(
-                fn (GoalType $type): array => $this->option($type, $body),
+                fn (GoalType $type): array => $this->option($type, $body, $ownMaintenance),
                 GoalType::cases(),
             ),
             'pastGoals' => $user->goals()->whereNotNull('ended_on')->latest('started_on')->latest('id')->get()
@@ -69,9 +72,9 @@ class GoalController extends Controller
      *
      * @return array<string, mixed>
      */
-    private function option(GoalType $type, BodyFigures $body): array
+    private function option(GoalType $type, BodyFigures $body, ?OwnMaintenance $ownMaintenance): array
     {
-        $target = StartingTarget::for($type, $body);
+        $target = StartingTarget::for($type, $body, $ownMaintenance);
 
         return [
             'type' => $type,

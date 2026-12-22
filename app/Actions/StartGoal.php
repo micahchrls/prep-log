@@ -31,8 +31,8 @@ class StartGoal
     public function handle(User $user, GoalType $type): Goal
     {
         return DB::transaction(function () use ($user, $type): Goal {
-            // One change of goal at a time.
-            User::query()->whereKey($user->id)->lockForUpdate()->first();
+            $user->lockForChange();
+            abort_if($user->profile->tracking_only, 403);
 
             $body = $user->bodyFigures()
                 ?? throw ValidationException::withMessages(['type' => __('Log your weight on Today first.')]);
@@ -42,7 +42,7 @@ class StartGoal
             }
 
             $today = $user->profile->today();
-            $target = StartingTarget::for($type, $body);
+            $target = StartingTarget::for($type, $body, $user->ownMaintenance($body));
 
             $user->activeGoal()->update(['ended_on' => $today->toDateString()]);
 
