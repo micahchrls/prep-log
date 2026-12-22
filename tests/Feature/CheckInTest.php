@@ -168,6 +168,44 @@ it('uses the person\'s key lifts', function () {
         ->and(implode(' ', $checkIn->reasons))->toContain('Squat', 'Deadlift');
 });
 
+it('notices flat lifts on a strength goal', function (int $daysOnGoal, CheckInResult $result) {
+    $user = personToJudge(GoalType::Strength, daysOnGoal: $daysOnGoal);
+    $exercise = Exercise::query()->firstWhere('name', 'Squat');
+    $user->keyLifts()->attach($exercise);
+    foreach (['2026-03-10', '2026-03-24'] as $date) {
+        LiftSet::factory()->for($user)->for($exercise)->create(['date' => $date, 'weight_kg' => 100]);
+    }
+
+    $this->actingAs($user)->post(route('check-ins.store'));
+
+    expect($user->activeGoal->checkIns()->sole()->result)->toBe($result);
+})->with([
+    'flat' => [28, CheckInResult::Raise],
+    'too soon on this goal' => [27, CheckInResult::Keep],
+]);
+
+it('leaves out sets from before the goal', function () {
+    $user = personToJudge(daysOnGoal: 16, kgPerDay: -0.0857);
+    $exercise = Exercise::query()->firstWhere('name', 'Squat');
+    $user->keyLifts()->attach($exercise);
+    // The goal started on 13 March.
+    foreach (['2026-03-12' => 120, '2026-03-13' => 100] as $date => $kg) {
+        LiftSet::factory()->for($user)->for($exercise)->create(['date' => $date, 'weight_kg' => $kg, 'reps' => 1]);
+    }
+
+    $this->actingAs($user)->post(route('check-ins.store'));
+
+    expect($user->activeGoal->checkIns()->sole()->figures['lifts'][0]['weeklyBests'][2])->toEqual(100);
+});
+
+it('offers a check-in only once the wait is over', function (string $lastJudged, bool $canRun) {
+    $user = personToJudge(daysOnGoal: 28);
+    CheckIn::factory()->for($user->activeGoal)->create(['date' => $lastJudged]);
+
+    $this->actingAs($user)->get(route('check-in'))
+        ->assertInertia(fn (AssertableInertia $page) => $page->where('canRun', $canRun));
+})->with(['6 days ago' => ['2026-03-23', false], '7 days ago' => ['2026-03-22', true]]);
+
 it('keeps a saved check-in when its logs change', function () {
     $user = personToJudge();
     $this->actingAs($user)->post(route('check-ins.store'));

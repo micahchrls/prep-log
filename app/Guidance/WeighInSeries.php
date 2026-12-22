@@ -40,18 +40,6 @@ final readonly class WeighInSeries
     }
 
     /**
-     * Only the weigh-ins from a date on.
-     */
-    public function since(CarbonImmutable $date): self
-    {
-        return new self(array_filter(
-            $this->kgByDate,
-            fn (string $day): bool => $day >= $date->toDateString(),
-            ARRAY_FILTER_USE_KEY,
-        ));
-    }
-
-    /**
      * How many weigh-ins the week ending on a date has.
      */
     public function weekCount(CarbonImmutable $lastDay): int

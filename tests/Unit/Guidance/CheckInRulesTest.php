@@ -119,6 +119,8 @@ it('sizes a change to the gap', function (GoalType $goal, float $rate, float $we
     '154 rounds to 150 more' => [GoalType::Bulk, 0.2, 80, new Macros(150, 253, 60)],
     '154 rounds to 150 fewer' => [GoalType::Strength, 0.3, 80, new Macros(150, 178, 60)],
     '119 rounds to 125 fewer' => [GoalType::Strength, 0.26, 80, new Macros(150, 184, 60)],
+    '177 rounds to 175 more on a cut' => [GoalType::Cut, -1.01, 62, new Macros(150, 259, 60)],
+    '177 rounds to 175 fewer on a cut' => [GoalType::Cut, -0.49, 62, new Macros(150, 172, 60)],
     'at least 100' => [GoalType::Bulk, 0.24, 50, new Macros(150, 240, 60)],
     'at most 250' => [GoalType::Cut, 0.5, 80, new Macros(150, 153, 60)],
 ]);
