@@ -3,6 +3,7 @@
 namespace App\Concerns;
 
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Support\Arr;
 
 trait FoodValidationRules
 {
@@ -23,5 +24,21 @@ trait FoodValidationRules
             'fat' => $grams,
             'is_estimate' => ['boolean'],
         ];
+    }
+
+    /**
+     * Get the validation rules for the lines of a draft, which are those of single entries.
+     *
+     * @return array<string, array<int, ValidationRule|array<mixed>|string>>
+     */
+    protected function foodLineRules(): array
+    {
+        $rules = ['lines' => ['required', 'list', 'max:50']];
+
+        foreach (Arr::except($this->foodRules(), 'is_estimate') as $field => $fieldRules) {
+            $rules["lines.*.{$field}"] = $fieldRules;
+        }
+
+        return $rules;
     }
 }

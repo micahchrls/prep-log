@@ -5,6 +5,7 @@ use App\Http\Controllers\CheckInController;
 use App\Http\Controllers\CoachConsentController;
 use App\Http\Controllers\CoachController;
 use App\Http\Controllers\ExerciseController;
+use App\Http\Controllers\FoodDraftController;
 use App\Http\Controllers\FoodEntryController;
 use App\Http\Controllers\GoalController;
 use App\Http\Controllers\KeyLiftController;
@@ -51,6 +52,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::put('check-ins/{check_in}/decision', [CheckInController::class, 'decide'])->name('check-ins.decide');
 
         Route::resource('weigh-ins', WeighInController::class)->only(['store', 'update', 'destroy']);
+        Route::post('food-drafts', [FoodDraftController::class, 'store'])->name('food-drafts.store');
+        Route::post('food-drafts/entries', [FoodDraftController::class, 'save'])->name('food-drafts.save');
         Route::resource('food-entries', FoodEntryController::class)->only(['store', 'update', 'destroy']);
         Route::resource('measurements', MeasurementController::class)->only(['store', 'update', 'destroy']);
         Route::resource('lift-sets', LiftSetController::class)->only(['store', 'update', 'destroy']);

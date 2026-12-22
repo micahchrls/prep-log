@@ -3,8 +3,10 @@ import { CoachConsent, WithdrawConsent } from '@/components/coach-consent';
 import Heading from '@/components/heading';
 import { coach } from '@/routes';
 
+export type CoachAccess = 'not_set_up' | 'needs_consent' | 'ready';
+
 type Props = {
-    access: 'not_set_up' | 'needs_consent' | 'ready';
+    access: CoachAccess;
     hasConsented: boolean;
 };
 

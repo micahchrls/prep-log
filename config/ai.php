@@ -18,7 +18,9 @@ return [
         'anthropic' => [
             'driver' => 'anthropic',
             'key' => env('ANTHROPIC_API_KEY'),
-            'url' => 'https://api.anthropic.com/v1',
+            'url' => env('ANTHROPIC_URL', 'https://api.anthropic.com/v1'),
+            // Leaves out the web fetch header the package sends by default.
+            'anthropic_beta' => '',
         ],
     ],
 
