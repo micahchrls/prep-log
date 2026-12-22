@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Guidance\BodyFigures;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -29,6 +30,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Profile|null $profile
+ * @property-read Goal|null $activeGoal
  */
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
@@ -67,5 +69,51 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function weighIns(): HasMany
     {
         return $this->hasMany(WeighIn::class);
+    }
+
+    /**
+     * @return HasMany<FoodEntry, $this>
+     */
+    public function foodEntries(): HasMany
+    {
+        return $this->hasMany(FoodEntry::class);
+    }
+
+    /**
+     * @return HasMany<Goal, $this>
+     */
+    public function goals(): HasMany
+    {
+        return $this->hasMany(Goal::class);
+    }
+
+    /**
+     * The goal without an end date. The database allows only one.
+     *
+     * @return HasOne<Goal, $this>
+     */
+    public function activeGoal(): HasOne
+    {
+        return $this->hasOne(Goal::class)->whereNull('ended_on');
+    }
+
+    /**
+     * What the person's targets are worked out from today, or null without any weigh-in.
+     *
+     * The weight is the 7-day average, or the latest weigh-in when the last seven days have none.
+     */
+    public function bodyFigures(): ?BodyFigures
+    {
+        $today = $this->profile->today();
+        $weightKg = $this->weighIns()->where('date', '>', $today->subDays(7)->toDateString())->avg('weight_kg')
+            ?? $this->weighIns()->latest('date')->first()?->weight_kg;
+
+        return $weightKg === null ? null : new BodyFigures(
+            $this->profile->formula,
+            $this->profile->activity_level,
+            $this->profile->height_cm,
+            (int) $this->profile->date_of_birth->diffInYears($today),
+            (float) $weightKg,
+        );
     }
 }
