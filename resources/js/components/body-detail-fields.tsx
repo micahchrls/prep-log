@@ -19,13 +19,13 @@ export type BodyDetails = {
 };
 
 /**
- * The browser's timezone. A server render can't know it, so it uses UTC and the page corrects it once loaded.
+ * The browser's timezone. A server render can't know it, so it is null until the page has loaded.
  */
-function useBrowserTimezone(): string {
+function useBrowserTimezone(): string | null {
     return useSyncExternalStore(
         () => () => {},
         () => Intl.DateTimeFormat().resolvedOptions().timeZone,
-        () => 'UTC',
+        () => null,
     );
 }
 
@@ -39,10 +39,10 @@ export function BodyDetailFields({
 }) {
     const browserTimezone = useBrowserTimezone();
     const [chosenTimezone, setChosenTimezone] = useState(details?.timezone);
-    const timezone = chosenTimezone ?? browserTimezone;
-    const timezones = [
-        ...new Set([...Intl.supportedValuesOf('timeZone'), 'UTC', timezone]),
-    ].sort();
+    const timezone = chosenTimezone ?? browserTimezone ?? 'UTC';
+    // The server's list can differ from the browser's, so only the browser fills it.
+    const known = browserTimezone ? Intl.supportedValuesOf('timeZone') : [];
+    const timezones = [...new Set([...known, 'UTC', timezone])].sort();
 
     return (
         <>
