@@ -13,7 +13,7 @@ Today the repo holds accounts, sign-in, settings, invite-only registration, navi
 
 ```mermaid
 flowchart LR
-  person([Person]) -- "logs, runs check-ins, asks questions (planned)" --> app[Prep Log]
+  person([Person]) -- "logs; runs check-ins, asks questions (planned)" --> app[Prep Log]
   owner([Owner]) -- "sets allowed emails; API key (planned)" --> app
   app -- "sends questions, recent logs and typed text (planned)" --> ai[Anthropic API]
   app -- "writes verification and reset emails" --> mail[(Local application log)]

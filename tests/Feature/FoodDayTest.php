@@ -13,7 +13,7 @@ it('adds up the entries of the day', function () {
         'date' => '2026-03-10', 'name' => 'Eggs', 'calories' => 200.1, 'protein' => 12.1, 'carbs' => 1.1, 'fat' => 15,
     ]);
     FoodEntry::factory()->for($user)->create([
-        'date' => '2026-03-10', 'name' => 'Toast', 'calories' => 100.2, 'protein' => 4.2, 'carbs' => 20.2, 'fat' => 1.5,
+        'date' => '2026-03-10', 'name' => 'Toast', 'is_estimate' => true, 'calories' => 100.2, 'protein' => 4.2, 'carbs' => 20.2, 'fat' => 1.5,
     ]);
     FoodEntry::factory()->for($user)->create(['date' => '2026-03-09', 'calories' => 5000]);
     FoodEntry::factory()->create(['date' => '2026-03-10', 'calories' => 5000]);
@@ -28,6 +28,8 @@ it('adds up the entries of the day', function () {
             ->where('food.totals.fat', 16.5)
             ->has('food.entries', 2)
             ->where('food.entries.0.name', 'Eggs')
+            ->where('food.entries.0.isEstimate', false)
+            ->where('food.entries.1.isEstimate', true)
             ->where('food.entries.1.calories', 100.2));
 });
 
