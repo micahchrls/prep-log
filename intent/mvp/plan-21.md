@@ -10,6 +10,8 @@ Spec: `intent/mvp/spec.md`, R38, R39, R40, R46, with R37, R44 and R45 as for dra
 4. **`AskCoach`:** checks access and reserves the cost before the response starts, then passes the answer on piece by piece. The exchange is saved only after a normal finish.
 5. **Routes:** ask, and clear the conversation. Someone tracking only gets a 403 when asking.
 6. **Coach screen:** the conversation, the question box and a button that clears it.
+7. **PHP's time limit:** raised for answers and for drafts, because PHP stopped slow ones after 30 seconds.
+8. **Consent text:** names today's date, which is sent with each question.
 
 ## The stream
 
