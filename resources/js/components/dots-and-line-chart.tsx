@@ -16,6 +16,15 @@ export type DotsAndLinePoint = {
     line: number | null;
 };
 
+/** A line needs two values in a row, so one without a neighbour gets a mark of its own. */
+function standsAlone(points: DotsAndLinePoint[], index: number): boolean {
+    return (
+        points[index]?.line != null &&
+        points[index - 1]?.line == null &&
+        points[index + 1]?.line == null
+    );
+}
+
 /** Daily values as dots with a line to read them against, over time. */
 export function DotsAndLineChart({
     points,
@@ -104,7 +113,19 @@ export function DotsAndLineChart({
                         type={stepped ? 'stepAfter' : 'linear'}
                         stroke={lineColor}
                         strokeWidth={2}
-                        dot={points.length === 1}
+                        dot={({ key, cx, cy, index }) =>
+                            standsAlone(points, index) ? (
+                                <circle
+                                    key={key}
+                                    cx={cx}
+                                    cy={cy}
+                                    r={3}
+                                    fill={lineColor}
+                                />
+                            ) : (
+                                <g key={key} />
+                            )
+                        }
                         isAnimationActive={false}
                     />
                 )}

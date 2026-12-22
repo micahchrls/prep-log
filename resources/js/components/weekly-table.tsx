@@ -62,7 +62,9 @@ export function WeeklyTable({ weeks }: { weeks: Week[] }) {
         },
     ];
 
-    if (weeks.some((week) => week.daysOnTarget !== null)) {
+    const hasTarget = weeks.some((week) => week.daysOnTarget !== null);
+
+    if (hasTarget) {
         columns.push({
             label: 'Days on target',
             numeric: true,
@@ -79,8 +81,9 @@ export function WeeklyTable({ weeks }: { weeks: Week[] }) {
                 <h3 className="font-medium">Week by week</h3>
                 <p className="text-sm text-muted-foreground">
                     Weeks end yesterday. Average weight needs 3 weigh-ins a
-                    week. A day is on target within 10% of its calories and with
-                    at least 90% of its protein.
+                    week.
+                    {hasTarget &&
+                        ' A day is on target within 10% of its calories and with at least 90% of its protein.'}
                 </p>
             </div>
             <DataTable
