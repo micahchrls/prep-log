@@ -24,7 +24,7 @@ _Avoid_: Body recomposition, lean bulk
 
 **Maintenance**:
 A goal to hold weight within a range.
-_Avoid_: Diet break, maintenance calories
+_Avoid_: Diet break
 
 **Strength goal**:
 A goal to raise e1RM on key lifts, with weight steady or rising slightly.
@@ -43,6 +43,30 @@ _Avoid_: Meal, food, daily totals
 **Tracking-only**:
 The state of a person who can log everything but gets no calorie targets or suggestions, because a health screening answer makes general formulas unsafe for them.
 _Avoid_: Restricted user, limited mode
+
+**Maintenance calories**:
+The estimated daily calories at which a person's weight holds steady. Targets are set relative to it.
+_Avoid_: TDEE, maintenance (that is a goal)
+
+**Calorie floor**:
+The lowest calorie target a person may have, however it is set.
+_Avoid_: Minimum, limit
+
+**7-day average**:
+The mean of a person's weigh-ins over the last seven days. Trends are read from it, never from a single weigh-in.
+_Avoid_: Current weight, trend weight
+
+**e1RM**:
+The heaviest single repetition a set suggests a person could lift. Only sets of 1 to 12 repetitions count.
+_Avoid_: 1RM, max, PR
+
+**Key lift**:
+An exercise a person has chosen to judge their strength by. A person has at most six.
+_Avoid_: Main lift, compound
+
+**Measurement**:
+A dated waist, chest, arm or thigh circumference.
+_Avoid_: Body stats, body composition
 
 ### Guidance
 
