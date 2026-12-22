@@ -4,6 +4,7 @@ use App\Http\Controllers\BodyController;
 use App\Http\Controllers\CheckInController;
 use App\Http\Controllers\CoachConsentController;
 use App\Http\Controllers\CoachController;
+use App\Http\Controllers\CoachMessageController;
 use App\Http\Controllers\ExerciseController;
 use App\Http\Controllers\FoodDraftController;
 use App\Http\Controllers\FoodEntryController;
@@ -43,6 +44,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('coach', CoachController::class)->name('coach');
         Route::post('coach/consent', [CoachConsentController::class, 'store'])->name('coach-consent.store');
         Route::delete('coach/consent', [CoachConsentController::class, 'destroy'])->name('coach-consent.destroy');
+        Route::post('coach/messages', [CoachMessageController::class, 'store'])->name('coach-messages.store');
+        Route::delete('coach/messages', [CoachMessageController::class, 'destroy'])->name('coach-messages.destroy');
 
         Route::get('goal', [GoalController::class, 'show'])->name('goal');
         Route::post('goals', [GoalController::class, 'store'])->name('goals.store');

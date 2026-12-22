@@ -1,21 +1,21 @@
 # Prep Log architecture
 
 Artifact: <https://claude.ai/artifact/QyznbQF6jPUYLn29N9WAkL> (private to the owner; slug `c23773c6-2056-42dd-ad73-5f2b9873d0bd`, last published 2026-12-22 from commit `0919816`).
-Updated: 2026-12-22. Parts marked (planned) come from the [MVP spec](../intent/mvp/spec.md) and aren't built yet.
+Updated: 2026-12-22. Every part of the [MVP spec](../intent/mvp/spec.md) is built.
 
 ## Purpose
 
 Prep Log is for adults working toward a fitness goal. They log weight, food, lifts and measurements, and a check-in based on fixed rules may suggest a target change. Terms are defined in the [glossary](../GLOSSARY.md).
 
-Today the repo holds accounts, sign-in, settings, invite-only registration, navigation between the five main screens, set-up with adult and health screening, weigh-ins with their trend, food entries with daily totals, lifts with key lifts and strength trends, measurements with their changes, and goals with targets that start from formulas or logs and can be set by hand, progress against them, and check-ins that judge the goal and may suggest a new target, which a person accepts or rejects, and drafts of food entries and sets that the coach makes from typed text. The rest is planned.
+Today the repo holds accounts, sign-in, settings, invite-only registration, navigation between the five main screens, set-up with adult and health screening, weigh-ins with their trend, food entries with daily totals, lifts with key lifts and strength trends, measurements with their changes, and goals with targets that start from formulas or logs and can be set by hand, progress against them, check-ins that judge the goal and may suggest a new target, which a person accepts or rejects, drafts of food entries and sets that the coach makes from typed text, and one conversation with the coach about the logs.
 
 ## 1. System context
 
 ```mermaid
 flowchart LR
-  person([Person]) -- "logs, runs check-ins; asks questions (planned)" --> app[Prep Log]
+  person([Person]) -- "logs, runs check-ins; asks questions" --> app[Prep Log]
   owner([Owner]) -- "sets allowed emails and the API key" --> app
-  app -- "sends typed food and workouts; questions with recent logs (planned)" --> ai[Anthropic API]
+  app -- "sends typed food and workouts; questions with recent logs" --> ai[Anthropic API]
   app -- "writes verification and reset emails" --> mail[(Local application log)]
 ```
 
@@ -27,24 +27,24 @@ flowchart LR
 ```mermaid
 flowchart LR
   ui[Browser UI] -- "Inertia page requests and form posts" --> web[Web app]
-  ui -- "coach questions, answered as a stream (planned)" --> web
+  ui -- "coach questions, answered as a stream" --> web
   web -- "reads and writes records, sessions, cache" --> db[(PostgreSQL)]
   worker[Queue worker] -- "polls for jobs" --> db
-  web -- "draft requests over HTTPS; chat (planned)" --> ai[Anthropic API]
+  web -- "draft and chat requests over HTTPS" --> ai[Anthropic API]
 ```
 
-| Container    | Tech                                        | Responsibility                                                                                                                                 | Decided in                                                           |
-| :----------- | :------------------------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------- |
-| Browser UI   | React 19, Inertia 3, TypeScript, Tailwind 4 | Screens and forms; charts with Recharts                                                                                                        | Starter kit; charts in the spec                                      |
-| Web app      | PHP 8.5, Laravel 13, Fortify                | Sign-in, settings, weigh-ins, food, lifts, measurements, goals, targets and check-ins; coach consent; drafts and the AI budget; chat (planned) | Starter kit; [ADR 0001](adr/0001-rules-set-targets-not-the-coach.md) |
-| PostgreSQL   | PostgreSQL 17                               | All records, plus sessions, cache and the job queue                                                                                            | Project set-up                                                       |
-| Queue worker | Laravel queue, started by the dev command   | Runs background jobs. The app has none, and the MVP adds none.                                                                                 | Starter kit                                                          |
+| Container    | Tech                                        | Responsibility                                                                                                                       | Decided in                                                           |
+| :----------- | :------------------------------------------ | :----------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------- |
+| Browser UI   | React 19, Inertia 3, TypeScript, Tailwind 4 | Screens and forms; charts with Recharts                                                                                              | Starter kit; charts in the spec                                      |
+| Web app      | PHP 8.5, Laravel 13, Fortify                | Sign-in, settings, weigh-ins, food, lifts, measurements, goals, targets and check-ins; coach consent; drafts, chat and the AI budget | Starter kit; [ADR 0001](adr/0001-rules-set-targets-not-the-coach.md) |
+| PostgreSQL   | PostgreSQL 17                               | All records, plus sessions, cache and the job queue                                                                                  | Project set-up                                                       |
+| Queue worker | Laravel queue, started by the dev command   | Runs background jobs. The app has none, and the MVP adds none.                                                                       | Starter kit                                                          |
 
 The MVP adds no containers. It adds one outside service, Anthropic, called through `laravel/ai`. Each request is sent once: the package's own retry is turned off.
 
 ## 3. Data model
 
-`USER`, `PASSKEY`, `PROFILE`, `WEIGH_IN`, `FOOD_ENTRY`, `EXERCISE`, `SET`, `KEY_LIFT`, `MEASUREMENT`, `GOAL`, `TARGET`, `CHECK_IN` and `AI_REQUEST` exist today. `COACH_MESSAGE` is planned.
+The main entities are `USER`, `PASSKEY`, `PROFILE`, `WEIGH_IN`, `FOOD_ENTRY`, `EXERCISE`, `SET`, `KEY_LIFT`, `MEASUREMENT`, `GOAL`, `TARGET`, `CHECK_IN`, `COACH_MESSAGE` and `AI_REQUEST`.
 
 ```mermaid
 erDiagram
@@ -69,12 +69,11 @@ erDiagram
 - **Targets are dated.** The latest one effective on a day applies to that day, so past days keep the target they had.
 - **Averages, weekly rates, e1RM and totals are calculated, not stored.** Two exceptions keep the figures they used: a goal with its starting target, and a saved check-in.
 - **Coach consent is a time on the profile.** Empty means no data may be sent to Anthropic. One check, `CoachAccess`, covers the key and the consent for every coach feature.
+- **A question and its answer are saved together,** only after a normal finish. Someone tracking only can't ask, and their earlier conversation is hidden, not deleted.
 - **Deleting an account deletes the person's records.** AI requests stay for cost tracking, with the link to the person removed. They hold no message text.
 - **Starter exercises have no owner.** A person's own exercises are visible only to them.
 
 ## 4. Key flows
-
-The first exists. So does the last. The second, the coach's answers, is planned.
 
 ### Run and decide a check-in
 
@@ -109,12 +108,12 @@ sequenceDiagram
   participant A as Anthropic API
   P->>C: Send a question
   C->>C: Check API key, consent and tracking-only
+  C->>D: Read recent logs and the last 20 messages
   C->>B: Request the worst-case cost
   B->>D: Check both limits and reserve, under one lock
   alt Over a limit
     B-->>P: Refuse and say when it resets
   else Reserved
-    C->>D: Read recent logs and the last 20 messages
     C->>A: Send question, logs and messages
     A-->>P: Stream the answer through the web app
     alt Normal finish
@@ -156,7 +155,7 @@ flowchart LR
   ui[Browser UI] -- "credentials, settings" --> auth[Accounts and settings]
   ui -- "entries, confirmed drafts" --> log[Logging]
   ui -- "start a goal, set targets, run a check-in, accept, reject" --> check["Goals, targets and check-ins"]
-  ui -- "questions, typed text" --> coach["Coach: drafts; chat (planned)"]
+  ui -- "questions, typed text" --> coach["Coach: drafts and chat"]
   check -- "figures" --> rules[Rules module]
   coach -- "worst-case cost" --> budget["AI budget"]
   coach -- "consent" --> db
@@ -164,7 +163,7 @@ flowchart LR
   log -- "log entries" --> db
   check -- "goals, targets, check-ins" --> db
   budget -- "reservations, costs" --> db
-  coach -- "reads logs, saves messages (planned)" --> db
+  coach -- "reads logs, saves messages" --> db
   coach -- "requests" --> ai["Anthropic API"]
 ```
 

@@ -89,6 +89,16 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
+     * The conversation with the coach.
+     *
+     * @return HasMany<CoachMessage, $this>
+     */
+    public function coachMessages(): HasMany
+    {
+        return $this->hasMany(CoachMessage::class);
+    }
+
+    /**
      * @return HasMany<FoodEntry, $this>
      */
     public function foodEntries(): HasMany

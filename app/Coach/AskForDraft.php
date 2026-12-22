@@ -32,6 +32,9 @@ class AskForDraft
 
         $request = $this->budget->reserve($user, $kind, $this->everythingSent($agent, $text), DraftAgent::MAX_TOKENS);
 
+        // PHP's own limit, often 30 seconds, can count the time spent waiting for the answer.
+        set_time_limit(self::TIMEOUT_SECONDS + 30);
+
         try {
             $response = $agent->prompt($text, provider: Lab::Anthropic, model: config()->string('coach.model'), timeout: self::TIMEOUT_SECONDS);
         } catch (Throwable $exception) {
