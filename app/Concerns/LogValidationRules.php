@@ -4,6 +4,8 @@ namespace App\Concerns;
 
 use App\Models\Profile;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 trait LogValidationRules
 {
@@ -32,5 +34,15 @@ trait LogValidationRules
             'date.before_or_equal' => __('Choose today or an earlier date.'),
             'date.after_or_equal' => __('Check the year of this date.'),
         ];
+    }
+
+    /**
+     * The day whose entries to show: today unless the address names another usable one.
+     */
+    protected function chosenLogDate(Request $request, Profile $profile): string
+    {
+        $chosen = Validator::make($request->query(), ['date' => $this->logDateRules($profile)]);
+
+        return $chosen->passes() ? $chosen->validated()['date'] : $profile->today()->toDateString();
     }
 }

@@ -25,6 +25,21 @@ final readonly class WeighInSeries
     }
 
     /**
+     * The latest 7-day average on or before a date, however long ago, or null without an earlier weigh-in.
+     */
+    public function latestAverage(CarbonImmutable $date): ?float
+    {
+        $earlier = array_filter(
+            $this->kgByDate,
+            fn (string $day): bool => $day <= $date->toDateString(),
+            ARRAY_FILTER_USE_KEY,
+        );
+
+        // Once a week has passed since the last weigh-in, the last average there was is that weigh-in alone.
+        return $earlier === [] ? null : $this->sevenDayAverage($date) ?? $earlier[max(array_keys($earlier))];
+    }
+
+    /**
      * The mean of the week ending on a date, or null when it has too few weigh-ins to rely on.
      */
     public function usableWeekAverage(CarbonImmutable $lastDay): ?float

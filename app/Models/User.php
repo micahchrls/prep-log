@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Guidance\BodyFigures;
+use App\Guidance\LiftSeries;
 use App\Guidance\OwnMaintenance;
 use App\Guidance\TargetHistory;
 use App\Guidance\WeighInSeries;
@@ -12,6 +13,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -43,6 +45,8 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+
+    public const int MAX_KEY_LIFTS = 6;
 
     /**
      * Get the attributes that should be cast.
@@ -82,6 +86,34 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function foodEntries(): HasMany
     {
         return $this->hasMany(FoodEntry::class);
+    }
+
+    /**
+     * @return HasMany<LiftSet, $this>
+     */
+    public function liftSets(): HasMany
+    {
+        return $this->hasMany(LiftSet::class);
+    }
+
+    /**
+     * The exercises the person added. Exercise::availableTo() includes the starter ones.
+     *
+     * @return HasMany<Exercise, $this>
+     */
+    public function exercises(): HasMany
+    {
+        return $this->hasMany(Exercise::class);
+    }
+
+    /**
+     * The exercises the person's strength is judged by.
+     *
+     * @return BelongsToMany<Exercise, $this>
+     */
+    public function keyLifts(): BelongsToMany
+    {
+        return $this->belongsToMany(Exercise::class, 'key_lifts')->withTimestamps();
     }
 
     /**
@@ -142,6 +174,22 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             ->get()
             ->mapWithKeys(fn (WeighIn $weighIn): array => [$weighIn->date->toDateString() => $weighIn->weight_kg])
             ->all());
+    }
+
+    /**
+     * How strong the person was at an exercise over time.
+     */
+    public function liftSeries(Exercise $exercise): LiftSeries
+    {
+        return LiftSeries::fromSets(
+            array_values($this->liftSets()->where('exercise_id', $exercise->id)->get()
+                ->map(fn (LiftSet $set): array => [
+                    'date' => $set->date->toDateString(),
+                    'weightKg' => $set->weight_kg,
+                    'reps' => $set->reps,
+                ])->all()),
+            $exercise->is_bodyweight ? $this->weighInSeries() : null,
+        );
     }
 
     /**
