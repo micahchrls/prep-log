@@ -100,14 +100,14 @@ it('says what to log when a recomp\'s progress can\'t be compared', function (?b
     'both compared' => [false, 0.0, ['another goal'], ['Log your']],
 ]);
 
-it('expects progress only from a recomp, and only with weight on track', function () {
+it('expects progress only from a recomp, and only with weight on track', function (float $weightKg, float $rate, CheckInResult $result) {
     $drifted = CheckInRules::judge(new CheckInFigures(
         goal: GoalType::Recomp,
         daysOnGoal: 30,
         weighInsLastWeek: 7,
         weighInsWeekBefore: 7,
-        body: new BodyFigures(Formula::Male, ActivityLevel::Light, 180, 35, 76),
-        weeklyRate: -0.3,
+        body: new BodyFigures(Formula::Male, ActivityLevel::Light, 180, 35, $weightKg),
+        weeklyRate: $rate,
         startingWeightKg: 80,
         daysOnTarget: 7,
         daysWithFood: 7,
@@ -116,12 +116,17 @@ it('expects progress only from a recomp, and only with weight on track', functio
         waistChangeCm: 0.0,
     ));
 
-    expect($drifted->result)->toBe(CheckInResult::Raise)
+    expect($drifted->result)->toBe($result)
         ->and(advise(GoalType::Maintenance, liftsImproved: false, waistChangeCm: 0.0)->result)->toBe(CheckInResult::Keep);
-});
+})->with([
+    'drifting away' => [76.0, -0.3, CheckInResult::Raise],
+    'too light but coming back' => [76.0, 0.3, CheckInResult::Keep],
+    'too heavy but coming back' => [84.0, -0.3, CheckInResult::Keep],
+    'at the edge of the range' => [81.6, 0.3, CheckInResult::ReviewTraining],
+]);
 
 it('warns about losing over 1% a week', function (?float $rate, bool $warns) {
-    expect(FastLoss::from($rate, averageCalories: null, targetCalories: null) !== null)->toBe($warns);
+    expect(FastLoss::from($rate, eatenCalories: 0, targetCalories: 0) !== null)->toBe($warns);
 })->with([
     'over 1%' => [-1.01, true],
     'exactly 1%' => [-1.0, false],
@@ -130,11 +135,10 @@ it('warns about losing over 1% a week', function (?float $rate, bool $warns) {
     'unknown' => [null, false],
 ]);
 
-it('says to eat up to the target only when below it', function (?int $eaten, ?int $target, bool $below) {
+it('says to eat up to the target only when below it', function (float $eaten, float $target, bool $below) {
     expect(FastLoss::from(-1.5, $eaten, $target)?->isBelowTarget)->toBe($below);
 })->with([
     'below' => [1999, 2000, true],
     'on it' => [2000, 2000, false],
-    'no food logged' => [null, 2000, false],
-    'no target' => [1500, null, false],
+    'no day with both food and a target' => [0, 0, false],
 ]);

@@ -159,15 +159,19 @@ final readonly class CheckInRules
             $this->describeRate(),
         ];
 
-        if ($weight < round($start * (1 - Rules::WEIGHT_RANGE), 6) && $rate <= 0) {
-            return $this->raise(Rules::FIXED_CHANGE, $reasons);
+        if ($weight < round($start * (1 - Rules::WEIGHT_RANGE), 6)) {
+            return $rate <= 0
+                ? $this->raise(Rules::FIXED_CHANGE, $reasons)
+                : $this->keep([...$reasons, 'Your weight is on its way back.']);
         }
 
-        if ($weight > round($start * (1 + Rules::WEIGHT_RANGE), 6) && $rate >= 0) {
-            return $this->lower(Rules::FIXED_CHANGE, $reasons);
+        if ($weight > round($start * (1 + Rules::WEIGHT_RANGE), 6)) {
+            return $rate >= 0
+                ? $this->lower(Rules::FIXED_CHANGE, $reasons)
+                : $this->keep([...$reasons, 'Your weight is on its way back.']);
         }
 
-        $reasons[] = 'Your weight is on track or on its way back.';
+        $reasons[] = 'Your weight is on track.';
 
         return $this->lacksProgress()
             ? new CheckInOutcome(CheckInResult::ReviewTraining, [...$reasons, ...$this->progressReasons()])
@@ -202,7 +206,7 @@ final readonly class CheckInRules
             $lifts === false ? 'None of your key lifts was more than 1% better in the last two weeks than in the two weeks before.' : null,
             $waist !== null ? 'Your waist isn\'t at least 1 cm smaller than two weeks earlier.' : null,
             $lifts !== null || $waist !== null ? 'Your calories stay the same. Review your training, or choose another goal.' : null,
-            $lifts === null ? 'Log your key lifts every two weeks or more often, so that they can be compared.' : null,
+            $lifts === null ? 'Log your key lifts every two weeks or more often, so that they can be compared. You choose them on the Lifts screen.' : null,
             $waist === null ? 'Log your waist every two weeks or more often, so that it can be compared.' : null,
         ]));
     }

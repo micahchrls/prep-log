@@ -56,6 +56,17 @@ it('tells someone eating below their target to eat up to it', function () {
         ->assertInertia(fn (AssertableInertia $page) => $page->where('fastLoss.isBelowTarget', true));
 });
 
+it('compares last week\'s food with the targets of those days', function (int $newCalories, int $eaten, bool $below) {
+    $user = personAveraging([79, 80], GoalType::Maintenance, daysOnGoal: 14, eaten: $eaten);
+    Target::factory()->for($user->activeGoal)->create(['effective_on' => '2026-03-29', 'calories' => $newCalories]);
+
+    $this->actingAs($user)->get(route('check-in'))
+        ->assertInertia(fn (AssertableInertia $page) => $page->where('fastLoss.isBelowTarget', $below));
+})->with([
+    'raised today' => [2200, 2000, false],
+    'lowered today' => [1700, 1800, true],
+]);
+
 it('doesn\'t warn about a slower loss', function () {
     $user = personAveraging([79.5, 80], GoalType::Cut, daysOnGoal: 14);
 
@@ -63,15 +74,18 @@ it('doesn\'t warn about a slower loss', function () {
         ->assertInertia(fn (AssertableInertia $page) => $page->where('fastLoss', null));
 });
 
-it('follows the person\'s own days near midnight UTC', function (string $timezone) {
-    $this->travelTo('2026-03-28 23:30:00');
+it('follows the person\'s own days near midnight UTC', function (string $timezone, string $now) {
+    $this->travelTo($now);
     $user = personAveraging([79, 80], GoalType::Cut, daysOnGoal: 14, timezone: $timezone);
     // Today's weigh-in isn't in the last full week yet.
     WeighIn::factory()->for($user)->create(['date' => $user->profile->today(), 'weight_kg' => 120]);
 
     $this->actingAs($user)->get(route('check-in'))
         ->assertInertia(fn (AssertableInertia $page) => $page->where('fastLoss.weeklyRate', -1.25));
-})->with(['Pacific/Auckland', 'America/Los_Angeles']);
+})->with([
+    'already tomorrow' => ['Pacific/Auckland', '2026-03-28 23:30:00'],
+    'still yesterday' => ['America/Los_Angeles', '2026-03-29 00:30:00'],
+]);
 
 it('suggests switching from an unsafe cut in the first 14 days and changes nothing', function () {
     $user = personAveraging([59], GoalType::Cut, daysOnGoal: 7);
@@ -97,6 +111,17 @@ it('gives the 14-day date after an early switch', function () {
     $this->get(route('check-in'))->assertInertia(fn (AssertableInertia $page) => $page->where('nextOn', '2026-04-08'));
 });
 
+it('leaves out a waist from before the goal', function () {
+    $user = personAveraging([80, 80, 80], GoalType::Recomp, daysOnGoal: 20);
+    foreach (['2026-03-08' => 90, '2026-03-28' => 80] as $date => $cm) {
+        Measurement::factory()->for($user)->create(['date' => $date, 'waist_cm' => $cm]);
+    }
+
+    $this->actingAs($user)->post(route('check-ins.store'));
+
+    expect($user->activeGoal->checkIns()->sole()->figures['waistChangeCm'])->toBeNull();
+});
+
 it('compares the latest waist of the last two weeks with that of the two before', function (array $waists, CheckInResult $result) {
     $user = personAveraging([80, 80, 80, 80], GoalType::Recomp, daysOnGoal: 28);
     foreach ($waists as $date => $cm) {
@@ -110,5 +135,4 @@ it('compares the latest waist of the last two weeks with that of the two before'
     'down 1 cm' => [['2026-03-14' => 86, '2026-03-15' => 85], CheckInResult::Keep],
     'latest of each period' => [['2026-03-02' => 90, '2026-03-14' => 85, '2026-03-15' => 80, '2026-03-28' => 85], CheckInResult::ReviewTraining],
     'today doesn\'t count' => [['2026-03-14' => 86, '2026-03-29' => 80], CheckInResult::ReviewTraining],
-    'before the goal doesn\'t count' => [['2026-02-28' => 90, '2026-03-28' => 80], CheckInResult::ReviewTraining],
 ]);

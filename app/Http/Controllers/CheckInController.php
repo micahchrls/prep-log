@@ -62,13 +62,16 @@ class CheckInController extends Controller
     {
         $today = $user->profile->today();
         $weighIns = $user->weighInSeries($today->subDays(14));
-        $lastWeek = (new IntakeReport($user->dailyIntake($today->subDays(7)), $weighIns, $user->targetHistory()))
-            ->week($today->subDay());
+        $report = new IntakeReport($user->dailyIntake($today->subDays(7)), $weighIns, $user->targetHistory());
+        $lastWeek = array_filter(
+            $report->daysFrom($today->subDays(7)),
+            fn (array $day): bool => $day['date'] < $today->toDateString() && $day['targetCalories'] !== null,
+        );
 
         $fastLoss = FastLoss::from(
             $weighIns->lastWeekChange($today),
-            $lastWeek['averageCalories'],
-            $user->activeGoal?->currentTarget?->calories,
+            array_sum(array_column($lastWeek, 'calories')),
+            array_sum(array_column($lastWeek, 'targetCalories')),
         );
 
         return $fastLoss === null ? null : [
