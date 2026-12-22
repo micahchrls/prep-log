@@ -2,9 +2,12 @@ import { AddExercise } from '@/components/add-exercise';
 import { RowActions } from '@/components/row-actions';
 import { SetForm } from '@/components/set-form';
 import type { Exercise, LiftSet } from '@/components/set-form';
+import { TurnOnCoach } from '@/components/turn-on-coach';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { WorkoutDraft } from '@/components/workout-draft';
 import { formatDate } from '@/lib/dates';
+import type { CoachAccess } from '@/pages/coach';
 import { destroy } from '@/routes/lift-sets';
 
 /** One day's sets by exercise, and a form that adds to them. */
@@ -14,6 +17,7 @@ export function LiftDay({
     sets,
     exercises,
     keyLiftIds,
+    coachAccess,
     onDateChange,
 }: {
     today: string;
@@ -21,6 +25,7 @@ export function LiftDay({
     sets: LiftSet[];
     exercises: Exercise[];
     keyLiftIds: number[];
+    coachAccess: CoachAccess;
     onDateChange: (date: string) => void;
 }) {
     const performed = [...new Set(sets.map((set) => set.exerciseId))].flatMap(
@@ -91,6 +96,18 @@ export function LiftDay({
                     </ol>
                 </div>
             ))}
+
+            {coachAccess === 'ready' && (
+                <WorkoutDraft
+                    today={today}
+                    date={date}
+                    exercises={exercises}
+                    keyLiftIds={keyLiftIds}
+                />
+            )}
+            {coachAccess === 'needs_consent' && (
+                <TurnOnCoach offer="You can also describe your workout and let the coach turn it into sets." />
+            )}
 
             <div className="grid gap-3">
                 <div className="flex items-center justify-between gap-3">

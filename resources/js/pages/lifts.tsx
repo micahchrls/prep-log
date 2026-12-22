@@ -5,11 +5,13 @@ import { LiftDay } from '@/components/lift-day';
 import type { Exercise, LiftSet } from '@/components/set-form';
 import { StrengthTrend } from '@/components/strength-trend';
 import type { Strength } from '@/components/strength-trend';
+import type { CoachAccess } from '@/pages/coach';
 import { lifts } from '@/routes';
 
 type Props = {
     today: string;
     date: string;
+    coachAccess: CoachAccess;
     sets: LiftSet[];
     exercises: Exercise[];
     keyLiftIds: number[];
@@ -21,6 +23,7 @@ type Props = {
 export default function Lifts({
     today,
     date,
+    coachAccess,
     sets,
     exercises,
     keyLiftIds,
@@ -54,6 +57,7 @@ export default function Lifts({
                     sets={sets}
                     exercises={exercises}
                     keyLiftIds={keyLiftIds}
+                    coachAccess={coachAccess}
                     onDateChange={(chosen) => show({ date: chosen })}
                 />
                 <StrengthTrend
