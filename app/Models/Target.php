@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Casts\DateOnly;
 use App\Enums\TargetSource;
+use App\Guidance\Macros;
 use Carbon\CarbonImmutable;
 use Database\Factories\TargetFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -27,6 +28,11 @@ class Target extends Model
 {
     /** @use HasFactory<TargetFactory> */
     use HasFactory;
+
+    public function macros(): Macros
+    {
+        return new Macros($this->protein, $this->carbs, $this->fat);
+    }
 
     /**
      * @return BelongsTo<Goal, $this>

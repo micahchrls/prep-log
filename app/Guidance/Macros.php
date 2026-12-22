@@ -19,6 +19,16 @@ final readonly class Macros
     }
 
     /**
+     * Whether a day's calories and protein are on this target.
+     */
+    public function isMetBy(float $calories, float $protein): bool
+    {
+        // Rounded, so that exactly 10% off counts whatever the floats say.
+        return round(abs($calories - $this->calories()), 6) <= round($this->calories() * Rules::CALORIES_TOLERANCE, 6)
+            && round($protein, 6) >= round($this->protein * Rules::ENOUGH_PROTEIN, 6);
+    }
+
+    /**
      * Fit protein and fat into the calories and give carbs the rest.
      *
      * When carbs would be too low, fat gives way first and then protein, each down to its minimum. One that is

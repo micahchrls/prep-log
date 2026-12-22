@@ -4,19 +4,26 @@ import type { Food } from '@/components/food-day';
 import Heading from '@/components/heading';
 import { WeighInForm } from '@/components/weigh-in-form';
 import { formatDate } from '@/lib/dates';
-import { goalNames } from '@/lib/goals';
+import { formatChange, goalNames } from '@/lib/goals';
 import type { GoalType } from '@/lib/goals';
 import { dashboard, goal as goalPage } from '@/routes';
 
 type Props = {
     today: string;
     weightToday: number | null;
+    weight: { average: number | null; weeklyRate: number | null };
     food: Food;
     /** Missing for someone tracking only, null before a goal is started. */
     goal?: { type: GoalType } | null;
 };
 
-export default function Today({ today, weightToday, food, goal }: Props) {
+export default function Today({
+    today,
+    weightToday,
+    weight,
+    food,
+    goal,
+}: Props) {
     return (
         <>
             <Head title="Today" />
@@ -43,12 +50,47 @@ export default function Today({ today, weightToday, food, goal }: Props) {
                 )}
                 <section className="grid gap-3">
                     <h3 className="font-medium">Weight</h3>
+                    <WeightFigures weight={weight} />
                     <WeighInForm today={today} weightToday={weightToday} />
                 </section>
                 <FoodDay today={today} food={food} />
             </div>
         </>
     );
+}
+
+function WeightFigures({ weight }: { weight: Props['weight'] }) {
+    return (
+        <dl className="grid grid-cols-2 gap-3 tabular-nums">
+            <div>
+                <dt className="text-sm text-muted-foreground">7-day average</dt>
+                <dd className="font-semibold">
+                    {weight.average === null ? (
+                        <Missing>Log your weight</Missing>
+                    ) : (
+                        `${weight.average.toFixed(1)} kg`
+                    )}
+                </dd>
+            </div>
+            <div>
+                <dt className="text-sm text-muted-foreground">Weekly rate</dt>
+                <dd className="font-semibold">
+                    {weight.weeklyRate === null ? (
+                        <Missing>
+                            Weigh in on 3 days a week for two weeks
+                        </Missing>
+                    ) : (
+                        formatChange(weight.weeklyRate)
+                    )}
+                </dd>
+            </div>
+        </dl>
+    );
+}
+
+/** What to log to get a figure. */
+function Missing({ children }: { children: string }) {
+    return <span className="text-sm font-normal">{children}</span>;
 }
 
 Today.layout = {

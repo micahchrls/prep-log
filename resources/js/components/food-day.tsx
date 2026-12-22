@@ -2,20 +2,19 @@ import { router } from '@inertiajs/react';
 import { FoodEntryForm } from '@/components/food-entry-form';
 import type { FoodEntry } from '@/components/food-entry-form';
 import { RowActions } from '@/components/row-actions';
+import type { TargetFiguresData } from '@/components/target-figures';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { formatDate } from '@/lib/dates';
+import { formatFigure, formatWhole } from '@/lib/goals';
 import { dashboard } from '@/routes';
 import { destroy } from '@/routes/food-entries';
 
 export type Food = {
     date: string;
-    totals: {
-        calories: number;
-        protein: number;
-        carbs: number;
-        fat: number;
-    } | null;
+    totals: TargetFiguresData | null;
+    /** What this day was aimed at. Null without a goal that day. */
+    target: TargetFiguresData | null;
     entries: FoodEntry[];
 };
 
@@ -58,7 +57,7 @@ export function FoodDay({ today, food }: { today: string; food: Food }) {
 
             {food.totals ? (
                 <>
-                    <Totals totals={food.totals} />
+                    <Totals totals={food.totals} target={food.target} />
                     <ul className="divide-y rounded-md border">
                         {food.entries.map((entry) => (
                             <li
@@ -104,6 +103,8 @@ export function FoodDay({ today, food }: { today: string; food: Food }) {
                         ? 'today'
                         : `on ${formatDate(food.date)}`}
                     . Add an entry to see the day&apos;s totals.
+                    {food.target &&
+                        ` The target is ${formatWhole(food.target.calories)} kcal and ${food.target.protein} g protein.`}
                 </p>
             )}
 
@@ -120,20 +121,38 @@ export function FoodDay({ today, food }: { today: string; food: Food }) {
     );
 }
 
-function Totals({ totals }: { totals: NonNullable<Food['totals']> }) {
+function Totals({
+    totals,
+    target,
+}: {
+    totals: TargetFiguresData;
+    target: TargetFiguresData | null;
+}) {
     return (
-        <dl className="grid grid-cols-4 gap-2 tabular-nums">
-            {[
-                { label: 'Calories', value: totals.calories },
-                { label: 'Protein', value: `${totals.protein} g` },
-                { label: 'Carbs', value: `${totals.carbs} g` },
-                { label: 'Fat', value: `${totals.fat} g` },
-            ].map((total) => (
-                <div key={total.label}>
-                    <dt className="text-sm text-muted-foreground">
-                        {total.label}
-                    </dt>
-                    <dd className="font-semibold">{total.value}</dd>
+        <dl className="grid grid-cols-2 gap-x-3 gap-y-3 tabular-nums sm:grid-cols-4">
+            {(
+                [
+                    { label: 'Calories', key: 'calories', unit: '' },
+                    { label: 'Protein', key: 'protein', unit: ' g' },
+                    { label: 'Carbs', key: 'carbs', unit: ' g' },
+                    { label: 'Fat', key: 'fat', unit: ' g' },
+                ] as const
+            ).map(({ label, key, unit }) => (
+                <div key={key}>
+                    <dt className="text-sm text-muted-foreground">{label}</dt>
+                    <dd>
+                        <span className="font-semibold">
+                            {formatFigure(totals[key])}
+                        </span>
+                        {target && (
+                            <span className="text-sm text-muted-foreground">
+                                {' '}
+                                of {formatFigure(target[key])}
+                                {unit}
+                            </span>
+                        )}
+                        {!target && unit}
+                    </dd>
                 </div>
             ))}
         </dl>

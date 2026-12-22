@@ -6,9 +6,13 @@ import {
     LineMark,
 } from '@/components/chart-figure';
 import Heading from '@/components/heading';
+import { IntakeTrend } from '@/components/intake-trend';
+import type { IntakeDay } from '@/components/intake-trend';
 import { RangePicker } from '@/components/range-picker';
 import type { Range } from '@/components/range-picker';
 import { RowActions } from '@/components/row-actions';
+import { WeeklyTable } from '@/components/weekly-table';
+import type { Week } from '@/components/weekly-table';
 import { WeighInForm } from '@/components/weigh-in-form';
 import { WeightChart } from '@/components/weight-chart';
 import type { WeightPoint } from '@/components/weight-chart';
@@ -20,13 +24,21 @@ type Props = {
     today: string;
     range: Range;
     weightTrend: { points: WeightPoint[] };
+    intake: { days: IntakeDay[] };
+    weeks: Week[];
 };
 
-export default function Trends({ today, range, weightTrend }: Props) {
+export default function Trends({
+    today,
+    range,
+    weightTrend,
+    intake,
+    weeks,
+}: Props) {
     return (
         <>
             <Head title="Trends" />
-            <div className="grid max-w-4xl gap-6 p-4 md:p-6">
+            <div className="grid max-w-4xl gap-8 p-4 md:p-6">
                 <div className="grid gap-4">
                     <Heading title="Trends" variant="small" />
                     <RangePicker current={range} />
@@ -43,6 +55,23 @@ export default function Trends({ today, range, weightTrend }: Props) {
                 ) : (
                     <WeightTrend today={today} points={weightTrend.points} />
                 )}
+
+                {intake.days.length === 0 ? (
+                    <section className="grid gap-1">
+                        <h3 className="font-medium">Calories and protein</h3>
+                        <p className="text-sm text-muted-foreground">
+                            No food in this range. Log food on Today to see it
+                            here.
+                        </p>
+                    </section>
+                ) : (
+                    <>
+                        <IntakeTrend measure="calories" days={intake.days} />
+                        <IntakeTrend measure="protein" days={intake.days} />
+                    </>
+                )}
+
+                {weeks.length > 0 && <WeeklyTable weeks={weeks} />}
             </div>
         </>
     );

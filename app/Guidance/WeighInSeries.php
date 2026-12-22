@@ -35,6 +35,26 @@ final readonly class WeighInSeries
     }
 
     /**
+     * How fast weight is changing, in percent of average weight a week. Negative means losing.
+     *
+     * It compares weeks ending yesterday: over two weeks when three are usable, otherwise over one. Null when the last
+     * two aren't both usable.
+     */
+    public function weeklyRate(CarbonImmutable $today): ?float
+    {
+        [$last, $second, $third] = array_map(
+            fn (int $week): ?float => $this->usableWeekAverage($today->subDay()->subWeeks($week)),
+            [0, 1, 2],
+        );
+
+        return match (true) {
+            $last === null || $second === null => null,
+            $third === null => ($last - $second) / $second * 100,
+            default => ($last - $third) / $third / 2 * 100,
+        };
+    }
+
+    /**
      * The weigh-ins from one date to another, both included.
      *
      * @return array<string, float>
