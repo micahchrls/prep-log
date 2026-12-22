@@ -7,7 +7,7 @@ Updated: 2026-12-22. Parts marked (planned) come from the [MVP spec](../intent/m
 
 Prep Log is for adults working toward a fitness goal. They log weight, food, lifts and measurements, and a check-in based on fixed rules may suggest a target change. Terms are defined in the [glossary](../GLOSSARY.md).
 
-Today the repo holds accounts, sign-in, settings, invite-only registration, navigation between the five main screens, and set-up with adult and health screening. The rest is planned.
+Today the repo holds accounts, sign-in, settings, invite-only registration, navigation between the five main screens, set-up with adult and health screening, and weigh-ins with their trend. The rest is planned.
 
 ## 1. System context
 
@@ -33,12 +33,12 @@ flowchart LR
   web -- "chat and draft requests over HTTPS (planned)" --> ai[Anthropic API]
 ```
 
-| Container    | Tech                                        | Responsibility                                                        | Decided in                                                           |
-| :----------- | :------------------------------------------ | :-------------------------------------------------------------------- | :------------------------------------------------------------------- |
-| Browser UI   | React 19, Inertia 3, TypeScript, Tailwind 4 | Screens and forms; charts with Recharts (planned)                     | Starter kit; charts in the spec                                      |
-| Web app      | PHP 8.5, Laravel 13, Fortify                | Sign-in and settings; logging, targets, check-ins and coach (planned) | Starter kit; [ADR 0001](adr/0001-rules-set-targets-not-the-coach.md) |
-| PostgreSQL   | PostgreSQL 17                               | All records, plus sessions, cache and the job queue                   | Project set-up                                                       |
-| Queue worker | Laravel queue, started by the dev command   | Runs background jobs. The app has none, and the MVP adds none.        | Starter kit                                                          |
+| Container    | Tech                                        | Responsibility                                                                         | Decided in                                                           |
+| :----------- | :------------------------------------------ | :------------------------------------------------------------------------------------- | :------------------------------------------------------------------- |
+| Browser UI   | React 19, Inertia 3, TypeScript, Tailwind 4 | Screens and forms; charts with Recharts                                                | Starter kit; charts in the spec                                      |
+| Web app      | PHP 8.5, Laravel 13, Fortify                | Sign-in, settings and weigh-ins; other logging, targets, check-ins and coach (planned) | Starter kit; [ADR 0001](adr/0001-rules-set-targets-not-the-coach.md) |
+| PostgreSQL   | PostgreSQL 17                               | All records, plus sessions, cache and the job queue                                    | Project set-up                                                       |
+| Queue worker | Laravel queue, started by the dev command   | Runs background jobs. The app has none, and the MVP adds none.                         | Starter kit                                                          |
 
 The MVP adds no containers. It adds one outside service, Anthropic, called through `laravel/ai` (planned).
 
@@ -153,7 +153,7 @@ Inside the web app. This view exists to show one boundary: the coach can't reach
 ```mermaid
 flowchart LR
   ui[Browser UI] -- "credentials, settings" --> auth[Accounts and settings]
-  ui -- "entries, confirmed drafts" --> log["Logging (planned)"]
+  ui -- "entries, confirmed drafts" --> log[Logging]
   ui -- "run, accept, reject" --> check["Check-ins and targets (planned)"]
   ui -- "questions, typed text" --> coach["Coach (planned)"]
   check -- "figures" --> rules["Rules module (planned)"]

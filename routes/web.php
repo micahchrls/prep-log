@@ -1,8 +1,14 @@
 <?php
 
 use App\Http\Controllers\SetupController;
+use App\Http\Controllers\TodayController;
+use App\Http\Controllers\TrendsController;
+use App\Http\Controllers\WeighInController;
 use App\Http\Middleware\RequireSetup;
 use Illuminate\Support\Facades\Route;
+
+// Longer ids don't fit a database id, and PostgreSQL would answer with an error instead of not found.
+Route::pattern('weigh_in', '[0-9]{1,18}');
 
 Route::inertia('/', 'welcome')->name('home');
 
@@ -11,11 +17,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('setup', [SetupController::class, 'store'])->name('setup.store');
 
     Route::middleware(RequireSetup::class)->group(function () {
-        Route::inertia('dashboard', 'today')->name('dashboard');
-        Route::inertia('trends', 'trends')->name('trends');
+        Route::get('dashboard', TodayController::class)->name('dashboard');
+        Route::get('trends', TrendsController::class)->name('trends');
         Route::inertia('lifts', 'lifts')->name('lifts');
         Route::inertia('body', 'body')->name('body');
         Route::inertia('coach', 'coach')->name('coach');
+
+        Route::resource('weigh-ins', WeighInController::class)->only(['store', 'update', 'destroy']);
     });
 });
 
