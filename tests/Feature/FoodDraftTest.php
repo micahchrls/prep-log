@@ -76,6 +76,20 @@ it('sends only the text and today\'s date, with the agreed model and settings', 
     });
 });
 
+it('sends the same request whoever asks', function () {
+    Http::fake([FakeClaude::URL => FakeClaude::reply(['date' => null, 'lines' => [FakeClaude::food()]])]);
+    $someone = personUsingCoach(['height_cm' => 151, 'date_of_birth' => '1991-07-17']);
+    $someone->weighIns()->create(['date' => now()->toDateString(), 'weight_kg' => 61.3]);
+    $someone->foodEntries()->create([...FakeClaude::food(), 'date' => now()->toDateString()]);
+
+    foreach ([$someone, personUsingCoach(['height_cm' => 198, 'tracking_only' => true])] as $person) {
+        $this->actingAs($person)->postJson(route('food-drafts.store'), ['text' => 'porridge'])->assertOk();
+    }
+
+    [$first, $second] = Http::recorded()->map(fn (array $exchange) => $exchange[0]->body())->all();
+    expect($first)->toBe($second);
+});
+
 it('gives the day the text names, if it names one', function () {
     $this->travelTo('2026-03-10 12:00:00');
     Http::fake([FakeClaude::URL => FakeClaude::reply(['date' => '2026-03-09', 'lines' => [FakeClaude::food()]])]);

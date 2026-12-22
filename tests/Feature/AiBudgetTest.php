@@ -63,6 +63,17 @@ it('keeps the worst-case cost when the usage is unknown', function (Closure $res
     'answer without usage' => [fn () => FakeClaude::reply(['date' => null, 'lines' => [FakeClaude::food()]], usage: null)],
 ]);
 
+it('reserves for everything that is sent, not only the text', function () {
+    Http::fake([FakeClaude::URL => Http::response('Oops', 500)]);
+
+    $this->actingAs(personWithBudget())->postJson(route('food-drafts.store'), ['text' => 'a']);
+
+    $sent = Http::recorded()->sole()[0];
+    $characters = mb_strlen($sent['system']) + mb_strlen(json_encode($sent['output_config']['format']['schema']));
+    // The package reworks the output format a little, so this allows 10%.
+    expect(AiRequest::sole()->cost_microdollars)->toBeGreaterThanOrEqual((int) (80_000 + 0.9 * $characters / 2 * 4));
+});
+
 it('reserves more for a longer text', function () {
     Http::fake([FakeClaude::URL => Http::response('Oops', 500)]);
     $this->actingAs(personWithBudget());
