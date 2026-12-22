@@ -7,14 +7,14 @@ Updated: 2026-12-22. Parts marked (planned) come from the [MVP spec](../intent/m
 
 Prep Log is for adults working toward a fitness goal. They log weight, food, lifts and measurements, and a check-in based on fixed rules may suggest a target change. Terms are defined in the [glossary](../GLOSSARY.md).
 
-Today the repo holds only the Laravel React starter kit: accounts, sign-in, settings and an empty dashboard. Everything specific to Prep Log is planned.
+Today the repo holds accounts, sign-in, settings, invite-only registration and navigation between the five main screens. The rest is planned.
 
 ## 1. System context
 
 ```mermaid
 flowchart LR
   person([Person]) -- "logs, runs check-ins, asks questions (planned)" --> app[Prep Log]
-  owner([Owner]) -- "sets allowed emails and API key (planned)" --> app
+  owner([Owner]) -- "sets allowed emails; API key (planned)" --> app
   app -- "sends questions, recent logs and typed text (planned)" --> ai[Anthropic API]
   app -- "writes verification and reset emails" --> mail[(Local application log)]
 ```
@@ -178,7 +178,7 @@ Local only. Hosting is the first follow-up after the MVP.
 | PostgreSQL                | Docker container `pg`, port 5433                                      |
 | CI                        | GitHub Actions, on every pull request and on `main`; in-memory SQLite |
 
-Two new environment variables configure the MVP: `ANTHROPIC_API_KEY` and `REGISTRATION_ALLOWED_EMAILS` (planned). Without a key, only the coach is unavailable. Without allowed emails, nobody can register.
+Two new environment variables configure the MVP: `ANTHROPIC_API_KEY` (planned) and `REGISTRATION_ALLOWED_EMAILS`. Without a key, only the coach is unavailable. Without allowed emails, nobody can register.
 
 ## 7. Decisions and open risks
 

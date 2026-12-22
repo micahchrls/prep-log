@@ -114,4 +114,16 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Registration Allowed Emails
+    |--------------------------------------------------------------------------
+    |
+    | Only these comma-separated email addresses may register. While the list
+    | is empty, nobody can. Letter case and surrounding spaces are ignored.
+    |
+    */
+
+    'registration_allowed_emails' => env('REGISTRATION_ALLOWED_EMAILS'),
+
 ];
