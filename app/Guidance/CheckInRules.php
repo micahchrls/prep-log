@@ -21,6 +21,13 @@ final readonly class CheckInRules
      */
     public static function judge(CheckInFigures $figures): CheckInOutcome
     {
+        if ($figures->goal === GoalType::Cut && $figures->body?->isUnderweight()) {
+            return new CheckInOutcome(CheckInResult::SwitchGoal, [
+                'Your average weight last week gives a BMI below 18.5, so losing more isn\'t safe.',
+                'Switch to maintenance on the Goal screen. Nothing changes until you do.',
+            ]);
+        }
+
         if ($figures->daysOnGoal < Rules::FIRST_CHECK_IN_DAYS) {
             return new CheckInOutcome(CheckInResult::TooEarly, [
                 sprintf(
@@ -152,15 +159,56 @@ final readonly class CheckInRules
             $this->describeRate(),
         ];
 
-        if ($weight < round($start * (1 - Rules::WEIGHT_RANGE), 6) && $rate <= 0) {
-            return $this->raise(Rules::FIXED_CHANGE, $reasons);
+        if ($weight < round($start * (1 - Rules::WEIGHT_RANGE), 6)) {
+            return $rate <= 0
+                ? $this->raise(Rules::FIXED_CHANGE, $reasons)
+                : $this->keep([...$reasons, 'Your weight is on its way back.']);
         }
 
-        if ($weight > round($start * (1 + Rules::WEIGHT_RANGE), 6) && $rate >= 0) {
-            return $this->lower(Rules::FIXED_CHANGE, $reasons);
+        if ($weight > round($start * (1 + Rules::WEIGHT_RANGE), 6)) {
+            return $rate >= 0
+                ? $this->lower(Rules::FIXED_CHANGE, $reasons)
+                : $this->keep([...$reasons, 'Your weight is on its way back.']);
         }
 
-        return $this->keep([...$reasons, 'Your weight is on track or on its way back.']);
+        $reasons[] = 'Your weight is on track.';
+
+        return $this->lacksProgress()
+            ? new CheckInOutcome(CheckInResult::ReviewTraining, [...$reasons, ...$this->progressReasons()])
+            : $this->keep($reasons);
+    }
+
+    /**
+     * Whether a recomp has gone on long enough without the waist or any key lift improving.
+     */
+    private function lacksProgress(): bool
+    {
+        $waistImproved = $this->figures->waistChangeCm !== null
+            && round($this->figures->waistChangeCm, 6) <= -Rules::WAIST_PROGRESS_CM;
+
+        return $this->figures->goal === GoalType::Recomp
+            && $this->figures->daysOnGoal >= Rules::PROGRESS_DAYS
+            && $this->figures->liftsImproved !== true
+            && ! $waistImproved;
+    }
+
+    /**
+     * What a recomp without progress can do, or what to log when there is nothing to compare.
+     *
+     * @return list<string>
+     */
+    private function progressReasons(): array
+    {
+        $lifts = $this->figures->liftsImproved;
+        $waist = $this->figures->waistChangeCm;
+
+        return array_values(array_filter([
+            $lifts === false ? 'None of your key lifts was more than 1% better in the last two weeks than in the two weeks before.' : null,
+            $waist !== null ? 'Your waist isn\'t at least 1 cm smaller than two weeks earlier.' : null,
+            $lifts !== null || $waist !== null ? 'Your calories stay the same. Review your training, or choose another goal.' : null,
+            $lifts === null ? 'Log your key lifts every two weeks or more often, so that they can be compared. You choose them on the Lifts screen.' : null,
+            $waist === null ? 'Log your waist every two weeks or more often, so that it can be compared.' : null,
+        ]));
     }
 
     /**
@@ -205,6 +253,9 @@ final readonly class CheckInRules
                     'That would call for fewer calories, but your target is already at the lowest Prep Log sets, %s kcal.',
                     number_format($floor),
                 ),
+                ...$this->figures->goal === GoalType::Cut
+                    ? ['You can accept a slower rate and keep this target, or move to maintenance on the Goal screen.']
+                    : [],
             ]);
         }
 

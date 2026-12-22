@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Actions\RunCheckIn;
+use App\Guidance\FastLoss;
+use App\Guidance\IntakeReport;
 use App\Models\CheckIn;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -20,14 +23,15 @@ class CheckInController extends Controller
         abort_if($user->profile->tracking_only, 403);
 
         $goal = $user->activeGoal;
-        $nextOn = $goal?->nextCheckInOn();
+        $waitEndsOn = $goal?->checkInWaitEndsOn();
         $latest = $goal?->latestCheckIn;
 
         return Inertia::render('check-in', [
             'goal' => $goal?->only('type'),
-            'nextOn' => $nextOn?->toDateString(),
+            'nextOn' => $goal?->nextCheckInOn()->toDateString(),
             // Before the first one a person can still try, and is told what is missing.
-            'canRun' => $goal !== null && ($latest === null || $user->profile->today()->gte($nextOn)),
+            'canRun' => $goal !== null && ($waitEndsOn === null || $user->profile->today()->gte($waitEndsOn)),
+            'fastLoss' => $this->fastLoss($user),
             // Set right after a check-in that couldn't be judged, which isn't saved.
             'unjudged' => $request->session()->get('unjudgedCheckIn'),
             'latest' => $latest === null ? null : $this->present($latest),
@@ -47,6 +51,33 @@ class CheckInController extends Controller
                 'result' => $outcome->result->value,
                 'reasons' => $outcome->reasons,
             ]);
+    }
+
+    /**
+     * The warning about losing over 1% a week. It counts weigh-ins from before the goal as well.
+     *
+     * @return array{weeklyRate: float, isBelowTarget: bool}|null
+     */
+    private function fastLoss(User $user): ?array
+    {
+        $today = $user->profile->today();
+        $weighIns = $user->weighInSeries($today->subDays(14));
+        $report = new IntakeReport($user->dailyIntake($today->subDays(7)), $weighIns, $user->targetHistory());
+        $lastWeek = array_filter(
+            $report->daysFrom($today->subDays(7)),
+            fn (array $day): bool => $day['date'] < $today->toDateString() && $day['targetCalories'] !== null,
+        );
+
+        $fastLoss = FastLoss::from(
+            $weighIns->lastWeekChange($today),
+            array_sum(array_column($lastWeek, 'calories')),
+            array_sum(array_column($lastWeek, 'targetCalories')),
+        );
+
+        return $fastLoss === null ? null : [
+            'weeklyRate' => round($fastLoss->weeklyRate, 2),
+            'isBelowTarget' => $fastLoss->isBelowTarget,
+        ];
     }
 
     /**
