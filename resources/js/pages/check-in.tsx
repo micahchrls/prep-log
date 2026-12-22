@@ -41,7 +41,12 @@ type Props = {
     nextOn: string | null;
     canRun: boolean;
     /** Set while losing over 1% a week, whatever the goal. */
-    fastLoss: { weeklyRate: number; isBelowTarget: boolean } | null;
+    fastLoss: {
+        weeklyRate: number;
+        isBelowTarget: boolean;
+        /** After two weeks in a row, for someone who ate their target. */
+        suggestsRaise: boolean;
+    } | null;
     /** On a cut with a BMI below 18.5. */
     stopCut: boolean;
     unjudged: { result: CheckInResultName; reasons: string[] } | null;
@@ -92,6 +97,20 @@ export default function CheckIn({
                                     <p>
                                         You ate less than your target. Eat up to
                                         it.
+                                    </p>
+                                )}
+                                {fastLoss.suggestsRaise && (
+                                    <p>
+                                        This is the second week in a row.
+                                        Consider setting a higher target by hand
+                                        on the{' '}
+                                        <Link
+                                            href={goalPage()}
+                                            className="font-medium text-foreground underline underline-offset-4"
+                                        >
+                                            Goal screen
+                                        </Link>
+                                        .
                                     </p>
                                 )}
                             </AlertDescription>

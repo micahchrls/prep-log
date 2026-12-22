@@ -79,7 +79,7 @@ _Avoid_: Body stats, body composition
 ### Guidance
 
 **Check-in**:
-A weekly review that compares recent logs with the active goal and may suggest a target change, which the person accepts or rejects.
+A review, at most every 14 days, that compares recent logs with the active goal and may suggest a target change, which the person accepts or rejects.
 _Avoid_: Review, report, weigh-in
 
 **Falling lift**:

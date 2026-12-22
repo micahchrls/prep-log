@@ -8,7 +8,7 @@ A person working toward a fitness goal records weight, food and lifts, then has 
 
 ## Solution
 
-A phone-first web app where a person sets one goal, gets starting targets, and logs weigh-ins, food entries, lifts and measurements. Every 7 days a check-in applies fixed rules for that goal and may suggest a target change, which the person accepts or rejects. A coach answers questions from their logs and turns typed text into drafts they confirm.
+A phone-first web app where a person sets one goal, gets starting targets, and logs weigh-ins, food entries, lifts and measurements. At most every 14 days, a check-in applies fixed rules for that goal and may suggest a target change, which the person accepts or rejects. A coach answers questions from their logs and turns typed text into drafts they confirm.
 
 ## Requirements
 
@@ -38,7 +38,7 @@ R9. As a person, I want one active goal and a history of past ones, so that my p
 
 R10. As a person switching goals, I want maintenance calories worked out from my own logs when there is enough data, so that new targets are more accurate. Done when: enough data uses the own-data formula, anything less uses the standard one, and the screen says which was used.
 
-R11. As a person, I want to set targets by hand, so that I stay in control. Done when: I enter protein, carbs and fat, calories are calculated from them, a total below the calorie floor is refused, and the 7-day wait restarts.
+R11. As a person, I want to set targets by hand, so that I stay in control. Done when: I enter protein, carbs and fat, calories are calculated from them, a total below the calorie floor is refused, and the 14-day wait restarts.
 
 R12. As a person, I want no target below the calorie floor from any source, so that the app never advises an unsafe intake. Done when: starting, check-in and hand-set targets all respect it.
 
@@ -78,7 +78,7 @@ R27. As a person using a screen reader or keyboard, I want chart data as a table
 
 ### Check-ins
 
-R28. As a person with a goal, I want a judged check-in at most every 7 days, so that changes come at a steady pace. Done when: the first can be judged 14 days after the goal starts (a "switch goal" result can come sooner), the next 7 days after the later of the last judged check-in and the last target change, and the screen shows that date meanwhile.
+R28. As a person with a goal, I want a judged check-in at most every 14 days, so that changes come at a steady pace. Done when: the first can be judged 14 days after the goal starts (a "switch goal" result can come sooner), the next 14 days after the later of the last judged check-in and the last target change, and the screen shows that date meanwhile.
 
 R29. As a person, I want a check-in to change calories only when the evidence supports it, so that I don't react to noise. Done when: each unmet condition gives no change, names what is missing, isn't saved, and lets me try again any day.
 
@@ -86,7 +86,7 @@ R30. As a person, I want check-in rules that fit my goal, so that gaining on a b
 
 R31. As a person, I want changes sized to the gap, so that corrections are proportionate. Done when: suggested calories and macros match the sizing and macro rules, limited by the calorie floor and, on a cut, by the cut limit.
 
-R32. As a person losing weight quickly, I want a warning whatever my goal, so that I don't undereat unnoticed. Done when: losing over 1% a week shows a warning even when no change is allowed, and tells me to eat up to my target if I'm below it.
+R32. As a person losing weight quickly, I want a warning whatever my goal, so that I don't undereat unnoticed. Done when: losing over 1% a week shows a warning even when no change is allowed, and tells me to eat up to my target if I'm below it. After two weeks in a row of losing over 1%, when I'm not below my target, it also suggests raising the target by hand on the Goal screen, without naming an amount.
 
 R33. As a person on a cut who can't safely eat less, I want another option, so that I'm not stuck. Done when: at the lowest target for a cut (the calorie floor or the cut limit, whichever is higher), a check-in advises accepting a slower rate or moving to maintenance, without changing any setting; below a BMI of 18.5 it suggests switching to maintenance, and no goal suggests fewer calories or lets me accept fewer that were suggested earlier. On a cut, Today and Check-in show that advice to switch on any day, without a check-in and with any number of weigh-ins, and it changes nothing by itself.
 
@@ -199,7 +199,7 @@ Fat or protein already below its minimum, because it was set by hand, isn't chan
 | Review training          | On a recomp for 28 days or more, with weight on track and no progress                                      | Yes   |
 | Keep                     | Nothing else applies                                                                                       | Yes   |
 
-Saved results are the judged check-ins that start the 7-day wait. The fast-loss warning (R32) is separate: it shows on the check-in screen at any time, whatever the result. It uses W1 and W2 even if they began before this goal. The advice to stop a cut below a BMI of 18.5 is separate too: Today and Check-in show it on any day, by the same weight as the Goal screen. It needs no check-in and isn't saved, so "switch goal" stays a result of its own.
+Saved results are the judged check-ins that start the 14-day wait. The fast-loss warning (R32) is separate: it shows on the check-in screen at any time, whatever the result. It uses W1 and W2 even if they began before this goal. Two weeks in a row means that W1 is more than 1% below W2 and W2 more than 1% below W3, each with 3 weigh-ins. The app asks for 5 to 7 weigh-ins a week, and 3 stays the minimum. The advice to stop a cut below a BMI of 18.5 is separate too: Today and Check-in show it on any day, by the same weight as the Goal screen. It needs no check-in and isn't saved, so "switch goal" stays a result of its own.
 
 **Goal rules.** Weight decides first, and lifts count only when weight is on track.
 
@@ -314,13 +314,13 @@ The owner decides each one. Merging the planning PR accepts the proposed resolut
 1. **The calorie floor source is second-hand.** The guideline's full text wasn't readable during planning. Proposed: keep the floors as cautious product limits, and check the source before anyone else is invited. The cut limit now decides instead of the floor for most people on a cut. Its 30% is a judgement call: a guideline lists it as one way to set a deficit, but no study shows it is a safe maximum.
 2. **Several numbers are judgement calls.** Proposed: keep them together in one place in the code, and review them after 8 weeks of real use.
 3. **Own-data maintenance is noisy.** A 0.25 kg error in one weekly average moves it by about 275 kcal. Proposed: the 20% limit, which is new in this spec.
-4. **Rates lag after a change.** The two-week rate includes days before the last change, so a check-in may react about a week late. Proposed: accept it, because the 100–250 kcal limit keeps each step small.
+4. **Rates lag after a change.** The two-week rate includes days before the last change, so a check-in may react to the same problem twice. Seven days after a change, about 79% of the rate comes from before it, and after 14 days about 29%. Decided: leave 14 days between check-ins, and keep the 100–250 kcal limit on each step. The cost is that a suggested raise waits longer too, so the fast-loss warning points to raising the target by hand.
 5. **`laravel/ai` hasn't been tried with `claude-opus-5-6`.** Its v1.7.0 source uses a request format this model should accept, but no real call was made. Proposed: the owner's check after the build.
 6. **The build can't edit `.env.example`,** because project settings deny it. Proposed: the PRs name the new variables, and the owner adds them.
 7. **Skill guidance conflicts with this spec.** The claude-api skill prefers Anthropic's own SDK and a fallback model after refusals. Proposed: this spec wins. Use `laravel/ai`, and show refusals as a message.
 8. **Age and health answers are self-reported.** Proposed: accept this while registration is limited to people the owner knows.
 9. **Small choices nobody discussed:** optional RPE stays from the prototype, a 1 cm waist change counts as progress, a target within 25 kcal of the floor counts as at it, and a single rep counts as its own weight instead of using Epley. Proposed: accept.
-10. **Check-in timing changed slightly.** The interview said every 7 days, with each result kept. Here, results that can't be judged aren't saved and don't use up the wait, and the first can be judged after 14 days. Otherwise one missed log would cost a week. Proposed: accept.
+10. **Check-in timing changed slightly.** The interview said every 7 days, with each result kept. The wait is now 14 days (concern 4). Results that can't be judged aren't saved and don't use up the wait, and the first can be judged after 14 days. Otherwise one missed log would cost a week. Proposed: accept.
 11. **The coach also gets the latest check-in,** which the interview didn't list. Without it, the coach can't explain a suggestion. Proposed: accept, and name it on the consent screen.
 12. **The warning before a cut near underweight is a draft.** The cut-off of 20 and the warning signs are judgement calls. Proposed: a health professional checks the wording before anyone else is invited.
 

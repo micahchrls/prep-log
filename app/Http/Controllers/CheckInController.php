@@ -85,12 +85,12 @@ class CheckInController extends Controller
     /**
      * The warning about losing over 1% a week. It counts weigh-ins from before the goal as well.
      *
-     * @return array{weeklyRate: float, isBelowTarget: bool}|null
+     * @return array{weeklyRate: float, isBelowTarget: bool, suggestsRaise: bool}|null
      */
     private function fastLoss(User $user): ?array
     {
         $today = $user->profile->today();
-        $weighIns = $user->weighInSeries($today->subDays(14));
+        $weighIns = $user->weighInSeries($today->subDays(21));
         $report = new IntakeReport($user->dailyIntake($today->subDays(7)), $weighIns, $user->targetHistory());
         $lastWeek = array_filter(
             $report->daysFrom($today->subDays(7)),
@@ -101,11 +101,14 @@ class CheckInController extends Controller
             $weighIns->lastWeekChange($today),
             array_sum(array_column($lastWeek, 'calories')),
             array_sum(array_column($lastWeek, 'targetCalories')),
+            $weighIns->lastWeekChange($today->subWeek()),
         );
 
         return $fastLoss === null ? null : [
             'weeklyRate' => round($fastLoss->weeklyRate, 2),
             'isBelowTarget' => $fastLoss->isBelowTarget,
+            // Without a goal there is no target to raise.
+            'suggestsRaise' => $fastLoss->suggestsRaise && $user->activeGoal !== null,
         ];
     }
 

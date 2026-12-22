@@ -78,7 +78,8 @@ final readonly class WeighInSeries
     }
 
     /**
-     * How much the last week's average differs from the week before's, in percent. Null when either isn't usable.
+     * How much the average of the week ending yesterday differs from the week before's, in percent. Null when either
+     * isn't usable.
      */
     public function lastWeekChange(CarbonImmutable $today): ?float
     {

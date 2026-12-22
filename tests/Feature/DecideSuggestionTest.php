@@ -51,8 +51,8 @@ it('applies an accepted suggestion from today', function () {
         ->and($checkIn->fresh()->decision)->toBe(SuggestionDecision::Accepted)
         ->and($checkIn->fresh()->decided_at->toDateString())->toBe('2026-03-31');
 
-    // The 7-day wait starts again from the new target.
-    $this->get(route('check-in'))->assertInertia(fn (AssertableInertia $page) => $page->where('nextOn', '2026-04-07'));
+    // The 14-day wait starts again from the new target.
+    $this->get(route('check-in'))->assertInertia(fn (AssertableInertia $page) => $page->where('nextOn', '2026-04-14'));
 });
 
 it('leaves the target after a rejection', function () {
@@ -108,7 +108,7 @@ it('expires a waiting suggestion', function (Closure $change) {
         ])->assertSessionHasNoErrors();
     }],
     'the next judged check-in' => [function ($test, User $user) {
-        $test->travel(7)->days();
+        $test->travel(14)->days();
         foreach (range(1, 14) as $daysAgo) {
             $date = $user->profile->today()->subDays($daysAgo)->toDateString();
             $user->weighIns()->updateOrCreate(['date' => $date], ['weight_kg' => 80]);

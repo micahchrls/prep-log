@@ -61,7 +61,7 @@ final readonly class CheckInRules
         foreach (['The last 7 days have' => $figures->weighInsLastWeek, 'The 7 days before those have' => $figures->weighInsWeekBefore] as $week => $count) {
             if ($count < Rules::WEIGH_INS_PER_WEEK) {
                 $missing[] = sprintf(
-                    '%s %s. A check-in needs at least %d in each week.',
+                    '%s %s. A check-in needs at least %d in each week. Aim for 5 to 7.',
                     $week,
                     $count === 1 ? '1 weigh-in' : "{$count} weigh-ins",
                     Rules::WEIGH_INS_PER_WEEK,

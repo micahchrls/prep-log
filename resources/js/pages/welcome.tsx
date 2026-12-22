@@ -34,7 +34,7 @@ const purposes = [
         text: 'A 7-day average shows where your weight is going when single days jump around.',
     },
     {
-        title: 'Check in every week',
+        title: 'Check in every two weeks',
         text: 'Fixed rules for your goal say whether you are on track, and may suggest new targets. You decide.',
     },
 ];
@@ -54,7 +54,7 @@ export default function Welcome() {
                 <main className="flex flex-1 flex-col justify-center gap-10 py-10">
                     <div className="grid gap-5">
                         <h1 className="max-w-[18ch] text-4xl leading-[1.05] font-semibold tracking-tight text-balance md:text-6xl">
-                            Know each week whether to change what you eat
+                            Know when to change what you eat
                         </h1>
                         <p className="max-w-[55ch] text-muted-foreground md:text-lg">
                             Prep Log tracks a cut, bulk, recomp, maintenance or

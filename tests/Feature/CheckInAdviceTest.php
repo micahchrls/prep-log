@@ -99,7 +99,7 @@ it('suggests switching from an unsafe cut in the first 14 days and changes nothi
 
     $this->get(route('check-in'))->assertInertia(fn (AssertableInertia $page) => $page
         ->where('latest.result', 'switch_goal')
-        ->where('nextOn', '2026-04-05')
+        ->where('nextOn', '2026-04-12')
         ->where('canRun', false));
 });
 
@@ -108,7 +108,7 @@ it('gives the 14-day date after an early switch', function () {
 
     $this->actingAs($user)->post(route('check-ins.store'));
 
-    $this->get(route('check-in'))->assertInertia(fn (AssertableInertia $page) => $page->where('nextOn', '2026-04-08'));
+    $this->get(route('check-in'))->assertInertia(fn (AssertableInertia $page) => $page->where('nextOn', '2026-04-12'));
 });
 
 it('leaves out a waist from before the goal', function () {

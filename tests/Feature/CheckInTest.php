@@ -62,7 +62,7 @@ it('saves a judged check-in with its figures, reasons and suggestion', function 
     $this->get(route('check-in'))->assertInertia(fn (AssertableInertia $page) => $page
         ->where('latest.result', 'lower')
         ->where('latest.suggestion.calories', 1968)
-        ->where('nextOn', '2026-04-05'));
+        ->where('nextOn', '2026-04-12'));
 });
 
 it('changes no target by itself', function () {
@@ -100,18 +100,18 @@ it('is too early until 14 days after the goal starts', function (int $days, bool
     $this->assertDatabaseCount('check_ins', $judged ? 1 : 0);
 })->with(['day 13' => [13, false], 'day 14' => [14, true]]);
 
-it('waits 7 days after the last judged check-in', function (string $lastJudged, bool $judged) {
+it('waits 14 days after the last judged check-in', function (string $lastJudged, bool $judged) {
     $user = personToJudge(daysOnGoal: 28);
     CheckIn::factory()->for($user->activeGoal)->create(['date' => $lastJudged]);
 
     $this->actingAs($user)->post(route('check-ins.store'));
 
     $this->assertDatabaseCount('check_ins', $judged ? 2 : 1);
-})->with(['6 days ago' => ['2026-03-23', false], '7 days ago' => ['2026-03-22', true]]);
+})->with(['6 days ago' => ['2026-03-23', false], '14 days ago' => ['2026-03-15', true]]);
 
-it('waits 7 days after a later target change', function (string $changedOn, string $nextOn) {
+it('waits 14 days after a later target change', function (string $changedOn, string $nextOn) {
     $user = personToJudge(daysOnGoal: 28);
-    CheckIn::factory()->for($user->activeGoal)->create(['date' => '2026-03-16']);
+    CheckIn::factory()->for($user->activeGoal)->create(['date' => '2026-03-09']);
     Target::factory()->for($user->activeGoal)->create([
         'effective_on' => $changedOn, 'calories' => 2000, 'protein' => 150, 'carbs' => 215, 'fat' => 60, 'source' => 'by_hand',
     ]);
@@ -122,8 +122,8 @@ it('waits 7 days after a later target change', function (string $changedOn, stri
 
     $this->assertDatabaseCount('check_ins', $nextOn <= '2026-03-29' ? 2 : 1);
 })->with([
-    'changed 6 days ago' => ['2026-03-23', '2026-03-30'],
-    'changed 7 days ago' => ['2026-03-22', '2026-03-29'],
+    'changed 6 days ago' => ['2026-03-23', '2026-04-06'],
+    'changed 14 days ago' => ['2026-03-15', '2026-03-29'],
 ]);
 
 it('counts only weigh-ins since the goal started', function () {
@@ -204,7 +204,7 @@ it('offers a check-in only once the wait is over', function (string $lastJudged,
 
     $this->actingAs($user)->get(route('check-in'))
         ->assertInertia(fn (AssertableInertia $page) => $page->where('canRun', $canRun));
-})->with(['6 days ago' => ['2026-03-23', false], '7 days ago' => ['2026-03-22', true]]);
+})->with(['6 days ago' => ['2026-03-23', false], '14 days ago' => ['2026-03-15', true]]);
 
 it('keeps a saved check-in when its logs change', function () {
     $user = personToJudge();
