@@ -29,6 +29,13 @@ final class Rules
     /** The lowest calorie target, by formula. */
     public const array CALORIE_FLOORS = ['female' => 1200, 'male' => 1500];
 
+    /**
+     * How far below the formula's maintenance a cut's target may go, even when maintenance came from logs.
+     *
+     * A judgement call: a guideline lists 30% as one way to set a deficit, but no study shows it is a safe maximum.
+     */
+    public const float LARGEST_CUT = 0.30;
+
     public const float UNDERWEIGHT_BMI = 18.5;
 
     /** Protein is worked out from actual weight, or from the weight at this BMI if that is lower. */
@@ -99,7 +106,7 @@ final class Rules
 
     public const int FIXED_CHANGE = 100;
 
-    /** A target this close to the calorie floor counts as at it. */
+    /** A target this close to the lowest one for its goal counts as at it. */
     public const int FLOOR_MARGIN = 25;
 
     /** Of the last 14 days, how many need calories before maintenance is worked out from them. */

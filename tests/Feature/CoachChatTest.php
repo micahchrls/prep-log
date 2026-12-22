@@ -148,7 +148,7 @@ it('gives nothing away about the formula version, also not through the calorie f
             waistChangeCm: null,
         ));
         expect($outcome->result)->toBe(CheckInResult::AtFloor)
-            ->and(implode(' ', $outcome->reasons))->toContain(number_format($floor));
+            ->and(implode(' ', $outcome->reasons))->toContain($formula === Formula::Male ? '1,659' : '1,496');
 
         $user = personWithCoach(['formula' => $formula]);
         $goal = Goal::factory()->for($user)->create(['type' => 'cut', 'started_on' => '2026-01-20', 'ended_on' => null]);

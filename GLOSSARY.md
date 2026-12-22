@@ -52,6 +52,10 @@ _Avoid_: TDEE, maintenance (that is a goal)
 The lowest calorie target a person may have, however it is set.
 _Avoid_: Minimum, limit
 
+**Cut limit**:
+The lowest target Prep Log works out for a cut: 30% below maintenance calories by the formula. The calorie floor counts instead when it is higher, and a target set by hand may go below the cut limit.
+_Avoid_: Calorie floor, maximum deficit
+
 **7-day average**:
 The mean of a person's weigh-ins over the last seven days. Trends are read from it, never from a single weigh-in.
 _Avoid_: Current weight, trend weight

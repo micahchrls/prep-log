@@ -84,11 +84,11 @@ R29. As a person, I want a check-in to change calories only when the evidence su
 
 R30. As a person, I want check-in rules that fit my goal, so that gaining on a bulk isn't treated as failure. Done when: every row of the goal rules table produces its stated result.
 
-R31. As a person, I want changes sized to the gap, so that corrections are proportionate. Done when: suggested calories and macros match the sizing and macro rules, limited by the calorie floor.
+R31. As a person, I want changes sized to the gap, so that corrections are proportionate. Done when: suggested calories and macros match the sizing and macro rules, limited by the calorie floor and, on a cut, by the cut limit.
 
 R32. As a person losing weight quickly, I want a warning whatever my goal, so that I don't undereat unnoticed. Done when: losing over 1% a week shows a warning even when no change is allowed, and tells me to eat up to my target if I'm below it.
 
-R33. As a person on a cut who can't safely eat less, I want another option, so that I'm not stuck. Done when: at the calorie floor, a check-in advises accepting a slower rate or moving to maintenance, without changing any setting; below a BMI of 18.5 it suggests switching to maintenance, and no goal suggests fewer calories.
+R33. As a person on a cut who can't safely eat less, I want another option, so that I'm not stuck. Done when: at the lowest target for a cut (the calorie floor or the cut limit, whichever is higher), a check-in advises accepting a slower rate or moving to maintenance, without changing any setting; below a BMI of 18.5 it suggests switching to maintenance, and no goal suggests fewer calories.
 
 R34. As a person on a recomp, I want to know when neither my waist nor my lifts improve, so that I can rethink. Done when: with weight on track and no progress after 28 days, calories stay and the check-in suggests reviewing training or changing goal, or says what to log.
 
@@ -166,6 +166,7 @@ Maintenance calories = resting calories × activity level, where resting calorie
 - **Reference weight** for protein is actual weight, or the weight at BMI 30 if lower.
 - **Fat** starts at 25% of calories.
 - **Calorie floor:** 1,200 (female formula) or 1,500 (male formula).
+- **Cut limit:** 70% of maintenance calories by the formula above, at the current weight and activity level, rounded up to a whole kcal. The formula counts even when maintenance came from own data. Prep Log sets no target on a cut below the higher of this and the calorie floor. That covers a new cut and a check-in's "lower". A target set by hand may still go down to the calorie floor.
 
 **Own-data maintenance** (R10) uses the 14 days ending yesterday. It needs calories on at least 10 days and 3 weigh-ins in each week. It equals average logged calories minus (this week's average weight − last week's) × 7,700 ÷ 7, kept within 20% of the formula result.
 
@@ -213,7 +214,7 @@ Saved results are the judged check-ins that start the 7-day wait. The fast-loss 
 
 - Rate-based: |aim − rate| × W1 × 7,700 ÷ 7, rounded to 25 kcal and kept within 100–250.
 - Lift-based, recomp and maintenance: 100 kcal.
-- A lower stops at the floor. A target within 25 kcal of the floor counts as at the floor.
+- A lower stops at the floor, or on a cut at the cut limit if that is higher. A target within 25 kcal of that lowest one, or below it, counts as at the floor. A raise from below the cut limit keeps its normal size.
 - At the floor, a "lower" becomes "at floor". Below a BMI of 18.5, it becomes "keep".
 
 **Lifts:**
@@ -276,7 +277,7 @@ There are two seams:
 | Constraint                                           | Met by                                             |
 | :--------------------------------------------------- | :------------------------------------------------- |
 | Rules set targets, not the coach (ADR 0001)          | R30, R31, R35, R40; rules module without AI access |
-| Calorie floor and BMI limit                          | R12, R13, R31, R33                                 |
+| Calorie floor and BMI limit                          | R12, R13, R31, R33, cut limit                      |
 | Coach health limits                                  | R40                                                |
 | Own data only; account deletion deletes everything   | R15–R18, R20, R39, R46                             |
 | Coach consent, and what is never sent or stored      | R4, R37, R38                                       |
@@ -310,7 +311,7 @@ This is the first feature, so it needs `docs/architecture.md`.
 
 The owner decides each one. Merging the planning PR accepts the proposed resolutions.
 
-1. **The calorie floor source is second-hand.** The guideline's full text wasn't readable during planning. Proposed: keep the floors as cautious product limits, and check the source before anyone else is invited.
+1. **The calorie floor source is second-hand.** The guideline's full text wasn't readable during planning. Proposed: keep the floors as cautious product limits, and check the source before anyone else is invited. The cut limit now decides instead of the floor for most people on a cut. Its 30% is a judgement call: a guideline lists it as one way to set a deficit, but no study shows it is a safe maximum.
 2. **Several numbers are judgement calls.** Proposed: keep them together in one place in the code, and review them after 8 weeks of real use.
 3. **Own-data maintenance is noisy.** A 0.25 kg error in one weekly average moves it by about 275 kcal. Proposed: the 20% limit, which is new in this spec.
 4. **Rates lag after a change.** The two-week rate includes days before the last change, so a check-in may react about a week late. Proposed: accept it, because the 100–250 kcal limit keeps each step small.

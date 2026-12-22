@@ -244,22 +244,25 @@ final readonly class CheckInRules
         }
 
         $current = $this->figures->target->calories();
-        $floor = $this->body->calorieFloor();
+        $isCut = $this->figures->goal === GoalType::Cut;
+        $lowest = $this->body->lowestCalories($this->figures->goal);
 
-        if ($current <= $floor + Rules::FLOOR_MARGIN) {
+        if ($current <= $lowest + Rules::FLOOR_MARGIN) {
             return new CheckInOutcome(CheckInResult::AtFloor, [
                 ...$reasons,
+                // The coach reads this. Saying whether the floor or the cut limit decided would hint at the formula version.
                 sprintf(
-                    'That would call for fewer calories, but your target is already at the lowest Prep Log sets, %s kcal.',
-                    number_format($floor),
+                    'That would call for fewer calories, but your target is already at the lowest Prep Log sets%s, %s kcal.',
+                    $isCut ? ' for a cut, or below it' : '',
+                    number_format($lowest),
                 ),
-                ...$this->figures->goal === GoalType::Cut
+                ...$isCut
                     ? ['You can accept a slower rate and keep this target, or move to maintenance on the Goal screen.']
                     : [],
             ]);
         }
 
-        return $this->suggest(CheckInResult::Lower, $current - $change, $reasons);
+        return $this->suggest(CheckInResult::Lower, max($current - $change, $lowest), $reasons);
     }
 
     /**

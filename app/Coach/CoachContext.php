@@ -60,7 +60,7 @@ class CoachContext
             ...$lines,
             "Latest check-in: {$checkIn->date->toDateString()}, result {$checkIn->result->value}. Its reasons:",
             ...array_map(
-                // The calorie floor would give away the formula version.
+                // The lowest target, be it the calorie floor or the cut limit, would give away the formula version.
                 fn (string $reason): string => '- '.($checkIn->result === CheckInResult::AtFloor ? preg_replace('/, [\d,]+ kcal\./', '.', $reason) : $reason),
                 $checkIn->reasons,
             ),
