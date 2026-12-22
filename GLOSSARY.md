@@ -56,6 +56,10 @@ _Avoid_: Minimum, limit
 The mean of a person's weigh-ins over the last seven days. Trends are read from it, never from a single weigh-in.
 _Avoid_: Current weight, trend weight
 
+**Weekly rate**:
+How fast a person's weekly average weight is changing, as a percentage of body weight per week. Negative means losing.
+_Avoid_: Trend, pace, speed
+
 **e1RM**:
 The heaviest single repetition a set suggests a person could lift. Only sets of 1 to 12 repetitions count.
 _Avoid_: 1RM, max, PR
