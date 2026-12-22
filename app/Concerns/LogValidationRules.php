@@ -26,6 +26,16 @@ trait LogValidationRules
     }
 
     /**
+     * Get the validation rules for the date of a draft, which is empty when the text names no day.
+     *
+     * @return array<int, ValidationRule|array<mixed>|string>
+     */
+    protected function draftDateRules(Profile $profile): array
+    {
+        return ['nullable', ...array_filter($this->logDateRules($profile), fn (mixed $rule): bool => $rule !== 'required')];
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function logDateMessages(): array

@@ -6,7 +6,6 @@ use App\Concerns\FoodValidationRules;
 use App\Concerns\LogValidationRules;
 use App\Enums\AiRequestKind;
 use App\Models\User;
-use Illuminate\Support\Facades\Validator;
 
 class DraftFood
 {
@@ -29,16 +28,12 @@ class DraftFood
             throw new CoachUnavailable(__('The coach found no food in this text. Say what you ate and how much.'));
         }
 
-        $draft = Validator::make($this->rounded($answer), [
-            'date' => ['nullable', ...array_filter($this->logDateRules($user->profile), fn (mixed $rule): bool => $rule !== 'required')],
+        $draft = $this->askForDraft->validated($this->rounded($answer), [
+            'date' => $this->draftDateRules($user->profile),
             ...$this->foodLineRules(),
         ]);
 
-        if ($draft->fails()) {
-            throw new CoachUnavailable(__('The coach\'s draft had figures that can\'t be right. Change the text, or add the entries yourself.'));
-        }
-
-        return ['date' => $answer['date'] ?? null, 'lines' => array_values($draft->validated()['lines'])];
+        return ['date' => $draft['date'] ?? null, 'lines' => array_values($draft['lines'])];
     }
 
     /**

@@ -7,6 +7,7 @@ use App\Enums\AiRequestStatus;
 use App\Enums\CoachAccess;
 use App\Models\User;
 use Illuminate\JsonSchema\JsonSchemaTypeFactory;
+use Illuminate\Support\Facades\Validator;
 use Laravel\Ai\Enums\Lab;
 use Laravel\Ai\ObjectSchema;
 use Laravel\Ai\Responses\Data\FinishReason;
@@ -49,6 +50,26 @@ class AskForDraft
         }
 
         return $response->structured;
+    }
+
+    /**
+     * Check what the coach answered. A draft is all right or not shown at all.
+     *
+     * @param  array<string, mixed>  $data
+     * @param  array<string, mixed>  $rules
+     * @return array<string, mixed>
+     *
+     * @throws CoachUnavailable
+     */
+    public function validated(array $data, array $rules): array
+    {
+        $validator = Validator::make($data, $rules);
+
+        if ($validator->fails()) {
+            throw new CoachUnavailable(__('The coach\'s draft had figures that can\'t be right. Change the text, or add the entries yourself.'));
+        }
+
+        return $validator->validated();
     }
 
     private function everythingSent(DraftAgent $agent, string $text): string

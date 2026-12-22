@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Concerns\LogValidationRules;
+use App\Enums\CoachAccess;
 use App\Models\Exercise;
 use App\Models\LiftSet;
 use App\Models\User;
@@ -29,6 +30,7 @@ class LiftsController extends Controller
         return Inertia::render('lifts', [
             'today' => $user->profile->today()->toDateString(),
             'date' => $date,
+            'coachAccess' => CoachAccess::for($user),
             'sets' => $this->sets($user, $date),
             'exercises' => Exercise::query()->availableTo($user)->orderBy('name')->get()
                 ->map(fn (Exercise $exercise): array => [

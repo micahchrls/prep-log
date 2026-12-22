@@ -1,9 +1,9 @@
 import { useForm } from '@inertiajs/react';
 import { Trash2 } from 'lucide-react';
+import { DraftFrame } from '@/components/draft-frame';
 import { DraftText } from '@/components/draft-text';
 import { figures } from '@/components/food-entry-form';
 import { FormField } from '@/components/form-field';
-import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { save, store } from '@/routes/food-drafts';
@@ -17,9 +17,6 @@ type Line = {
 };
 
 type Draft = { date: string | null; lines: Line[] };
-
-/** The text box that had focus is gone. Defined out here because React calls a new function on every change. */
-const focusOnce = (heading: HTMLElement | null) => heading?.focus();
 
 /** Typed food that becomes entries once the person has checked it. */
 export function FoodDraft({ today, date }: { today: string; date: string }) {
@@ -76,30 +73,23 @@ function DraftForm({
     const count = form.data.lines.length;
 
     return (
-        <form
-            aria-labelledby="food-draft-title"
-            className="grid gap-4"
-            onSubmit={(event) => {
-                event.preventDefault();
+        <DraftFrame
+            note="The figures are estimates. Nothing is saved yet."
+            today={today}
+            date={form.data.date}
+            onDateChange={(chosen) => form.setData('date', chosen)}
+            errors={errors}
+            saveLabel={count === 1 ? 'Save 1 entry' : `Save ${count} entries`}
+            canSave={count > 0}
+            processing={form.processing}
+            onSave={() =>
                 form.post(save.url(), {
                     preserveScroll: true,
                     onSuccess: () => onDone(true),
-                });
-            }}
+                })
+            }
+            onDiscard={() => onDone(false)}
         >
-            <div className="grid gap-1">
-                <h4
-                    id="food-draft-title"
-                    tabIndex={-1}
-                    ref={focusOnce}
-                    className="text-sm font-medium outline-none"
-                >
-                    Check this draft
-                </h4>
-                <p className="text-sm text-muted-foreground">
-                    The figures are estimates. Nothing is saved yet.
-                </p>
-            </div>
             {form.data.lines.map((line, index) => (
                 <fieldset
                     key={index}
@@ -166,32 +156,6 @@ function DraftForm({
                     </div>
                 </fieldset>
             ))}
-            <InputError message={errors.lines} role="alert" />
-            <FormField id="draft-date" label="Date" error={errors.date}>
-                <Input
-                    id="draft-date"
-                    type="date"
-                    max={today}
-                    required
-                    value={form.data.date}
-                    onChange={(event) =>
-                        form.setData('date', event.target.value)
-                    }
-                />
-            </FormField>
-            <div className="grid grid-cols-2 gap-2">
-                <Button disabled={form.processing || count === 0}>
-                    {count === 1 ? 'Save 1 entry' : `Save ${count} entries`}
-                </Button>
-                <Button
-                    type="button"
-                    variant="outline"
-                    disabled={form.processing}
-                    onClick={() => onDone(false)}
-                >
-                    Discard draft
-                </Button>
-            </div>
-        </form>
+        </DraftFrame>
     );
 }

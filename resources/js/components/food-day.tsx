@@ -1,15 +1,16 @@
-import { Link, router } from '@inertiajs/react';
+import { router } from '@inertiajs/react';
 import { FoodDraft } from '@/components/food-draft';
 import { FoodEntryForm } from '@/components/food-entry-form';
 import type { FoodEntry } from '@/components/food-entry-form';
 import { RowActions } from '@/components/row-actions';
 import type { TargetFiguresData } from '@/components/target-figures';
+import { TurnOnCoach } from '@/components/turn-on-coach';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { formatDate } from '@/lib/dates';
 import { formatFigure, formatWhole } from '@/lib/goals';
 import type { CoachAccess } from '@/pages/coach';
-import { coach, dashboard } from '@/routes';
+import { dashboard } from '@/routes';
 import { destroy } from '@/routes/food-entries';
 
 export type Food = {
@@ -122,16 +123,7 @@ export function FoodDay({
                 <FoodDraft today={today} date={food.date} />
             )}
             {coachAccess === 'needs_consent' && (
-                <p className="text-sm text-muted-foreground">
-                    You can also describe what you ate and let the coach fill in
-                    the figures.{' '}
-                    <Link
-                        href={coach()}
-                        className="underline underline-offset-4"
-                    >
-                        Turn on the coach
-                    </Link>
-                </p>
+                <TurnOnCoach offer="You can also describe what you ate and let the coach fill in the figures." />
             )}
 
             <div className="grid gap-3">

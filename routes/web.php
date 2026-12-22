@@ -17,6 +17,7 @@ use App\Http\Controllers\TargetController;
 use App\Http\Controllers\TodayController;
 use App\Http\Controllers\TrendsController;
 use App\Http\Controllers\WeighInController;
+use App\Http\Controllers\WorkoutDraftController;
 use App\Http\Middleware\RequireSetup;
 use Illuminate\Support\Facades\Route;
 
@@ -56,6 +57,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('food-drafts/entries', [FoodDraftController::class, 'save'])->name('food-drafts.save');
         Route::resource('food-entries', FoodEntryController::class)->only(['store', 'update', 'destroy']);
         Route::resource('measurements', MeasurementController::class)->only(['store', 'update', 'destroy']);
+        Route::post('workout-drafts', [WorkoutDraftController::class, 'store'])->name('workout-drafts.store');
+        Route::post('workout-drafts/sets', [WorkoutDraftController::class, 'save'])->name('workout-drafts.save');
         Route::resource('lift-sets', LiftSetController::class)->only(['store', 'update', 'destroy']);
         Route::post('exercises', [ExerciseController::class, 'store'])->name('exercises.store');
         Route::post('key-lifts', [KeyLiftController::class, 'store'])->name('key-lifts.store');

@@ -3,9 +3,9 @@
 namespace App\Concerns;
 
 use App\Models\Exercise;
+use App\Models\ExerciseList;
 use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 trait LiftValidationRules
@@ -61,14 +61,40 @@ trait LiftValidationRules
             'string',
             'max:80',
             function (string $attribute, string $value, \Closure $fail) use ($user): void {
-                // Compared here because the databases disagree on letter case outside English.
-                $taken = Exercise::query()->availableTo($user)->pluck('name')
-                    ->contains(fn (string $name): bool => Str::lower($name) === Str::lower($value));
-
-                if ($taken) {
+                if (ExerciseList::for($user)->find($value) !== null) {
                     $fail(__('This exercise is already in your list.'));
                 }
             },
+        ];
+    }
+
+    /**
+     * Get the validation rules for the lines of a workout draft. Each is a number of equal sets of a named exercise.
+     *
+     * @return array<string, mixed>
+     */
+    protected function workoutLineRules(ExerciseList $exercises, mixed $lines): array
+    {
+        // Several lines can name the same new exercise. The first one says whether it is done with body weight.
+        $areBodyweight = [];
+        $isBodyweight = [];
+
+        foreach (is_array($lines) ? $lines : [] as $index => $line) {
+            $name = is_array($line) && is_string($line['exercise'] ?? null) ? $exercises->key($line['exercise']) : '';
+            $areBodyweight[$name] ??= $exercises->find($name)->is_bodyweight ?? filter_var($line['is_bodyweight'] ?? false, FILTER_VALIDATE_BOOLEAN);
+            $isBodyweight[$index] = $areBodyweight[$name];
+        }
+
+        return [
+            'lines' => ['required', 'list', 'max:50'],
+            'lines.*.exercise' => ['bail', 'required', 'string', 'max:80'],
+            'lines.*.is_bodyweight' => ['required', 'boolean'],
+            'lines.*.weight_kg' => Rule::forEach(
+                fn (mixed $value, string $attribute): array => $this->liftRules($isBodyweight[explode('.', $attribute)[1]] ?? false)['weight_kg'],
+            ),
+            'lines.*.reps' => $this->liftRules(false)['reps'],
+            'lines.*.rpe' => $this->liftRules(false)['rpe'],
+            'lines.*.count' => $this->setCountRules(),
         ];
     }
 }
