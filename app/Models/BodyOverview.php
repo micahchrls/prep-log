@@ -39,7 +39,7 @@ class BodyOverview
         $today = $user->profile->today();
 
         return [
-            'value' => round($body->bmi(), 1),
+            'value' => $body->shownBmi(),
             'category' => $body->bmiCategory(),
             'weightKg' => round($body->weightKg, 1),
             // Otherwise it is the latest weigh-in.

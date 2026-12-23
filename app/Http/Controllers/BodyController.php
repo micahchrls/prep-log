@@ -20,7 +20,8 @@ class BodyController extends Controller
     {
         $user = $request->user();
         $trackingOnly = $user->profile->tracking_only;
-        $part = BodyPart::tryFrom($request->string('part')->value()) ?? BodyPart::default($trackingOnly);
+        $chosen = $request->query('part');
+        $part = (is_string($chosen) ? BodyPart::tryFrom($chosen) : null) ?? BodyPart::default($trackingOnly);
         abort_unless(in_array($part, BodyPart::availableTo($trackingOnly), true), 403);
 
         $records = $user->measurements()->orderBy('date')->get();

@@ -39,14 +39,19 @@ final readonly class BodyFigures
         return $this->weightKg / ($this->heightCm / 100) ** 2;
     }
 
+    /**
+     * The BMI with one decimal. It is rounded down where rounding up would reach the next category.
+     */
+    public function shownBmi(): float
+    {
+        $rounded = round($this->bmi(), 1);
+
+        return BmiCategory::of($rounded) === $this->bmiCategory() ? $rounded : floor($this->bmi() * 10) / 10;
+    }
+
     public function bmiCategory(): BmiCategory
     {
-        return match (true) {
-            $this->isUnderweight() => BmiCategory::Underweight,
-            round($this->bmi(), 6) < 25 => BmiCategory::Healthy,
-            round($this->bmi(), 6) < 30 => BmiCategory::Overweight,
-            default => BmiCategory::Obesity,
-        };
+        return BmiCategory::of($this->bmi());
     }
 
     /**

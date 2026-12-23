@@ -60,6 +60,20 @@ it('shows the figures of the example woman, without a potential', function () {
         ->and($overview['formula'])->toBe('female');
 });
 
+it('ignores a part that isn\'t text', function () {
+    $this->actingAs(personOnBody())->get('/body?part[]=overview')->assertOk();
+});
+
+it('never shows a BMI that contradicts its category', function (float $weightKg, float $shown, string $category) {
+    expect(bodyProps(personOnBody(weightKg: $weightKg))['overview']['bmi'])
+        ->toMatchArray(['value' => $shown, 'category' => $category]);
+})->with([
+    // 18.457, 24.969 and 29.969, which would round up into the next category.
+    'just under 18.5' => [59.8, 18.4, 'underweight'],
+    'just under 25' => [80.9, 24.9, 'healthy'],
+    'just under 30' => [97.1, 29.9, 'overweight'],
+]);
+
 it('uses the 7-day average, or else the latest weigh-in', function (array $weighIns, float $weightKg, bool $isAverage) {
     $user = personOnBody(weightKg: null);
     foreach ($weighIns as $date => $kg) {
