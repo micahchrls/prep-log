@@ -116,7 +116,7 @@ export default function TwoFactorChallenge() {
                                 <span>or you can </span>
                                 <button
                                     type="button"
-                                    className="cursor-pointer text-primary underline underline-offset-4"
+                                    className="inline-flex min-h-11 cursor-pointer items-center text-primary underline underline-offset-4"
                                     onClick={() =>
                                         toggleRecoveryMode(clearErrors)
                                     }
