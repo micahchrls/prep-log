@@ -188,6 +188,7 @@ Set these in Laravel Cloud, never in the repository. It fills in the database an
 | Setting                       | Value                                                                                |
 | :---------------------------- | :----------------------------------------------------------------------------------- |
 | `APP_NAME`                    | `Prep Log`                                                                           |
+| `VITE_APP_NAME`               | `Prep Log`. The build puts it in page titles, so rebuild after changing it           |
 | `APP_ENV`, `APP_DEBUG`        | `production`, `false`                                                                |
 | `APP_URL`                     | `https://` and the final domain. Passkeys only work on the domain they were made on  |
 | `APP_KEY`                     | A new key for production. Changing it breaks passkeys, two-factor codes and sign-ins |
