@@ -1,4 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
+import { FastLossAlert } from '@/components/fast-loss-alert';
+import type { FastLoss } from '@/components/fast-loss-alert';
 import { FoodDay } from '@/components/food-day';
 import type { Food } from '@/components/food-day';
 import Heading from '@/components/heading';
@@ -20,6 +22,8 @@ type Props = {
     goal?: { type: GoalType } | null;
     /** On a cut with a BMI below 18.5. Missing for someone tracking only. */
     stopCut?: boolean;
+    /** Set while losing over 1% a week, whatever the goal. Missing for someone tracking only. */
+    fastLoss?: FastLoss | null;
 };
 
 export default function Today({
@@ -30,6 +34,7 @@ export default function Today({
     coachAccess,
     goal,
     stopCut,
+    fastLoss,
 }: Props) {
     return (
         <>
@@ -41,6 +46,7 @@ export default function Today({
                     variant="small"
                 />
                 {stopCut && <StopCutAlert />}
+                {fastLoss && <FastLossAlert fastLoss={fastLoss} />}
                 {goal !== undefined && (
                     <p className="flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm">
                         <span>

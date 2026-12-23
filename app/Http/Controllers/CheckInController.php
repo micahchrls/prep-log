@@ -5,8 +5,6 @@ namespace App\Http\Controllers;
 use App\Actions\DecideSuggestion;
 use App\Actions\RunCheckIn;
 use App\Enums\SuggestionDecision;
-use App\Guidance\FastLoss;
-use App\Guidance\IntakeReport;
 use App\Models\CheckIn;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -33,7 +31,7 @@ class CheckInController extends Controller
             'nextOn' => $goal?->nextCheckInOn()->toDateString(),
             // Before the first one a person can still try, and is told what is missing.
             'canRun' => $goal !== null && ($waitEndsOn === null || $user->profile->today()->gte($waitEndsOn)),
-            'fastLoss' => $this->fastLoss($user),
+            'fastLoss' => $user->fastLossWarning(),
             'stopCut' => $user->shouldStopCut(),
             // Set right after a check-in that couldn't be judged, which isn't saved.
             'unjudged' => $request->session()->get('unjudgedCheckIn'),
@@ -80,36 +78,6 @@ class CheckInController extends Controller
         ]);
 
         return to_route('check-in');
-    }
-
-    /**
-     * The warning about losing over 1% a week. It counts weigh-ins from before the goal as well.
-     *
-     * @return array{weeklyRate: float, isBelowTarget: bool, suggestsRaise: bool}|null
-     */
-    private function fastLoss(User $user): ?array
-    {
-        $today = $user->profile->today();
-        $weighIns = $user->weighInSeries($today->subDays(21));
-        $report = new IntakeReport($user->dailyIntake($today->subDays(7)), $weighIns, $user->targetHistory());
-        $lastWeek = array_filter(
-            $report->daysFrom($today->subDays(7)),
-            fn (array $day): bool => $day['date'] < $today->toDateString() && $day['targetCalories'] !== null,
-        );
-
-        $fastLoss = FastLoss::from(
-            $weighIns->lastWeekChange($today),
-            array_sum(array_column($lastWeek, 'calories')),
-            array_sum(array_column($lastWeek, 'targetCalories')),
-            $weighIns->lastWeekChange($today->subWeek()),
-        );
-
-        return $fastLoss === null ? null : [
-            'weeklyRate' => round($fastLoss->weeklyRate, 2),
-            'isBelowTarget' => $fastLoss->isBelowTarget,
-            // Without a goal there is no target to raise.
-            'suggestsRaise' => $fastLoss->suggestsRaise && $user->activeGoal !== null,
-        ];
     }
 
     /**
