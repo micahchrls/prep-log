@@ -22,7 +22,8 @@ Ticket: [#52](https://github.com/micahchrls/prep-log/issues/52). Spec: R17, R18,
 2. **`LiftsController`** also sends `lastTimes`: for every logged exercise, its latest day before the chosen one, found with one grouped query. It sends the strength sentence too. Every prop it sends today stays.
 3. **`TrendSentences::strength()`** writes that sentence.
 4. **Screen:** `lift-card` shows an exercise with its last time, its sets of the day, and the form behind **Log**. `number-stepper` holds a number with plus and minus. `set-form` starts from last time and can belong to one exercise. "Choose another exercise" opens a `form-sheet` with the full list.
-5. **Spec:** R25 and R48.
+5. **Shared pieces:** `day-picker` and `past-day-note` come out of Today's `food-card`, so Today and Lifts choose and show a day in the same way. `lift-day` goes, because the cards replace it. `strength-trend` and `key-lifts` move into panels.
+6. **Spec:** R25 and R48.
 
 ## Decisions
 
