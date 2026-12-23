@@ -30,8 +30,8 @@ class PhotoReviewAgent implements Agent, HasProviderOptions, HasStructuredOutput
             - The images are sexual.
 
             Otherwise, set can_review to true and give:
-            - body_fat_low and body_fat_high: a rough range in percent. Make it at least 3 points wide, and wider when light, clothes or poses hide more. Never suggest that it is exact.
-            - stronger and less_developed: the muscle groups that look more and less developed than the rest of this person's own body. Name only groups you can see. Leave a list empty if nothing stands out.
+            - body_fat_low and body_fat_high: a rough range in percent. Make it at least 3 points wide, and wider when light, clothes or poses hide more. Never suggest that it is exact. For two dates, describe the later one.
+            - stronger and less_developed: the muscle groups that look more and less developed than the rest of this person's own body. Name only groups you can see. For two dates, judge the later one. Leave a list empty if nothing stands out.
             - changes: only for two dates, one to four short sentences on what looks different between them, the later compared with the earlier. If nothing does, say that no change is visible. For one date, leave it empty.
             - hard_to_compare: up to four short sentences on what makes the photos hard to judge or compare, such as light, distance, angle, clothes or pose.
 
