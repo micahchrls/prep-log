@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Actions\DeleteAccount;
 use App\Enums\ActivityLevel;
 use App\Enums\Formula;
 use App\Enums\GoalType;
@@ -77,7 +78,12 @@ class DemoSeeder extends Seeder
         float $weeklyWaistCm,
     ): void {
         $email = "demo.{$key}@example.com";
-        User::query()->where('email', $email)->delete();
+        $before = User::query()->where('email', $email)->first();
+
+        if ($before !== null) {
+            app(DeleteAccount::class)->handle($before);
+        }
+
         $user = User::factory()->create(['name' => $name, 'email' => $email]);
 
         $profile = $user->profile()->create([

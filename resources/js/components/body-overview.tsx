@@ -3,10 +3,10 @@ import { TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { DataTable } from '@/components/chart-figure';
+import { ChoiceButtons } from '@/components/choice-buttons';
 import { Panel } from '@/components/panel';
 import { StopCutAlert } from '@/components/stop-cut-alert';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
 import { formatFigure, formatWhole, goalNames } from '@/lib/goals';
 import { dashboard, goal as goalPage } from '@/routes';
 
@@ -220,25 +220,15 @@ function ExamplesPanel({ examples }: { examples: Example[] }) {
                 </Link>
                 .
             </Title>
-            <div
-                role="group"
-                aria-label="Goal of the examples"
-                className="grid auto-cols-fr grid-flow-col gap-2"
-            >
-                {examples.map(({ goal }) => (
-                    <Button
-                        key={goal}
-                        variant={
-                            goal === example.goal ? 'secondary' : 'outline'
-                        }
-                        aria-pressed={goal === example.goal}
-                        className="px-2"
-                        onClick={() => setChosen(goal)}
-                    >
-                        {goalNames[goal]}
-                    </Button>
-                ))}
-            </div>
+            <ChoiceButtons
+                label="Goal of the examples"
+                choices={examples.map(({ goal }) => ({
+                    value: goal,
+                    title: goalNames[goal],
+                }))}
+                chosen={example.goal}
+                onChoose={setChosen}
+            />
             <Figure
                 value={`${formatWhole(example.calories)} kcal`}
                 note={`a day, at the start of a new ${goalNames[example.goal].toLowerCase()} goal`}

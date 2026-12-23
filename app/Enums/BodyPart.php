@@ -6,6 +6,7 @@ namespace App\Enums;
 enum BodyPart: string
 {
     case Overview = 'overview';
+    case Photos = 'photos';
     case Measurements = 'measurements';
 
     /**
@@ -15,7 +16,7 @@ enum BodyPart: string
      */
     public static function availableTo(bool $trackingOnly): array
     {
-        return $trackingOnly ? [self::Measurements] : self::cases();
+        return $trackingOnly ? [self::Photos, self::Measurements] : self::cases();
     }
 
     public static function default(bool $trackingOnly): self

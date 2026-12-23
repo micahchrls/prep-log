@@ -33,7 +33,8 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Photos are here. Only the app's own route may open them, after checking whose they are.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

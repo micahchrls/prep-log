@@ -7,7 +7,7 @@ Updated: 2026-12-23. Every part of the [MVP spec](../intent/mvp/spec.md) is buil
 
 Prep Log is for adults working toward a fitness goal. They log weight, food, lifts and measurements, and a check-in based on fixed rules may suggest a target change. Terms are defined in the [glossary](../GLOSSARY.md).
 
-Today the repo holds accounts, sign-in, settings, invite-only registration, navigation between the five main screens, set-up with adult and health screening, weigh-ins with their trend, food entries with daily totals, lifts with key lifts and strength trends, measurements with their changes, figures that explain a person's body (BMI, ideal weight, muscular potential and example macros), and goals with targets that start from formulas or logs and can be set by hand, progress against them, check-ins that judge the goal and may suggest a new target, which a person accepts or rejects, drafts of food entries and sets that the coach makes from typed text, and one conversation with the coach about the logs.
+Today the repo holds accounts, sign-in, settings, invite-only registration, navigation between the five main screens, set-up with adult and health screening, weigh-ins with their trend, food entries with daily totals, lifts with key lifts and strength trends, measurements with their changes, figures that explain a person's body (BMI, ideal weight, muscular potential and example macros), private progress photos with a comparison of two dates, and goals with targets that start from formulas or logs and can be set by hand, progress against them, check-ins that judge the goal and may suggest a new target, which a person accepts or rejects, drafts of food entries and sets that the coach makes from typed text, and one conversation with the coach about the logs.
 
 ## 1. System context
 
@@ -29,22 +29,24 @@ flowchart LR
   ui[Browser UI] -- "Inertia page requests and form posts" --> web[Web app]
   ui -- "coach questions, answered as a stream" --> web
   web -- "reads and writes records, sessions, cache" --> db[(PostgreSQL)]
+  web -- "writes, reads and deletes photos" --> files[(File storage)]
   worker[Queue worker] -- "polls for jobs" --> db
   web -- "draft and chat requests over HTTPS" --> ai[Anthropic API]
 ```
 
-| Container    | Tech                                        | Responsibility                                                                                                                       | Decided in                                                           |
-| :----------- | :------------------------------------------ | :----------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------- |
-| Browser UI   | React 19, Inertia 3, TypeScript, Tailwind 4 | Screens and forms; charts with Recharts                                                                                              | Starter kit; charts in the spec                                      |
-| Web app      | PHP 8.5, Laravel 13, Fortify                | Sign-in, settings, weigh-ins, food, lifts, measurements, goals, targets and check-ins; coach consent; drafts, chat and the AI budget | Starter kit; [ADR 0001](adr/0001-rules-set-targets-not-the-coach.md) |
-| PostgreSQL   | PostgreSQL 17                               | All records, plus sessions, cache and the job queue                                                                                  | Project set-up                                                       |
-| Queue worker | Laravel queue, started by the dev command   | Runs background jobs. The app has none, and the MVP adds none.                                                                       | Starter kit                                                          |
+| Container    | Tech                                             | Responsibility                                                                                                                       | Decided in                                                           |
+| :----------- | :----------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------- |
+| Browser UI   | React 19, Inertia 3, TypeScript, Tailwind 4      | Screens and forms; charts with Recharts                                                                                              | Starter kit; charts in the spec                                      |
+| Web app      | PHP 8.5, Laravel 13, Fortify                     | Sign-in, settings, weigh-ins, food, lifts, measurements, goals, targets and check-ins; coach consent; drafts, chat and the AI budget | Starter kit; [ADR 0001](adr/0001-rules-set-targets-not-the-coach.md) |
+| PostgreSQL   | PostgreSQL 17                                    | All records, plus sessions, cache and the job queue                                                                                  | Project set-up                                                       |
+| File storage | A folder locally, a private bucket in production | Progress photos. Nothing opens them but the web app                                                                                  | [ADR 0003](adr/0003-store-progress-photos-as-private-files.md)       |
+| Queue worker | Laravel queue, started by the dev command        | Runs background jobs. The app has none, and the MVP adds none.                                                                       | Starter kit                                                          |
 
-The MVP adds no containers. It adds one outside service, Anthropic, called through `laravel/ai`. Production adds Resend for email. Each request is sent once: the package's own retry is turned off.
+The MVP added no containers, and progress photos add the file storage. The MVP adds one outside service, Anthropic, called through `laravel/ai`. Production adds Resend for email. Each request is sent once: the package's own retry is turned off.
 
 ## 3. Data model
 
-The main entities are `USER`, `PASSKEY`, `PROFILE`, `WEIGH_IN`, `FOOD_ENTRY`, `EXERCISE`, `SET`, `KEY_LIFT`, `MEASUREMENT`, `GOAL`, `TARGET`, `CHECK_IN`, `COACH_MESSAGE` and `AI_REQUEST`.
+The main entities are `USER`, `PASSKEY`, `PROFILE`, `WEIGH_IN`, `FOOD_ENTRY`, `EXERCISE`, `SET`, `KEY_LIFT`, `MEASUREMENT`, `PROGRESS_PHOTO`, `GOAL`, `TARGET`, `CHECK_IN`, `COACH_MESSAGE` and `AI_REQUEST`.
 
 ```mermaid
 erDiagram
@@ -56,6 +58,7 @@ erDiagram
   USER ||--o{ WEIGH_IN : "logs"
   USER ||--o{ FOOD_ENTRY : "logs"
   USER ||--o{ MEASUREMENT : "logs"
+  USER ||--o{ PROGRESS_PHOTO : "adds"
   USER ||--o{ SET : "logs"
   EXERCISE ||--o{ SET : "is performed in"
   USER |o--o{ EXERCISE : "adds own"
@@ -71,6 +74,7 @@ erDiagram
 - **Coach consent is a time on the profile.** Empty means no data may be sent to Anthropic. One check, `CoachAccess`, covers the key and the consent for every coach feature.
 - **A question and its answer are saved together,** only after a normal finish. Someone tracking only can't ask, and their earlier conversation is hidden, not deleted.
 - **Deleting an account deletes the person's records.** AI requests stay for cost tracking, with the link to the person removed. They hold no message text.
+- **A photo is a record and a file.** Three actions keep them in step, and deleting an account deletes its folder of files. A person has one photo for each date and pose, and at most 500.
 - **Starter exercises have no owner.** A person's own exercises are visible only to them.
 
 ## 4. Key flows
@@ -180,6 +184,7 @@ Not live yet: issue #58 tracks the first deploy. Production will run on Laravel 
 | Web app      | The developer's machine, started by `composer run dev`  | Laravel Cloud app cluster, PHP 8.5                            |
 | Queue worker | Started by the same command                             | None. The app has no jobs                                     |
 | PostgreSQL   | Docker container `pg`, port 5433                        | Laravel Serverless Postgres in the same region, "Prod" preset |
+| File storage | `storage/app/private`                                   | A private Laravel Cloud bucket. Not set up yet                |
 | Email        | The application log                                     | Resend's test sender, which only reaches the owner            |
 | CI           | GitHub Actions, on every pull request; in-memory SQLite | The same checks on `main`, then the `deploy` job              |
 
@@ -206,6 +211,21 @@ Set these in Laravel Cloud, never in the repository. It fills in the database se
 | `ANTHROPIC_API_KEY`           | A key made for production, with a spend limit. Without it, only the coach is off                              |
 
 Leave `DB_POOLING` unset. One person doesn't need pooled connections, and they haven't been tested.
+
+### Photo storage
+
+Laravel Cloud loses files on disk at each deploy, so photos need a [bucket](https://laravel.com/cloud/docs/resources/object-storage). Add it before anyone adds a photo in production:
+
+1. In the environment, choose **Add bucket**, then **Laravel Object Storage**.
+2. Give it **private** visibility. Photos must never have a public address.
+3. Choose where the files are kept with care, because it can't be changed later.
+4. Make it the **default disk**. Laravel Cloud then sets `FILESYSTEM_DISK` and the bucket's keys itself, so add none of them by hand.
+5. Deploy again. Settings only reach the app with a new deploy.
+6. Add a photo, deploy once more, and check that it still opens. Then delete it.
+
+- **PHP needs** the `gd` and `exif` extensions. Laravel Cloud [lists both](https://cloud.laravel.com/docs/environments), and `php -m` in the environment's **Commands** shows them.
+- **Uploads:** the app accepts 2 MB, and the browser shrinks photos to less. Laravel Cloud doesn't document its own limit, so step 6 tests it.
+- **Backups:** the database's backups hold no photos, and Laravel Cloud documents none for buckets. People keep their own originals.
 
 ### No domain for now
 
@@ -237,6 +257,7 @@ The app starts on the free `laravel.cloud` address, for the owner only.
 
 - [ADR 0001](adr/0001-rules-set-targets-not-the-coach.md): fixed rules set every target; the coach explains and drafts.
 - [ADR 0002](adr/0002-host-on-laravel-cloud.md): production runs on Laravel Cloud, without server rendering.
+- [ADR 0003](adr/0003-store-progress-photos-as-private-files.md): progress photos are private files that only the app opens.
 - [MVP spec](../intent/mvp/spec.md): the app keeps its own coach messages, because the AI package's conversation tables don't delete with the person.
 - [MVP spec](../intent/mvp/spec.md): AI spending stops at $10 a month in total and 30 requests per person per day, reserved before each call.
 

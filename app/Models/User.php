@@ -118,6 +118,14 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
+     * @return HasMany<ProgressPhoto, $this>
+     */
+    public function progressPhotos(): HasMany
+    {
+        return $this->hasMany(ProgressPhoto::class);
+    }
+
+    /**
      * The exercises the person added. Exercise::availableTo() includes the starter ones.
      *
      * @return HasMany<Exercise, $this>
@@ -318,7 +326,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
-     * Inside a transaction, wait for any other change to this person's goal, targets or profile, then read them afresh.
+     * Inside a transaction, wait for any other change to this person's goal, targets, profile or photos, then read them afresh.
      */
     public function lockForChange(): void
     {

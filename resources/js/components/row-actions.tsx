@@ -12,7 +12,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 
-/** Edit and delete buttons for one log entry. Deleting asks first. */
+/** Edit and delete buttons for one entry. Deleting asks first. */
 export function RowActions({
     name,
     deleteUrl,
@@ -21,7 +21,8 @@ export function RowActions({
     /** What the entry is, such as "weigh-in on 10 Mar 2026". */
     name: string;
     deleteUrl: string;
-    editForm: (close: () => void) => ReactNode;
+    /** Left out for something that can only be deleted. */
+    editForm?: (close: () => void) => ReactNode;
 }) {
     const [open, setOpen] = useState<'edit' | 'delete' | null>(null);
     const [deleting, setDeleting] = useState(false);
@@ -29,14 +30,16 @@ export function RowActions({
 
     return (
         <div className="flex justify-end gap-2">
-            <Button
-                variant="ghost"
-                size="icon"
-                aria-label={`Edit ${name}`}
-                onClick={() => setOpen('edit')}
-            >
-                <Pencil aria-hidden />
-            </Button>
+            {editForm && (
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Edit ${name}`}
+                    onClick={() => setOpen('edit')}
+                >
+                    <Pencil aria-hidden />
+                </Button>
+            )}
             <Button
                 variant="ghost"
                 size="icon"
@@ -55,7 +58,7 @@ export function RowActions({
                         open === 'edit' ? undefined : 'delete-description'
                     }
                 >
-                    {open === 'edit' && (
+                    {open === 'edit' && editForm && (
                         <>
                             <DialogTitle>Edit {name}</DialogTitle>
                             {editForm(close)}
