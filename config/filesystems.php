@@ -36,6 +36,14 @@ return [
             // Photos are here. Only the app's own route may open them, after checking whose they are.
             'serve' => false,
             'throw' => false,
+            'report' => true,
+        ],
+
+        // Tests delete accounts, and with them the photos of whoever has the same id on this machine.
+        'testing' => [
+            'driver' => 'local',
+            'root' => storage_path('framework/testing/disks/default'),
+            'throw' => false,
             'report' => false,
         ],
 
@@ -58,7 +66,7 @@ return [
             'endpoint' => env('AWS_ENDPOINT'),
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
             'throw' => false,
-            'report' => false,
+            'report' => true,
         ],
 
     ],

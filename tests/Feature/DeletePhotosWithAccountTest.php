@@ -37,6 +37,12 @@ it('deletes the photo files of a deleted account, and nobody else\'s', function 
     expect(Storage::allFiles())->toEqualCanonicalizing($other->progressPhotos()->pluck('path')->all())->toHaveCount(2);
 });
 
+it('never touches the real photos of whoever runs the tests', function () {
+    // Older tests delete accounts without a fake disk.
+    expect(config('filesystems.default'))->toBe('testing')
+        ->and(config('filesystems.disks.testing.root'))->not->toStartWith(config('filesystems.disks.local.root'));
+});
+
 it('keeps the account and its records when the files can\'t be deleted, and says so', function () {
     $user = someoneWithTwoPhotos();
     $disk = Mockery::mock(FilesystemAdapter::class);
