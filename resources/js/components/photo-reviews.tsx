@@ -169,8 +169,9 @@ function ReviewCard({ review }: { review: Review }) {
             </div>
             <Part title="Body fat, a rough estimate">
                 <p>
-                    {review.bodyFat.low} to {review.bodyFat.high}%. Photos can
-                    be off by more than this.
+                    {review.bodyFat.low} to {review.bodyFat.high}%
+                    {review.dates.length > 1 && ` on ${formatDate(latest)}`}.
+                    Photos can be off by more than this.
                 </p>
             </Part>
             <Part title="More developed">

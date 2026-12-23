@@ -80,7 +80,7 @@ B24. As a person, I want to agree to photo reviews separately. Done when: the co
 
 B25. As a person, I want nothing sent unless I ask. Done when: a request is made only by pressing the review button, after consent and with an API key.
 
-B26. As a person, I want to know which photos are sent. Done when: the button names them, there are at most 6, from one date or from two dates in the same poses, and only my own are accepted.
+B26. As a person, I want to know which photos are sent. Done when: they are named right above the button, which says how many, there are at most 6, from one date or from two dates in the same poses, and only my own are accepted.
 
 B27. As a person, I want only the photos, poses and dates sent. Done when: the request holds no name, email, date of birth, weight, health answer, formula version or file name.
 
@@ -195,7 +195,7 @@ They live in `app/Guidance` with the other formulas, take figures and return fig
 - **Model** and prices: the coach's, in `config/coach.php`. Effort medium, at most 6,000 output tokens, a 120-second timeout, one attempt.
 - **Consent** is a time on the profile, apart from the coach's. `CoachAccess` checks one or the other, depending on what is asked for. Anthropic [deletes requests within 30 days](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data), and keeps flagged ones for up to 2 years.
 - **Image cost** is [⌈width ÷ 28⌉ × ⌈height ÷ 28⌉ tokens](https://platform.claude.com/docs/en/build-with-claude/vision). The largest stored photo costs 3,364, which is below the size at which Anthropic shrinks images for this model.
-- **Two dates** send only the poses that both have, at most three.
+- **Two dates** send only the poses that both have, at most three. The body fat range and muscle groups then describe the later date.
 - **A valid answer** has a body fat range from 3 to 60% at least 3 points wide, muscle groups from the list below, and short texts.
 
 ### Muscle groups
