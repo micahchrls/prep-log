@@ -76,6 +76,24 @@ _Avoid_: Main lift, compound
 A dated waist, chest, arm or thigh circumference.
 _Avoid_: Body stats, body composition
 
+### Body
+
+**BMI**:
+Weight in kg divided by the square of height in metres. It can't tell muscle from fat.
+_Avoid_: Body score, healthy weight
+
+**Ideal weight**:
+What four old formulas give for a height. They inform, and nobody has to reach them.
+_Avoid_: Goal weight, target weight
+
+**Muscular potential**:
+Roughly the most a man may weigh at a given body fat after years of lifting without drugs, by a rule of thumb.
+_Avoid_: Genetic limit, goal physique
+
+**Example macros**:
+Three ways to split the calories that a goal would start with. They are never a person's target.
+_Avoid_: Suggested macros, target
+
 ### Guidance
 
 **Check-in**:

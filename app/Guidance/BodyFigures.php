@@ -3,6 +3,7 @@
 namespace App\Guidance;
 
 use App\Enums\ActivityLevel;
+use App\Enums\BmiCategory;
 use App\Enums\Formula;
 use App\Enums\GoalType;
 
@@ -36,6 +37,16 @@ final readonly class BodyFigures
     public function bmi(): float
     {
         return $this->weightKg / ($this->heightCm / 100) ** 2;
+    }
+
+    public function bmiCategory(): BmiCategory
+    {
+        return match (true) {
+            $this->isUnderweight() => BmiCategory::Underweight,
+            round($this->bmi(), 6) < 25 => BmiCategory::Healthy,
+            round($this->bmi(), 6) < 30 => BmiCategory::Overweight,
+            default => BmiCategory::Obesity,
+        };
     }
 
     /**

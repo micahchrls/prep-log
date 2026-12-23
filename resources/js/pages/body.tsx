@@ -1,85 +1,65 @@
 import { Head } from '@inertiajs/react';
+import { BodyOverview } from '@/components/body-overview';
+import type { Overview } from '@/components/body-overview';
 import Heading from '@/components/heading';
-import { MeasurementForm, siteNames } from '@/components/measurement-form';
-import type { MeasurementRecord, Site } from '@/components/measurement-form';
-import { MeasurementTrend } from '@/components/measurement-trend';
+import { LinkTabs } from '@/components/link-tabs';
+import type { MeasurementRecord } from '@/components/measurement-form';
 import type { Trend } from '@/components/measurement-trend';
-import { RowActions } from '@/components/row-actions';
-import { formatDate } from '@/lib/dates';
+import { Measurements } from '@/components/measurements';
 import { body } from '@/routes';
-import { destroy } from '@/routes/measurements';
+
+type Part = 'overview' | 'measurements';
 
 type Props = {
+    part: Part;
+    /** Someone tracking only has no Overview. */
+    parts: Part[];
+    /** Only sent while it shows. */
+    overview?: Overview;
     today: string;
     trends: Trend[];
     measurements: MeasurementRecord[];
 };
 
-export default function Body({ today, trends, measurements }: Props) {
+const partNames: Record<Part, string> = {
+    overview: 'Overview',
+    measurements: 'Measurements',
+};
+
+export default function Body({
+    part,
+    parts,
+    overview,
+    today,
+    trends,
+    measurements,
+}: Props) {
     return (
         <>
             <Head title="Body" />
-            <div className="grid max-w-2xl gap-8 p-4 md:p-6">
+            <div className="grid max-w-2xl gap-6 p-4 md:p-6">
                 <Heading title="Body" variant="small" />
-                <section className="grid gap-3">
-                    <h3 className="font-medium">Add measurements</h3>
-                    <MeasurementForm today={today} />
-                </section>
-
-                {measurements.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">
-                        No measurements yet. Save one to see how it changes over
-                        time.
-                    </p>
-                ) : (
-                    <>
-                        {trends.map((trend) => (
-                            <MeasurementTrend key={trend.site} trend={trend} />
-                        ))}
-                        <section className="grid gap-3">
-                            <h3 className="font-medium">All records</h3>
-                            <ul className="divide-y rounded-md border bg-card">
-                                {measurements.map((record) => (
-                                    <li
-                                        key={record.id}
-                                        className="flex items-center gap-2 py-1.5 pr-1 pl-3"
-                                    >
-                                        <div className="min-w-0 flex-1 text-sm">
-                                            <p>{formatDate(record.date)}</p>
-                                            <p className="text-muted-foreground tabular-nums">
-                                                {describe(record)}
-                                            </p>
-                                        </div>
-                                        <RowActions
-                                            name={`measurements on ${formatDate(record.date)}`}
-                                            deleteUrl={destroy.url(record.id)}
-                                            editForm={(close) => (
-                                                <MeasurementForm
-                                                    today={today}
-                                                    record={record}
-                                                    onSaved={close}
-                                                />
-                                            )}
-                                        />
-                                    </li>
-                                ))}
-                            </ul>
-                        </section>
-                    </>
+                {parts.length > 1 && (
+                    <LinkTabs
+                        label="Parts of Body"
+                        tabs={parts.map((name) => ({
+                            title: partNames[name],
+                            href: body({ query: { part: name } }),
+                            isCurrent: name === part,
+                        }))}
+                    />
+                )}
+                {overview && <BodyOverview overview={overview} />}
+                {part === 'measurements' && (
+                    <Measurements
+                        today={today}
+                        trends={trends}
+                        measurements={measurements}
+                    />
                 )}
             </div>
         </>
     );
-}
-
-/** Waist 84.5 cm, arm 36 cm */
-function describe(record: MeasurementRecord): string {
-    const text = (Object.keys(siteNames) as Site[])
-        .filter((site) => record[site] !== null)
-        .map((site) => `${site} ${record[site]} cm`)
-        .join(', ');
-
-    return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 Body.layout = {

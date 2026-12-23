@@ -1,5 +1,4 @@
-import { Link } from '@inertiajs/react';
-import { cn } from '@/lib/utils';
+import { LinkTabs } from '@/components/link-tabs';
 import { trends } from '@/routes';
 
 export type Range = '4w' | '12w' | 'all';
@@ -13,21 +12,13 @@ const ranges: { value: Range; label: string }[] = [
 /** Chooses how far back every chart on Trends goes. */
 export function RangePicker({ current }: { current: Range }) {
     return (
-        <nav aria-label="Time range" className="grid grid-cols-3 gap-1">
-            {ranges.map((range) => (
-                <Link
-                    key={range.value}
-                    href={trends({ query: { range: range.value } })}
-                    preserveScroll
-                    aria-current={range.value === current ? 'true' : undefined}
-                    className={cn(
-                        'flex h-11 items-center justify-center rounded-md text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring',
-                        range.value === current && 'bg-accent text-primary',
-                    )}
-                >
-                    {range.label}
-                </Link>
-            ))}
-        </nav>
+        <LinkTabs
+            label="Time range"
+            tabs={ranges.map((range) => ({
+                title: range.label,
+                href: trends({ query: { range: range.value } }),
+                isCurrent: range.value === current,
+            }))}
+        />
     );
 }

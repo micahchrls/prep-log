@@ -38,7 +38,7 @@ B5. As a person who only tracks, I want no figures that judge my body. Done when
 
 B6. As a person, I want my BMI and its category, so that I know where I stand. Done when: it uses the 7-day average, or else the latest weigh-in, and the text says that it can't tell muscle from fat.
 
-B7. As a person with a low weight, I want the same warnings as elsewhere in the app. Done when: below 18.5 and from 18.5 up to 20 the Overview shows the app's existing texts and adds none of its own.
+B7. As a person with a low weight, I want the same warnings as elsewhere in the app. Done when: below 18.5 the Overview shows why the Goal screen refuses a cut, or the advice to stop the cut I'm on, and from 18.5 up to 20 it shows the Goal screen's warning. It adds none of its own.
 
 B8. As a person, I want the ideal weight by four formulas, so that I see how rough they are. Done when: the range and each of Hamwi, Devine, Robinson and Miller show for my height and formula version, and the text says that they use height only, where they come from, and that they aren't goals.
 
@@ -120,6 +120,12 @@ B43. As a person on a slow connection, I want the 3D code only when it shows. Do
 
 B44. As a person, I want to know that it isn't me. Done when: the screen says that it is a general figure and not my own shape.
 
+### All five
+
+B45. As a person, I want plain wording, so that no figure judges me. Done when: nothing here counts streaks, praises losing weight, or uses red or green to mean good or bad.
+
+B46. As the owner, I want photos to survive a deploy. Done when: `docs/architecture.md` says how to add a private bucket in Laravel Cloud, and using it changes only settings.
+
 ## Implementation Decisions
 
 ### Dependencies
@@ -187,7 +193,7 @@ They live in `app/Guidance` with the other formulas, take figures and return fig
 ### Photo review
 
 - **Model** and prices: the coach's, in `config/coach.php`. Effort medium, at most 6,000 output tokens, a 120-second timeout, one attempt.
-- **Consent** is a time on the profile, apart from the coach's. Anthropic [deletes requests within 30 days](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data), and keeps flagged ones for up to 2 years.
+- **Consent** is a time on the profile, apart from the coach's. `CoachAccess` checks one or the other, depending on what is asked for. Anthropic [deletes requests within 30 days](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data), and keeps flagged ones for up to 2 years.
 - **Image cost** is [⌈width ÷ 28⌉ × ⌈height ÷ 28⌉ tokens](https://platform.claude.com/docs/en/build-with-claude/vision). The largest stored photo costs 3,364, which is below the size at which Anthropic shrinks images for this model.
 - **Two dates** send only the poses that both have, at most three.
 - **A valid answer** has a body fat range from 3 to 60% at least 3 points wide, muscle groups from the list below, and short texts.
