@@ -26,9 +26,12 @@ const measures = {
 /** Calories or protein eaten each day as dots, with that day's target as a line. */
 export function IntakeTrend({
     measure,
+    summary,
     days,
 }: {
     measure: keyof typeof measures;
+    /** Last week's average, in a sentence. */
+    summary: string;
     days: IntakeDay[];
 }) {
     const { title, unit } = measures[measure];
@@ -59,6 +62,8 @@ export function IntakeTrend({
     return (
         <ChartFigure
             title={title}
+            summary={summary}
+            tableLabel={`Show daily ${measure}`}
             legend={
                 hasTarget
                     ? [

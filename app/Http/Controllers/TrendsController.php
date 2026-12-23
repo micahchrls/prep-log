@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\TrendRange;
 use App\Guidance\IntakeReport;
+use App\Guidance\TrendSentences;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
@@ -31,11 +32,18 @@ class TrendsController extends Controller
 
         $report = new IntakeReport($intake, $weighIns, $user->targetHistory());
 
+        $points = $user->weightPoints($weighIns, $from);
+        $lastWeek = $report->week($today->subDay());
+
         return Inertia::render('trends', [
             'today' => $today->toDateString(),
             'range' => $range,
-            'weightTrend' => ['points' => $user->weightPoints($weighIns, $from)],
-            'intake' => ['days' => $report->daysFrom($from)],
+            'weightTrend' => ['summary' => TrendSentences::weight($points), 'points' => $points],
+            'intake' => [
+                'caloriesSummary' => TrendSentences::intake($lastWeek['averageCalories'], 'kcal', $lastWeek['daysWithFood']),
+                'proteinSummary' => TrendSentences::intake($lastWeek['averageProtein'], 'g', $lastWeek['daysWithFood']),
+                'days' => $report->daysFrom($from),
+            ],
             'weeks' => $this->weeks($report, $from, $today->subDay()),
         ]);
     }

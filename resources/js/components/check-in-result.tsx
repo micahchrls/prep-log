@@ -1,3 +1,4 @@
+import { Folded } from '@/components/folded';
 import { formatChange, formatWhole } from '@/lib/goals';
 
 export type CheckInResultName =
@@ -40,7 +41,7 @@ export type CheckInFigures = {
 
 export function Reasons({ reasons }: { reasons: string[] }) {
     return (
-        <ul className="list-disc space-y-1 pl-5 text-sm">
+        <ul className="list-disc space-y-1 pl-5">
             {reasons.map((reason) => (
                 <li key={reason}>{reason}</li>
             ))}
@@ -88,21 +89,18 @@ export function FiguresUsed({ figures }: { figures: CheckInFigures }) {
     ];
 
     return (
-        <details className="text-sm">
-            <summary className="w-fit cursor-pointer rounded-sm py-3 font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring">
-                Figures used
-            </summary>
-            <dl className="mt-2 divide-y rounded-md border bg-card tabular-nums">
+        <Folded label="Figures used">
+            <dl className="divide-y border-t tabular-nums">
                 {rows.map(([label, value]) => (
                     <div
                         key={label}
-                        className="flex justify-between gap-4 px-3 py-1.5"
+                        className="flex justify-between gap-4 py-2"
                     >
                         <dt className="text-muted-foreground">{label}</dt>
                         <dd className="text-right">{value}</dd>
                     </div>
                 ))}
             </dl>
-        </details>
+        </Folded>
     );
 }
