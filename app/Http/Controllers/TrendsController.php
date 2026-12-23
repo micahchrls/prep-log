@@ -4,9 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\TrendRange;
 use App\Guidance\IntakeReport;
-use App\Guidance\WeighInSeries;
 use App\Models\User;
-use App\Models\WeighIn;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -36,7 +34,7 @@ class TrendsController extends Controller
         return Inertia::render('trends', [
             'today' => $today->toDateString(),
             'range' => $range,
-            'weightTrend' => ['points' => $this->weightPoints($user, $weighIns, $from)],
+            'weightTrend' => ['points' => $user->weightPoints($weighIns, $from)],
             'intake' => ['days' => $report->daysFrom($from)],
             'weeks' => $this->weeks($report, $from, $today->subDay()),
         ]);
@@ -55,26 +53,6 @@ class TrendsController extends Controller
         ]);
 
         return $dates === [] ? null : CarbonImmutable::parse(min($dates));
-    }
-
-    /**
-     * Each weigh-in from a date on, with the 7-day average for its own date.
-     *
-     * @return list<array{id: int, date: string, weightKg: float, average: float}>
-     */
-    private function weightPoints(User $user, WeighInSeries $series, CarbonImmutable $from): array
-    {
-        return array_values($user->weighIns()
-            ->where('date', '>=', $from->toDateString())
-            ->orderBy('date')
-            ->get()
-            ->map(fn (WeighIn $weighIn): array => [
-                'id' => $weighIn->id,
-                'date' => $weighIn->date->toDateString(),
-                'weightKg' => $weighIn->weight_kg,
-                'average' => round((float) $series->sevenDayAverage($weighIn->date), 1),
-            ])
-            ->all());
     }
 
     /**

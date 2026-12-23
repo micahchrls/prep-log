@@ -15,6 +15,13 @@ const short = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'UTC',
 });
 
+const weekday = new Intl.DateTimeFormat('en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+});
+
 export function toTimestamp(date: string): number {
     return Date.parse(`${date}T00:00:00Z`);
 }
@@ -22,6 +29,11 @@ export function toTimestamp(date: string): number {
 /** 10 Mar 2026 */
 export function formatDate(date: string): string {
     return long.format(toTimestamp(date));
+}
+
+/** Tuesday 10 March */
+export function formatDay(date: string): string {
+    return weekday.format(toTimestamp(date));
 }
 
 /** 10 Mar, for chart axes */

@@ -244,6 +244,26 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
+     * Each weigh-in from a date on, with the 7-day average for its own date.
+     *
+     * @return list<array{id: int, date: string, weightKg: float, average: float}>
+     */
+    public function weightPoints(WeighInSeries $series, CarbonImmutable $from): array
+    {
+        return array_values($this->weighIns()
+            ->where('date', '>=', $from->toDateString())
+            ->orderBy('date')
+            ->get()
+            ->map(fn (WeighIn $weighIn): array => [
+                'id' => $weighIn->id,
+                'date' => $weighIn->date->toDateString(),
+                'weightKg' => $weighIn->weight_kg,
+                'average' => round((float) $series->sevenDayAverage($weighIn->date), 1),
+            ])
+            ->all());
+    }
+
+    /**
      * How strong the person was at an exercise over time.
      */
     public function liftSeries(Exercise $exercise): LiftSeries

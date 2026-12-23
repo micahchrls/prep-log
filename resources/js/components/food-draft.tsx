@@ -19,7 +19,15 @@ type Line = {
 type Draft = { date: string | null; lines: Line[] };
 
 /** Typed food that becomes entries once the person has checked it. */
-export function FoodDraft({ today, date }: { today: string; date: string }) {
+export function FoodDraft({
+    today,
+    date,
+    onSaved,
+}: {
+    today: string;
+    date: string;
+    onSaved?: () => void;
+}) {
     return (
         <DraftText<Draft>
             id="food-text"
@@ -32,7 +40,13 @@ export function FoodDraft({ today, date }: { today: string; date: string }) {
                     today={today}
                     date={draft.date ?? date}
                     lines={draft.lines}
-                    onDone={onDone}
+                    onDone={(saved) => {
+                        onDone(saved);
+
+                        if (saved) {
+                            onSaved?.();
+                        }
+                    }}
                 />
             )}
         </DraftText>
