@@ -178,28 +178,43 @@ Not live yet: issue #58 tracks the first deploy. Production will run on Laravel 
 | Web app      | The developer's machine, started by `composer run dev`  | Laravel Cloud app cluster, PHP 8.5                            |
 | Queue worker | Started by the same command                             | None. The app has no jobs                                     |
 | PostgreSQL   | Docker container `pg`, port 5433                        | Laravel Serverless Postgres in the same region, "Prod" preset |
-| Email        | The application log                                     | Resend, attached to the environment in Laravel Cloud          |
+| Email        | The application log                                     | Resend's test sender, which only reaches the owner            |
 | CI           | GitHub Actions, on every pull request; in-memory SQLite | The same checks on `main`, then the `deploy` job              |
 
 ### Production settings
 
-Set these in Laravel Cloud, never in the repository. It fills in the database and email settings itself.
+Set these in Laravel Cloud, never in the repository. It fills in the database settings and `APP_URL` itself.
 
-| Setting                       | Value                                                                                |
-| :---------------------------- | :----------------------------------------------------------------------------------- |
-| `APP_NAME`                    | `Prep Log`                                                                           |
-| `VITE_APP_NAME`               | `Prep Log`. The build puts it in page titles, so rebuild after changing it           |
-| `APP_ENV`, `APP_DEBUG`        | `production`, `false`                                                                |
-| `APP_URL`                     | `https://` and the final domain. Passkeys only work on the domain they were made on  |
-| `APP_KEY`                     | A new key for production. Changing it breaks passkeys, two-factor codes and sign-ins |
-| `REGISTRATION_ALLOWED_EMAILS` | The addresses that may register, separated by commas. Empty means nobody can         |
-| `SESSION_DRIVER`              | `database`                                                                           |
-| `SESSION_SECURE_COOKIE`       | `true`                                                                               |
-| `CACHE_STORE`                 | `database`. The AI budget's lock uses it                                             |
-| `INERTIA_SSR_ENABLED`         | `false`                                                                              |
-| `ANTHROPIC_API_KEY`           | A key made for production, with a spend limit. Without it, only the coach is off     |
+| Setting                       | Value                                                                                                         |
+| :---------------------------- | :------------------------------------------------------------------------------------------------------------ |
+| `APP_NAME`                    | `Prep Log`                                                                                                    |
+| `VITE_APP_NAME`               | `Prep Log`. The build puts it in page titles, so rebuild after changing it                                    |
+| `APP_ENV`, `APP_DEBUG`        | `production`, `false`                                                                                         |
+| `APP_URL`                     | Leave it to Laravel Cloud, which uses the free address. Check it after the first deploy                       |
+| `APP_KEY`                     | A new key for production. Changing it breaks passkeys, two-factor codes and sign-ins                          |
+| `REGISTRATION_ALLOWED_EMAILS` | The email of the owner's Resend account. Several are separated by commas, and empty means nobody can register |
+| `MAIL_MAILER`                 | `resend`                                                                                                      |
+| `MAIL_FROM_ADDRESS`           | `onboarding@resend.dev`, Resend's test sender                                                                 |
+| `MAIL_FROM_NAME`              | `Prep Log`                                                                                                    |
+| `RESEND_API_KEY`              | A key from the owner's Resend account                                                                         |
+| `SESSION_DRIVER`              | `database`                                                                                                    |
+| `SESSION_SECURE_COOKIE`       | `true`                                                                                                        |
+| `CACHE_STORE`                 | `database`. The AI budget's lock uses it                                                                      |
+| `INERTIA_SSR_ENABLED`         | `false`                                                                                                       |
+| `ANTHROPIC_API_KEY`           | A key made for production, with a spend limit. Without it, only the coach is off                              |
 
 Leave `DB_POOLING` unset. One person doesn't need pooled connections, and they haven't been tested.
+
+### No domain for now
+
+The app starts on the free `laravel.cloud` address, for the owner only.
+
+- **First deploy:** the address exists only after it succeeds. Check that `APP_URL` matches it, then deploy once more before signing up, so that links and passkeys use it.
+- **Don't rename the app or environment in Laravel Cloud.** The address is made from their names, so it would change, and passkeys would stop working.
+- **Email reaches only the owner.** Resend's test sender refuses every address except the one on its own account, so nobody else can verify an email or reset a password.
+- **Laravel Cloud's firewall and rate limiting rules don't apply** to the free address. The app still limits sign-in attempts itself.
+
+**To invite anyone, add a domain first.** Connect it, attach Resend in Laravel Cloud with that domain, remove the four email settings above so they don't override it, and redeploy. Then add passkeys again. Logs aren't affected.
 
 ### Build and deploy
 
