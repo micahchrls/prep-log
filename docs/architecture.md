@@ -1,7 +1,7 @@
 # Prep Log architecture
 
 Artifact: <https://claude.ai/artifact/QyznbQF6jPUYLn29N9WAkL> (private to the owner; slug `c23773c6-2056-42dd-ad73-5f2b9873d0bd`, last published 2026-12-22 from commit `0919816`).
-Updated: 2026-12-22. Every part of the [MVP spec](../intent/mvp/spec.md) is built.
+Updated: 2026-12-23. Every part of the [MVP spec](../intent/mvp/spec.md) is built.
 
 ## Purpose
 
@@ -16,11 +16,11 @@ flowchart LR
   person([Person]) -- "logs, runs check-ins; asks questions" --> app[Prep Log]
   owner([Owner]) -- "sets allowed emails and the API key" --> app
   app -- "sends typed food and workouts; questions with recent logs" --> ai[Anthropic API]
-  app -- "writes verification and reset emails" --> mail[(Local application log)]
+  app -- "writes verification and reset emails" --> mail["Resend (locally, the application log)"]
 ```
 
-- **Anthropic is the only outside service.** It never receives a person's name, email, date of birth or health screening answer.
-- **There is no mail provider.** Locally, emails are written to the application log.
+- **Anthropic answers the coach's requests.** It never receives a person's name, email, date of birth or health screening answer.
+- **Resend delivers verification and password reset emails** in production, so it receives the person's email address and those emails. Locally, emails are written to the application log.
 
 ## 2. Containers
 
@@ -40,7 +40,7 @@ flowchart LR
 | PostgreSQL   | PostgreSQL 17                               | All records, plus sessions, cache and the job queue                                                                                  | Project set-up                                                       |
 | Queue worker | Laravel queue, started by the dev command   | Runs background jobs. The app has none, and the MVP adds none.                                                                       | Starter kit                                                          |
 
-The MVP adds no containers. It adds one outside service, Anthropic, called through `laravel/ai`. Each request is sent once: the package's own retry is turned off.
+The MVP adds no containers. It adds one outside service, Anthropic, called through `laravel/ai`. Production adds Resend for email. Each request is sent once: the package's own retry is turned off.
 
 ## 3. Data model
 
@@ -171,21 +171,55 @@ The rules module takes figures and returns a result. It has no database or AI ac
 
 ## 6. Deployment
 
-Local only. Hosting is the first follow-up after the MVP.
+Not live yet: issue #58 tracks the first deploy. Production will run on Laravel Cloud ([ADR 0002](adr/0002-host-on-laravel-cloud.md)).
 
-| Part                      | Where it runs                                                         |
-| :------------------------ | :-------------------------------------------------------------------- |
-| Web app, queue and assets | On the developer's machine, started together by `composer run dev`    |
-| PostgreSQL                | Docker container `pg`, port 5433                                      |
-| CI                        | GitHub Actions, on every pull request and on `main`; in-memory SQLite |
+| Part         | Locally                                                 | In production                                                 |
+| :----------- | :------------------------------------------------------ | :------------------------------------------------------------ |
+| Web app      | The developer's machine, started by `composer run dev`  | Laravel Cloud app cluster, PHP 8.5                            |
+| Queue worker | Started by the same command                             | None. The app has no jobs                                     |
+| PostgreSQL   | Docker container `pg`, port 5433                        | Laravel Serverless Postgres in the same region, "Prod" preset |
+| Email        | The application log                                     | Resend, attached to the environment in Laravel Cloud          |
+| CI           | GitHub Actions, on every pull request; in-memory SQLite | The same checks on `main`, then the `deploy` job              |
 
-Two new environment variables configure the MVP: `ANTHROPIC_API_KEY` and `REGISTRATION_ALLOWED_EMAILS`. Without a key, only the coach is unavailable, and its screen says so. Without allowed emails, nobody can register.
+### Production settings
+
+Set these in Laravel Cloud, never in the repository. It fills in the database and email settings itself.
+
+| Setting                       | Value                                                                                |
+| :---------------------------- | :----------------------------------------------------------------------------------- |
+| `APP_NAME`                    | `Prep Log`                                                                           |
+| `VITE_APP_NAME`               | `Prep Log`. The build puts it in page titles, so rebuild after changing it           |
+| `APP_ENV`, `APP_DEBUG`        | `production`, `false`                                                                |
+| `APP_URL`                     | `https://` and the final domain. Passkeys only work on the domain they were made on  |
+| `APP_KEY`                     | A new key for production. Changing it breaks passkeys, two-factor codes and sign-ins |
+| `REGISTRATION_ALLOWED_EMAILS` | The addresses that may register, separated by commas. Empty means nobody can         |
+| `SESSION_DRIVER`              | `database`                                                                           |
+| `SESSION_SECURE_COOKIE`       | `true`                                                                               |
+| `CACHE_STORE`                 | `database`. The AI budget's lock uses it                                             |
+| `INERTIA_SSR_ENABLED`         | `false`                                                                              |
+| `ANTHROPIC_API_KEY`           | A key made for production, with a spend limit. Without it, only the coach is off     |
+
+Leave `DB_POOLING` unset. One person doesn't need pooled connections, and they haven't been tested.
+
+### Build and deploy
+
+- **Build commands:** `composer install --no-dev`, `npm ci`, `npm run build`, then `php artisan optimize`.
+- **Deploy command:** `php artisan migrate --force`.
+- **Turn off push to deploy** in Laravel Cloud, turn on the deploy hook, and save its address as the GitHub Actions secret `LARAVEL_CLOUD_DEPLOY_HOOK`. The `deploy` job then deploys a commit on `main` once it passes CI. When merges land close together, only the newest is checked and deployed. Without the secret it does nothing.
+- **Never run `db:seed`.** The demo people refuse to be created outside a local or test environment.
+
+### When something goes wrong
+
+- **Bad release:** use **Roll back** on the previous deployment. Laravel Cloud keeps only one, so for anything older, redeploy its commit. Neither undoes a migration, so a release that changes the database must also work with the previous code.
+- **Lost or damaged data:** in the database's **Backups** section, choose **Restore point-in-time**. It makes a new database and leaves the old one alone, so then attach the new one and redeploy. The "Prod" preset keeps 7 days.
+- **The spending limit stops the app:** raise the limit in Laravel Cloud's billing settings and it starts again.
 
 ## 7. Decisions and open risks
 
 **Decisions**
 
 - [ADR 0001](adr/0001-rules-set-targets-not-the-coach.md): fixed rules set every target; the coach explains and drafts.
+- [ADR 0002](adr/0002-host-on-laravel-cloud.md): production runs on Laravel Cloud, without server rendering.
 - [MVP spec](../intent/mvp/spec.md): the app keeps its own coach messages, because the AI package's conversation tables don't delete with the person.
 - [MVP spec](../intent/mvp/spec.md): AI spending stops at $10 a month in total and 30 requests per person per day, reserved before each call.
 
@@ -194,5 +228,6 @@ Two new environment variables configure the MVP: `ANTHROPIC_API_KEY` and `REGIST
 - The calorie floors come from summaries of a guideline, not its full text. Check it before anyone else is invited.
 - Several check-in numbers are judgement calls. Review them after 8 weeks of real use.
 - `laravel/ai` hasn't been tried with `claude-opus-5-6`. The owner makes the first real call after the build.
+- Coach answers can take 120 seconds. Laravel Cloud's request time limit isn't in its docs, so a long answer is tested on the live site.
 - CI doesn't test PostgreSQL. Each ticket that changes the database is also checked on the local one.
 - Age and health answers are self-reported. That is acceptable only while the owner knows everyone who can register.
