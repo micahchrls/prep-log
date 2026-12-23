@@ -59,3 +59,12 @@ it('offers the groups for a new exercise, but not to someone tracking only', fun
 
     expect($this->get(route('lifts'))->assertOk()->inertiaProps('muscleGroups'))->toHaveCount($offered);
 })->with([[false, 13], [true, 0]]);
+
+it('refuses to change a group for someone tracking only', function () {
+    $this->user->profile->update(['tracking_only' => true]);
+    $exercise = $this->user->exercises()->create(['name' => 'Ab Wheel']);
+
+    $this->put(route('exercises.update', $exercise->id), ['main_group' => 'abs'])->assertForbidden();
+
+    expect($exercise->fresh()->main_group)->toBeNull();
+});

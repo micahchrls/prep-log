@@ -35,6 +35,8 @@ class ExerciseController extends Controller
      */
     public function update(Request $request, string $exercise): RedirectResponse
     {
+        abort_if($request->user()->profile->tracking_only, 403);
+
         $exercise = $request->user()->exercises()->findOrFail($exercise);
 
         $exercise->update($request->validate(['main_group' => ['present', 'nullable', Rule::enum(MuscleGroup::class)]]));
