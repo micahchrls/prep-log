@@ -26,6 +26,7 @@ class TodayController extends Controller
         $user = $request->user();
         $today = $user->profile->today();
         $goal = $user->profile->tracking_only ? null : $user->activeGoal;
+        $stopCut = $user->shouldStopCut();
         $chartFrom = TrendRange::FourWeeks->firstDate($today) ?? $today;
         // The first day of the chart has an average over the six days before it as well.
         $weighIns = $user->weighInSeries($chartFrom->subDays(6));
@@ -37,7 +38,8 @@ class TodayController extends Controller
             'weight' => [
                 'average' => $this->rounded($weighIns->sevenDayAverage($today), 1),
                 'weeklyRate' => $this->rounded($weeklyRate, 2),
-                'pace' => WeightPace::describe($weeklyRate, $goal?->type, $goal?->starting_weight_kg),
+                // The aim of a cut would argue against the advice to stop it.
+                'pace' => WeightPace::describe($weeklyRate, $stopCut ? null : $goal?->type, $goal?->starting_weight_kg),
                 'points' => $user->weightPoints($weighIns, $chartFrom),
             ],
             'coachAccess' => CoachAccess::for($user),
@@ -46,7 +48,7 @@ class TodayController extends Controller
             ...$user->profile->tracking_only ? [] : [
                 'goal' => $goal?->only('type'),
                 'checkIn' => $goal === null ? null : $this->checkIn($goal, $today),
-                'stopCut' => $user->shouldStopCut(),
+                'stopCut' => $stopCut,
                 'fastLoss' => $user->fastLossWarning(),
             ],
         ]);

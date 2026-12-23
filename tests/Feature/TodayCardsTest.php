@@ -135,3 +135,12 @@ it('keeps the check-in, the pace and the weight on today while a past day is sho
         ->where('checkIn.state', 'ready')
         ->where('weight.pace', 'Falling 0.5% a week. A cut aims to lose 0.5% to 1%.'), ['date' => '2026-03-05']);
 });
+
+it('leaves the aim of a cut out while it advises to stop that cut', function () use ($assertToday) {
+    $user = LoggedPerson::byWeek([59.7, 60], profile: ['height_cm' => 182]);
+    LoggedPerson::startGoal($user);
+
+    $assertToday($user, fn (AssertableInertia $page) => $page
+        ->where('stopCut', true)
+        ->where('weight.pace', 'Falling 0.5% a week.'));
+});
