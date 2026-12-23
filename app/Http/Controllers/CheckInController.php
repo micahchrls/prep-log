@@ -94,6 +94,8 @@ class CheckInController extends Controller
             'result' => $checkIn->result,
             'reasons' => $checkIn->reasons,
             'figures' => $checkIn->figures,
+            // The calories at the time, which a suggestion is compared with.
+            'before' => $checkIn->figures['target']['calories'] ?? null,
             'suggestion' => $suggestion === null ? null : [
                 'calories' => $suggestion->calories(),
                 'protein' => $suggestion->protein,

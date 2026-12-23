@@ -1,5 +1,6 @@
 import { DataTable } from '@/components/chart-figure';
 import type { Column } from '@/components/chart-figure';
+import { Panel } from '@/components/panel';
 import { formatDate, formatTick, toTimestamp } from '@/lib/dates';
 import { formatChange, formatWhole } from '@/lib/goals';
 
@@ -30,7 +31,7 @@ function orMissing<Value>(
     );
 }
 
-/** One row per week: weight and how closely the targets were followed. */
+/** One row per week, or a list of weeks on a narrow screen: weight and how closely the targets were followed. */
 export function WeeklyTable({ weeks }: { weeks: Week[] }) {
     const columns: Column<Week>[] = [
         {
@@ -75,10 +76,12 @@ export function WeeklyTable({ weeks }: { weeks: Week[] }) {
         });
     }
 
+    const [week, ...figures] = columns;
+
     return (
-        <section className="grid min-w-0 gap-3">
+        <Panel>
             <div>
-                <h3 className="font-medium">Week by week</h3>
+                <h3 className="font-semibold">Week by week</h3>
                 <p className="text-sm text-muted-foreground">
                     Weeks end yesterday. Average weight needs 3 weigh-ins a
                     week.
@@ -86,12 +89,38 @@ export function WeeklyTable({ weeks }: { weeks: Week[] }) {
                         ' A day is on target within 10% of its calories and with at least 90% of its protein.'}
                 </p>
             </div>
-            <DataTable
-                caption="Week by week, newest first"
-                rows={weeks}
-                rowKey={(week) => week.to}
-                columns={columns}
-            />
-        </section>
+            {/* The table needs more width than a phone has, so there each week is a short list. */}
+            <ul
+                aria-label="Week by week, newest first"
+                className="divide-y border-t text-sm tabular-nums lg:hidden"
+            >
+                {weeks.map((row) => (
+                    <li key={row.to} className="grid gap-1.5 py-3">
+                        <h4 className="font-medium">{week.value(row)}</h4>
+                        <dl className="grid gap-x-6 gap-y-1 sm:grid-cols-2">
+                            {figures.map((column) => (
+                                <div
+                                    key={column.label}
+                                    className="flex justify-between gap-3"
+                                >
+                                    <dt className="text-muted-foreground">
+                                        {column.label}
+                                    </dt>
+                                    <dd>{column.value(row)}</dd>
+                                </div>
+                            ))}
+                        </dl>
+                    </li>
+                ))}
+            </ul>
+            <div className="hidden min-w-0 lg:block">
+                <DataTable
+                    caption="Week by week, newest first"
+                    rows={weeks}
+                    rowKey={(row) => row.to}
+                    columns={columns}
+                />
+            </div>
+        </Panel>
     );
 }

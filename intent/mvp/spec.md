@@ -66,9 +66,9 @@ R21. As a person, I want dates to follow my timezone, so that late entries land 
 
 R22. As a person, I want Today to show my calories and macros against their targets, my 7-day average with a small four-week chart, how my weekly rate compares with my goal, what my check-in needs next, and today's entries, so that I know where I stand. Done when: each figure matches the logs, and missing data shows what to log instead of a zero. One line puts the weekly rate next to the change the goal aims for, without judging it, and leaves that aim out while the advice to stop a cut shows. The check-in shows a suggestion that waits for a decision, or else that it is ready, or else the first day the next one can be judged. Calories over the target are stated without praise or alarm. Above everything else it shows the advice to switch, on a cut with a BMI below 18.5 (R33), and below that the fast-loss warning (R32), whichever day's food is shown.
 
-R23. As a person, I want weight trends over 4 weeks, 12 weeks or all time, so that I can see past daily noise. Done when: weigh-ins appear as dots and the 7-day average as a line for the chosen range.
+R23. As a person, I want weight trends over 4 weeks, 12 weeks or all time, so that I can see past daily noise. Done when: weigh-ins appear as dots and the 7-day average as a line for the chosen range. One sentence says how the average changed between the first and the last weigh-in shown and over how many weeks, or asks for more weigh-ins when they span less than a week. It never calls a direction good or bad.
 
-R24. As a person, I want calories and protein charted against the target of each day, and a week-by-week table, so that I can see how closely I follow my targets. Done when: the table shows average weight, weekly change, average calories and protein, and days on target.
+R24. As a person, I want calories and protein charted against the target of each day, and a week-by-week table, so that I can see how closely I follow my targets. Done when: the table shows average weight, weekly change, average calories and protein, and days on target. Each chart starts with last week's average in a sentence, which says how many days were logged when some are missing.
 
 R25. As a person, I want e1RM trends for each exercise, so that I can see strength change. Done when: the best e1RM per date is charted, and sets over 12 reps appear in the log but not the chart.
 
@@ -92,7 +92,7 @@ R33. As a person on a cut who can't safely eat less, I want another option, so t
 
 R34. As a person on a recomp, I want to know when neither my waist nor my lifts improve, so that I can rethink. Done when: with weight on track and no progress after 28 days, calories stay and the check-in suggests reviewing training or changing goal, or says what to log.
 
-R35. As a person, I want to accept or reject a suggestion, so that nothing changes without me. Done when: accepting applies the target from today, rejecting leaves it, each can happen once, and a suggestion expires when the target or goal changes or the next judged check-in is saved.
+R35. As a person, I want to accept or reject a suggestion, so that nothing changes without me. Done when: accepting applies the target from today, rejecting leaves it, each can happen once, the suggested calories stand next to the target the check-in judged, also on earlier check-ins, and a suggestion expires when the target or goal changes or the next judged check-in is saved.
 
 R36. As a person, I want a check-in history with reasons, so that I can see why targets changed. Done when: each judged one keeps its figures, result, reasons and my decision, and later log edits don't alter it.
 

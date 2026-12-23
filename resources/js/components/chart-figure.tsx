@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Folded } from '@/components/folded';
 import { cn } from '@/lib/utils';
 
 /**
@@ -7,18 +8,33 @@ import { cn } from '@/lib/utils';
  */
 export function ChartFigure({
     title,
+    summary,
     legend = [],
     chart,
     table,
+    tableLabel,
 }: {
     title: string;
+    /** What the chart shows, in one sentence. */
+    summary?: string | null;
     legend?: { label: string; mark: ReactNode }[];
     chart: ReactNode;
     table: ReactNode;
+    /** Folds the table away behind this label. */
+    tableLabel?: string;
 }) {
     return (
         <figure className="grid min-w-0 gap-3">
-            <figcaption className="font-medium">{title}</figcaption>
+            {summary ? (
+                <figcaption>
+                    <span className="block text-sm text-muted-foreground">
+                        {title}
+                    </span>
+                    <h3 className="text-xl font-semibold">{summary}</h3>
+                </figcaption>
+            ) : (
+                <figcaption className="font-medium">{title}</figcaption>
+            )}
             {legend.length > 1 && (
                 <ul
                     aria-hidden
@@ -38,7 +54,7 @@ export function ChartFigure({
             <div aria-hidden className="h-56 min-w-0 text-xs md:h-72">
                 {chart}
             </div>
-            {table}
+            {tableLabel ? <Folded label={tableLabel}>{table}</Folded> : table}
         </figure>
     );
 }
@@ -113,7 +129,7 @@ export function DataTable<Row>({
                         >
                             {columns.map((column, index) => {
                                 const className = cn(
-                                    'px-1.5 py-1.5 text-left font-normal whitespace-nowrap first:pl-3 sm:px-3',
+                                    'px-1.5 py-1.5 text-left font-normal first:pl-3 sm:px-3 sm:whitespace-nowrap',
                                     column.numeric && 'text-right',
                                 );
 
