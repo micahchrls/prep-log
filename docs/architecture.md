@@ -204,7 +204,7 @@ Leave `DB_POOLING` unset. One person doesn't need pooled connections, and they h
 
 - **Build commands:** `composer install --no-dev`, `npm ci`, `npm run build`, then `php artisan optimize`.
 - **Deploy command:** `php artisan migrate --force`.
-- **Turn off push to deploy** in Laravel Cloud, turn on the deploy hook, and save its address as the GitHub Actions secret `LARAVEL_CLOUD_DEPLOY_HOOK`. The `deploy` job then deploys each commit on `main` that passes CI. Without the secret it does nothing.
+- **Turn off push to deploy** in Laravel Cloud, turn on the deploy hook, and save its address as the GitHub Actions secret `LARAVEL_CLOUD_DEPLOY_HOOK`. The `deploy` job then deploys a commit on `main` once it passes CI. When merges land close together, only the newest is checked and deployed. Without the secret it does nothing.
 - **Never run `db:seed`.** The demo people refuse to be created outside a local or test environment.
 
 ### When something goes wrong
