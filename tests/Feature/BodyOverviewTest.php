@@ -4,6 +4,7 @@ use App\Enums\GoalType;
 use App\Models\Goal;
 use App\Models\Profile;
 use App\Models\User;
+use Tests\Support\LoggedPerson;
 
 beforeEach(fn () => $this->travelTo('2026-03-10 12:00:00'));
 
