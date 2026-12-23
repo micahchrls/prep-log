@@ -1,6 +1,9 @@
 import { Form, Head } from '@inertiajs/react';
 import { BodyDetailFields } from '@/components/body-detail-fields';
-import type { BodyDetails } from '@/components/body-detail-fields';
+import type {
+    ActivityLevel,
+    BodyDetails,
+} from '@/components/body-detail-fields';
 import Heading from '@/components/heading';
 import { HealthQuestion } from '@/components/health-question';
 import { Button } from '@/components/ui/button';
@@ -9,9 +12,11 @@ import { update as updateHealthAnswer } from '@/routes/health-answer';
 
 export default function BodySettings({
     details,
+    activityLevels,
     trackingOnly,
 }: {
     details: BodyDetails;
+    activityLevels: ActivityLevel[];
     trackingOnly: boolean;
 }) {
     return (
@@ -35,6 +40,7 @@ export default function BodySettings({
                         <>
                             <BodyDetailFields
                                 details={details}
+                                activityLevels={activityLevels}
                                 errors={errors}
                             />
                             <Button

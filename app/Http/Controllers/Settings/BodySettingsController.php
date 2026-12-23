@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Settings;
 
 use App\Actions\ChangeHealthAnswer;
 use App\Actions\UpdateBodyDetails;
+use App\Enums\ActivityLevel;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\BodyDetailsRequest;
 use Illuminate\Http\RedirectResponse;
@@ -25,6 +26,7 @@ class BodySettingsController extends Controller
                 'date_of_birth' => $profile->date_of_birth->toDateString(),
                 ...$profile->only(['height_cm', 'formula', 'activity_level', 'timezone']),
             ],
+            'activityLevels' => ActivityLevel::options(),
             'trackingOnly' => $profile->tracking_only,
         ]);
     }
