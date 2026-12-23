@@ -47,3 +47,14 @@ it('describes only my own weigh-ins', function () {
     $this->actingAs($user)->get(route('trends'))->assertInertia(fn (AssertableInertia $page) => $page
         ->where('weightTrend.summary', 'Steady at 80.0 kg over two weeks'));
 });
+
+it('says how many days of last week had food', function () {
+    $user = LoggedPerson::byWeek([]);
+
+    foreach (['2026-03-03', '2026-03-05', '2026-03-09'] as $date) {
+        FoodEntry::factory()->for($user)->create(['date' => $date, 'calories' => 1800]);
+    }
+
+    $this->actingAs($user)->get(route('trends'))->assertInertia(fn (AssertableInertia $page) => $page
+        ->where('intake.caloriesSummary', '1,800 kcal a day last week, on 3 days logged'));
+});
