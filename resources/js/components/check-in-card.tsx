@@ -10,7 +10,7 @@ export type NextCheckIn = {
     state: 'suggestion' | 'ready' | 'waiting';
     /** The first day the next one can be judged. */
     nextOn: string;
-    /** The last judged one, with the calories it suggested, if any. */
+    /** The last judged one, with the calories it suggested, if any and if they are still safe to accept. */
     latest: {
         date: string;
         result: CheckInResultName;
@@ -45,10 +45,12 @@ function describe({ state, nextOn, latest }: NextCheckIn): {
     title: string;
     detail: string;
 } {
-    if (state === 'suggestion' && latest?.calories) {
+    if (state === 'suggestion') {
         return {
-            title: 'A suggested target is waiting',
-            detail: `${formatWhole(latest.calories)} kcal a day. Accept or reject it.`,
+            title: 'A suggestion is waiting',
+            detail: latest?.calories
+                ? `${formatWhole(latest.calories)} kcal a day. Accept or reject it.`
+                : 'Open the check-in to decide.',
         };
     }
 

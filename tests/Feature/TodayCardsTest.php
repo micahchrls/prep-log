@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\CheckInResult;
 use App\Enums\SuggestionDecision;
 use App\Models\CheckIn;
 use App\Models\FoodEntry;
@@ -144,3 +145,13 @@ it('leaves the aim of a cut out while it advises to stop that cut', function () 
         ->where('stopCut', true)
         ->where('weight.pace', 'Falling 0.5% a week.'));
 });
+
+it('doesn\'t put a lower target forward once weight is too low to accept it', function (CheckInResult $result, ?int $calories) use ($assertToday) {
+    $user = LoggedPerson::byWeek([59.7, 60], profile: ['height_cm' => 182]);
+    $goal = LoggedPerson::startGoal($user, daysAgo: 60);
+    CheckIn::factory()->for($goal)->suggesting()->create(['date' => '2026-03-01', 'result' => $result]);
+
+    $assertToday($user, fn (AssertableInertia $page) => $page
+        ->where('checkIn.state', 'suggestion')
+        ->where('checkIn.latest.calories', $calories));
+})->with(['eat less' => [CheckInResult::Lower, null], 'eat more' => [CheckInResult::Raise, 1752]]);

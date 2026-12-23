@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Concerns\LogValidationRules;
+use App\Enums\CheckInResult;
 use App\Enums\CoachAccess;
 use App\Enums\TrendRange;
 use App\Guidance\WeightPace;
@@ -47,7 +48,7 @@ class TodayController extends Controller
             // Left out for someone tracking only, who sees no goal and none of its warnings.
             ...$user->profile->tracking_only ? [] : [
                 'goal' => $goal?->only('type'),
-                'checkIn' => $goal === null ? null : $this->checkIn($goal, $today),
+                'checkIn' => $goal === null ? null : $this->checkIn($user, $goal, $today),
                 'stopCut' => $stopCut,
                 'fastLoss' => $user->fastLossWarning(),
             ],
@@ -59,10 +60,12 @@ class TodayController extends Controller
      *
      * @return array{state: string, nextOn: string, latest: array<string, mixed>|null}
      */
-    private function checkIn(Goal $goal, CarbonImmutable $today): array
+    private function checkIn(User $user, Goal $goal, CarbonImmutable $today): array
     {
         $latest = $goal->latestCheckIn;
         $nextOn = $goal->nextCheckInOn();
+        // Accepting is refused then, so Today mustn't put the lower target forward.
+        $isUnsafe = $latest?->result === CheckInResult::Lower && $user->bodyFigures()?->isUnderweight();
 
         return [
             'state' => match (true) {
@@ -74,7 +77,7 @@ class TodayController extends Controller
             'latest' => $latest === null ? null : [
                 'date' => $latest->date->toDateString(),
                 'result' => $latest->result,
-                'calories' => $latest->suggestion()?->calories(),
+                'calories' => $isUnsafe ? null : $latest->suggestion()?->calories(),
             ],
         ];
     }

@@ -31,6 +31,8 @@ Ticket: [#50](https://github.com/micahchrls/prep-log/issues/50). Spec: R22, with
 - **A tap outside a sheet doesn't close it,** so a stray tap can't lose typed food or a coach draft. Escape and Close do.
 - **On a past day** only the food card and the entries change.
 
+- **While someone is underweight,** the pace line leaves out the aim of a cut, and the check-in card doesn't name a lower target, which the app would refuse to accept.
+
 ## Risks
 
 - **Turning the phone** changes the width. The layout is chosen when the sheet opens, so typed values stay.
