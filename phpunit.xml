@@ -34,7 +34,9 @@
         <env name="NIGHTWATCH_ENABLED" value="false"/>
         <env name="REGISTRATION_ALLOWED_EMAILS" value="test@example.com" force="true"/>
         <env name="ANTHROPIC_API_KEY" value="" force="true"/>
+        <env name="INERTIA_SSR_ENABLED" value="false" force="true"/>
         <server name="ANTHROPIC_API_KEY" value=""/>
+        <server name="INERTIA_SSR_ENABLED" value="false"/>
         <server name="REGISTRATION_ALLOWED_EMAILS" value="test@example.com"/>
     </php>
 </phpunit>
