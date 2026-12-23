@@ -124,8 +124,8 @@ export function SetForm({
                         </p>
                     )}
                     <div
-                        // Another exercise starts from its own last time, with an empty RPE.
-                        key={exerciseId}
+                        // While adding, another exercise starts from its own last time. While editing, edits stay.
+                        key={set ? 'edit' : exerciseId}
                         className={cn('grid gap-3', set && 'grid-cols-2')}
                     >
                         <FormField
