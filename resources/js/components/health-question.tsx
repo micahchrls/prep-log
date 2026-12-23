@@ -25,7 +25,7 @@ export function HealthQuestion({
                 ].map((option) => (
                     <label
                         key={option.value}
-                        className="flex h-11 items-center gap-3 rounded-md border px-3 text-sm font-medium has-checked:border-foreground has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50"
+                        className="flex h-11 items-center gap-3 rounded-md border bg-card px-3 text-sm font-medium has-checked:border-primary has-focus-visible:ring-[3px] has-focus-visible:ring-ring"
                     >
                         <input
                             type="radio"
@@ -33,7 +33,7 @@ export function HealthQuestion({
                             value={option.value}
                             defaultChecked={option.checked}
                             required
-                            className="size-4 accent-foreground outline-none"
+                            className="size-5 accent-primary outline-none"
                         />
                         {option.label}
                     </label>

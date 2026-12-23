@@ -86,7 +86,7 @@ export default function CheckIn({
                         <p className="text-sm">
                             <Link
                                 href={goalPage()}
-                                className="font-medium underline underline-offset-4"
+                                className="font-medium text-primary underline underline-offset-4"
                             >
                                 Choose a goal
                             </Link>{' '}
@@ -96,7 +96,7 @@ export default function CheckIn({
                     {unjudged && (
                         <div
                             role="status"
-                            className="grid gap-2 rounded-md border p-3"
+                            className="grid gap-2 rounded-md border bg-card p-3"
                         >
                             <h3 className="font-medium">
                                 {resultNames[unjudged.result]}
@@ -188,11 +188,11 @@ function History({ checkIns }: { checkIns: SavedCheckIn[] }) {
     return (
         <section className="grid gap-3">
             <h3 className="font-medium">Earlier check-ins</h3>
-            <ul className="divide-y rounded-md border">
+            <ul className="divide-y rounded-md border bg-card">
                 {checkIns.map((checkIn) => (
                     <li key={checkIn.id}>
                         <details>
-                            <summary className="cursor-pointer rounded-md px-3 py-2 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                            <summary className="cursor-pointer rounded-md px-3 py-3 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring">
                                 <span className="font-medium">
                                     {resultNames[checkIn.result]}
                                 </span>

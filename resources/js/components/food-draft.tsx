@@ -93,7 +93,7 @@ function DraftForm({
             {form.data.lines.map((line, index) => (
                 <fieldset
                     key={index}
-                    className="grid gap-3 rounded-md border p-3"
+                    className="grid gap-3 rounded-md border bg-card p-3"
                 >
                     <legend className="sr-only">
                         Food {index + 1} of {count}

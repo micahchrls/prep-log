@@ -102,13 +102,13 @@ export function FoodEntryForm({
                     ) : (
                         <input type="hidden" name="date" value={date} />
                     )}
-                    <label className="flex min-h-9 items-center gap-3 text-sm">
+                    <label className="flex min-h-11 items-center gap-3 text-sm">
                         <input
                             type="checkbox"
                             name="is_estimate"
                             value="1"
                             defaultChecked={entry?.isEstimate}
-                            className="size-4 accent-foreground"
+                            className="size-5 accent-primary"
                         />
                         These figures are an estimate
                     </label>

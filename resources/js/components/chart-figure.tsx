@@ -79,18 +79,18 @@ export function DataTable<Row>({
             tabIndex={0}
             role="region"
             aria-label={caption}
-            className="max-h-80 overflow-auto rounded-md border outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            className="max-h-80 overflow-auto rounded-md border bg-card outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
         >
             <table className="w-full text-sm tabular-nums">
                 <caption className="sr-only">{caption}</caption>
-                <thead className="sticky top-0 bg-background">
+                <thead className="sticky top-0 bg-card">
                     <tr className="border-b">
                         {columns.map((column) => (
                             <th
                                 key={column.label}
                                 scope="col"
                                 className={cn(
-                                    'px-3 py-2 text-left font-medium text-muted-foreground',
+                                    'px-1.5 py-2 text-left font-medium text-muted-foreground first:pl-3 sm:px-3',
                                     column.numeric && 'text-right',
                                 )}
                             >
@@ -113,7 +113,7 @@ export function DataTable<Row>({
                         >
                             {columns.map((column, index) => {
                                 const className = cn(
-                                    'px-3 py-1.5 text-left font-normal whitespace-nowrap',
+                                    'px-1.5 py-1.5 text-left font-normal whitespace-nowrap first:pl-3 sm:px-3',
                                     column.numeric && 'text-right',
                                 );
 

@@ -47,7 +47,10 @@ export default function Welcome() {
             <Head title="Know whether your plan is working" />
             <div className="mx-auto flex min-h-svh max-w-5xl flex-col px-5 py-5 md:px-8">
                 <header className="flex items-center gap-2 font-semibold">
-                    <AppLogoIcon aria-hidden className="size-7 fill-current" />
+                    <AppLogoIcon
+                        aria-hidden
+                        className="size-7 fill-current text-primary"
+                    />
                     Prep Log
                 </header>
 
@@ -97,7 +100,7 @@ export default function Welcome() {
                                     cx={point.x}
                                     cy={point.dotY}
                                     r="5"
-                                    className="fill-muted-foreground/40"
+                                    className="fill-muted-foreground/70"
                                 />
                             ))}
                             <polyline
@@ -108,7 +111,7 @@ export default function Welcome() {
                                 strokeWidth="5"
                                 strokeLinecap="round"
                                 strokeLinejoin="round"
-                                className="stroke-foreground"
+                                className="stroke-chart-1"
                             />
                         </svg>
                         <figcaption className="text-sm text-muted-foreground">

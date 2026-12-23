@@ -21,8 +21,8 @@ export function RangePicker({ current }: { current: Range }) {
                     preserveScroll
                     aria-current={range.value === current ? 'true' : undefined}
                     className={cn(
-                        'flex h-9 items-center justify-center rounded-md text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50',
-                        range.value === current && 'bg-accent text-foreground',
+                        'flex h-11 items-center justify-center rounded-md text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring',
+                        range.value === current && 'bg-accent text-primary',
                     )}
                 >
                     {range.label}

@@ -38,7 +38,7 @@ export default function Body({ today, trends, measurements }: Props) {
                         ))}
                         <section className="grid gap-3">
                             <h3 className="font-medium">All records</h3>
-                            <ul className="divide-y rounded-md border">
+                            <ul className="divide-y rounded-md border bg-card">
                                 {measurements.map((record) => (
                                     <li
                                         key={record.id}

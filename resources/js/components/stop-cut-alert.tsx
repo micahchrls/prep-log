@@ -6,16 +6,18 @@ import { goal } from '@/routes';
 /** Shown on any day while someone on a cut is underweight. */
 export function StopCutAlert() {
     return (
-        <Alert>
+        <Alert variant="warning">
             <TriangleAlert aria-hidden />
-            <AlertTitle>Time to stop your cut</AlertTitle>
+            <AlertTitle role="heading" aria-level={3}>
+                Time to stop your cut
+            </AlertTitle>
             <AlertDescription>
                 <p>
                     Your weight gives a BMI below 18.5, so losing more
                     isn&apos;t safe.{' '}
                     <Link
                         href={goal()}
-                        className="font-medium text-foreground underline underline-offset-4"
+                        className="font-medium text-current underline underline-offset-4"
                     >
                         Switch to maintenance on the Goal screen
                     </Link>

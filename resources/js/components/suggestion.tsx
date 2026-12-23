@@ -28,7 +28,7 @@ export function Suggestion({
     decidedOn: string | null;
 }) {
     return (
-        <div className="grid gap-3 rounded-md border p-3">
+        <div className="grid gap-3 rounded-md border bg-card p-3">
             <h4 className="text-sm font-medium">Suggested daily target</h4>
             <TargetFigures target={suggestion} />
             {decision && decidedOn ? (

@@ -48,7 +48,7 @@ export default function Today({
                 {stopCut && <StopCutAlert />}
                 {fastLoss && <FastLossAlert fastLoss={fastLoss} />}
                 {goal !== undefined && (
-                    <p className="flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm">
+                    <p className="flex items-center justify-between gap-3 rounded-md border bg-card px-3 py-2 text-sm">
                         <span>
                             {goal
                                 ? `Goal: ${goalNames[goal.type].toLowerCase()}`
@@ -57,14 +57,14 @@ export default function Today({
                         <span className="flex gap-4">
                             <Link
                                 href={goalPage()}
-                                className="font-medium underline underline-offset-4"
+                                className="font-medium text-primary underline underline-offset-4"
                             >
                                 {goal ? 'Targets' : 'Choose a goal'}
                             </Link>
                             {goal && (
                                 <Link
                                     href={checkIn()}
-                                    className="font-medium underline underline-offset-4"
+                                    className="font-medium text-primary underline underline-offset-4"
                                 >
                                     Check-in
                                 </Link>

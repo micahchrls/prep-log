@@ -66,7 +66,7 @@ export function LiftDay({
             {performed.map((exercise) => (
                 <div key={exercise.id} className="grid gap-1">
                     <h4 className="text-sm font-medium">{exercise.name}</h4>
-                    <ol className="divide-y rounded-md border">
+                    <ol className="divide-y rounded-md border bg-card">
                         {sets
                             .filter((set) => set.exerciseId === exercise.id)
                             .map((set, index) => (
