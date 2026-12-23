@@ -105,6 +105,15 @@ it('tells Claude what a review must never say', function () {
         ->toContain('underweight')->toContain('under 18');
 });
 
+it('asks for the body fat of the later of two dates', function () {
+    Http::fake([FakeClaude::URL => FakeClaude::reply(PhotoReviewer::answer())]);
+    $user = PhotoReviewer::person();
+
+    reviewPhotos($user, [PhotoReviewer::photo($user)]);
+
+    expect(json_encode(Http::recorded()->sole()[0]['system']))->toContain('For two dates, describe the later one');
+});
+
 it('sends nothing by opening the screen, without consent, without a key, or while tracking only', function (array $profile, ?string $key, ?int $status) {
     config(['ai.providers.anthropic.key' => $key]);
     Http::fake();

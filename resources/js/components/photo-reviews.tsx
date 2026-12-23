@@ -151,6 +151,7 @@ function Withdraw() {
 
 function ReviewCard({ review }: { review: Review }) {
     const name = review.dates.map(formatDate).join(' and ');
+    const latest = review.dates[review.dates.length - 1];
 
     return (
         <article className="grid gap-3 rounded-md border p-4 text-sm">
