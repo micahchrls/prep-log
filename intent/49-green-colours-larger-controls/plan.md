@@ -25,6 +25,6 @@ Ticket: [#49](https://github.com/micahchrls/prep-log/issues/49). Its colour tabl
 
 ## Risks
 
-- **The low-weight warning on the Goal screen has no heading.** Adding one would change its wording, which needs the owner's decision. It gets the style and the icon.
+- **The low-weight warning on the Goal screen had no heading.** The owner approved adding one: "Your weight is low for a cut". Its sentences don't change.
 - **The week-by-week table on Trends** still scrolls sideways inside its own box on phones. #51 turns it into a list.
 - **A screen that sets its own colours** would keep the old ones. A search for fixed colours and a check of every screen cover this.

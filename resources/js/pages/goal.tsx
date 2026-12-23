@@ -8,7 +8,7 @@ import { TargetFigures } from '@/components/target-figures';
 import type { TargetFiguresData } from '@/components/target-figures';
 import { TargetWorkings } from '@/components/target-workings';
 import type { Workings } from '@/components/target-workings';
-import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { formatDate } from '@/lib/dates';
 import { goalAims, goalNames } from '@/lib/goals';
@@ -208,6 +208,12 @@ function StartGoal({
                                                 role="note"
                                             >
                                                 <TriangleAlert aria-hidden />
+                                                <AlertTitle
+                                                    role="heading"
+                                                    aria-level={3}
+                                                >
+                                                    Your weight is low for a cut
+                                                </AlertTitle>
                                                 <AlertDescription>
                                                     <p>{option.warning}</p>
                                                 </AlertDescription>
