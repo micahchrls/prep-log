@@ -86,7 +86,14 @@ export function WithdrawConsent() {
     );
 }
 
-function SharedData({ title, items }: { title: string; items: string[] }) {
+/** One list of what is or isn't sent. */
+export function SharedData({
+    title,
+    items,
+}: {
+    title: string;
+    items: string[];
+}) {
     return (
         <div className="grid gap-1">
             <h3 className="font-medium">{title}</h3>

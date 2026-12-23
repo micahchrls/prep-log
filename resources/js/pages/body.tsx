@@ -6,6 +6,7 @@ import { LinkTabs } from '@/components/link-tabs';
 import type { MeasurementRecord } from '@/components/measurement-form';
 import type { Trend } from '@/components/measurement-trend';
 import { Measurements } from '@/components/measurements';
+import type { ReviewState } from '@/components/photo-reviews';
 import { ProgressPhotos } from '@/components/progress-photos';
 import type { Photo, Pose } from '@/components/progress-photos';
 import { body } from '@/routes';
@@ -20,6 +21,7 @@ type Props = {
     overview?: Overview;
     photos?: Photo[];
     poses?: Pose[];
+    review?: ReviewState;
     today: string;
     trends: Trend[];
     measurements: MeasurementRecord[];
@@ -37,6 +39,7 @@ export default function Body({
     overview,
     photos,
     poses,
+    review,
     today,
     trends,
     measurements,
@@ -62,6 +65,7 @@ export default function Body({
                         today={today}
                         photos={photos}
                         poses={poses}
+                        review={review}
                     />
                 )}
                 {part === 'measurements' && (

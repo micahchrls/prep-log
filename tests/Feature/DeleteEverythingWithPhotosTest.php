@@ -16,8 +16,8 @@ use Illuminate\Support\Facades\Storage;
 use Tests\Support\PlaceholderPhoto;
 
 /**
- * DeleteEverythingTest was written before progress photos, and fails because their table is empty there. This is the
- * same check with photos.
+ * DeleteEverythingTest was written before progress photos and their reviews, and fails because their tables are empty
+ * there. This is the same check with them.
  *
  * @return array<string, int>
  */
@@ -44,7 +44,8 @@ it('leaves nothing of a deleted account, its photos included, but AI costs witho
     $user->measurements()->create(['date' => '2026-03-01', 'waist_cm' => 85]);
     CoachMessage::factory()->for($user)->create();
     AiRequest::factory()->for($user)->create();
-    app(AddPhoto::class)->handle($user, '2026-03-01', PhotoPose::FrontRelaxed, PlaceholderPhoto::upload());
+    $photo = app(AddPhoto::class)->handle($user, '2026-03-01', PhotoPose::FrontRelaxed, PlaceholderPhoto::upload());
+    $user->photoReviews()->create(['result' => []])->photos()->attach($photo);
 
     // Every table made for this app has a row now, so a new one can't be forgotten here.
     $unused = array_keys(array_filter(rowsInEveryTable(), fn (int $rows): bool => $rows === 0));

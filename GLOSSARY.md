@@ -102,6 +102,14 @@ _Avoid_: Picture, selfie, before and after
 How a person stands in a progress photo, one of ten. Only photos in the same pose are compared.
 _Avoid_: Angle, view
 
+**Photo review**:
+What Claude describes in a person's chosen progress photos: a rough body fat range, muscle groups, changes, and what makes the photos hard to compare. No calculation uses it.
+_Avoid_: Assessment, score, diagnosis
+
+**Muscle group**:
+One of the 13 parts of the body that a photo review can name.
+_Avoid_: Body part, muscle
+
 ### Guidance
 
 **Check-in**:

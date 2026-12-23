@@ -7,7 +7,7 @@ Updated: 2026-12-23. Every part of the [MVP spec](../intent/mvp/spec.md) is buil
 
 Prep Log is for adults working toward a fitness goal. They log weight, food, lifts and measurements, and a check-in based on fixed rules may suggest a target change. Terms are defined in the [glossary](../GLOSSARY.md).
 
-Today the repo holds accounts, sign-in, settings, invite-only registration, navigation between the five main screens, set-up with adult and health screening, weigh-ins with their trend, food entries with daily totals, lifts with key lifts and strength trends, measurements with their changes, figures that explain a person's body (BMI, ideal weight, muscular potential and example macros), private progress photos with a comparison of two dates, and goals with targets that start from formulas or logs and can be set by hand, progress against them, check-ins that judge the goal and may suggest a new target, which a person accepts or rejects, drafts of food entries and sets that the coach makes from typed text, and one conversation with the coach about the logs.
+Today the repo holds accounts, sign-in, settings, invite-only registration, navigation between the five main screens, set-up with adult and health screening, weigh-ins with their trend, food entries with daily totals, lifts with key lifts and strength trends, measurements with their changes, figures that explain a person's body (BMI, ideal weight, muscular potential and example macros), private progress photos with a comparison of two dates and an AI review, and goals with targets that start from formulas or logs and can be set by hand, progress against them, check-ins that judge the goal and may suggest a new target, which a person accepts or rejects, drafts of food entries and sets that the coach makes from typed text, and one conversation with the coach about the logs.
 
 ## 1. System context
 
@@ -15,11 +15,11 @@ Today the repo holds accounts, sign-in, settings, invite-only registration, navi
 flowchart LR
   person([Person]) -- "logs, runs check-ins; asks questions" --> app[Prep Log]
   owner([Owner]) -- "sets allowed emails and the API key" --> app
-  app -- "sends typed food and workouts; questions with recent logs" --> ai[Anthropic API]
+  app -- "sends typed food and workouts; questions with recent logs; chosen progress photos" --> ai[Anthropic API]
   app -- "writes verification and reset emails" --> mail["Resend (locally, the application log)"]
 ```
 
-- **Anthropic answers the coach's requests.** It never receives a person's name, email, date of birth or health screening answer.
+- **Anthropic answers the coach's requests and reviews photos.** It never receives a person's name, email, date of birth or health screening answer. Photos go there only after a consent of their own, and each time the person presses the button.
 - **Resend delivers verification and password reset emails** in production, so it receives the person's email address and those emails. Locally, emails are written to the application log.
 
 ## 2. Containers
@@ -46,7 +46,7 @@ The MVP added no containers, and progress photos add the file storage. The MVP a
 
 ## 3. Data model
 
-The main entities are `USER`, `PASSKEY`, `PROFILE`, `WEIGH_IN`, `FOOD_ENTRY`, `EXERCISE`, `SET`, `KEY_LIFT`, `MEASUREMENT`, `PROGRESS_PHOTO`, `GOAL`, `TARGET`, `CHECK_IN`, `COACH_MESSAGE` and `AI_REQUEST`.
+The main entities are `USER`, `PASSKEY`, `PROFILE`, `WEIGH_IN`, `FOOD_ENTRY`, `EXERCISE`, `SET`, `KEY_LIFT`, `MEASUREMENT`, `PROGRESS_PHOTO`, `PHOTO_REVIEW`, `GOAL`, `TARGET`, `CHECK_IN`, `COACH_MESSAGE` and `AI_REQUEST`.
 
 ```mermaid
 erDiagram
@@ -59,6 +59,8 @@ erDiagram
   USER ||--o{ FOOD_ENTRY : "logs"
   USER ||--o{ MEASUREMENT : "logs"
   USER ||--o{ PROGRESS_PHOTO : "adds"
+  USER ||--o{ PHOTO_REVIEW : "keeps"
+  PHOTO_REVIEW }o--|{ PROGRESS_PHOTO : "describes"
   USER ||--o{ SET : "logs"
   EXERCISE ||--o{ SET : "is performed in"
   USER |o--o{ EXERCISE : "adds own"
@@ -71,10 +73,11 @@ erDiagram
 - **One active goal:** at most one goal per person has no end date.
 - **Targets are dated.** The latest one effective on a day applies to that day, so past days keep the target they had.
 - **Averages, weekly rates, e1RM and totals are calculated, not stored.** Two exceptions keep the figures they used: a goal with its starting target, and a saved check-in.
-- **Coach consent is a time on the profile.** Empty means no data may be sent to Anthropic. One check, `CoachAccess`, covers the key and the consent for every coach feature.
+- **Coach consent is a time on the profile.** Empty means no data may be sent to Anthropic. One check, `CoachAccess`, covers the key and the consent for every coach feature. Photo reviews have a second consent, and neither turns on the other.
 - **A question and its answer are saved together,** only after a normal finish. Someone tracking only can't ask, and their earlier conversation is hidden, not deleted.
 - **Deleting an account deletes the person's records.** AI requests stay for cost tracking, with the link to the person removed. They hold no message text.
 - **A photo is a record and a file.** Three actions keep them in step, and deleting an account deletes its folder of files. A person has one photo for each date and pose, and at most 500.
+- **A photo review describes up to 6 photos** and is deleted with any of them. Nothing but its owner's screen reads it: no calculation and no coach request.
 - **Starter exercises have no owner.** A person's own exercises are visible only to them.
 
 ## 4. Key flows
@@ -150,6 +153,33 @@ sequenceDiagram
   L->>D: Save the entries
 ```
 
+### Review progress photos
+
+```mermaid
+sequenceDiagram
+  actor P as Person
+  participant C as Coach
+  participant B as AI budget
+  participant F as File storage
+  participant A as Anthropic API
+  participant D as PostgreSQL
+  P->>C: Choose up to 6 photos and press the button
+  C->>C: Check tracking-only, API key and the photo consent
+  C->>D: Find the photos through their owner
+  C->>F: Read the files
+  C->>B: Reserve the cost of the images, the text and the longest answer
+  C->>A: Send the photos, poses and dates, once
+  A-->>C: Structured answer
+  alt Not suitable, or refused
+    C-->>P: Show one kind message, save nothing
+  else Incomplete or invalid
+    C-->>P: Say so, save nothing
+  else Valid
+    C->>D: Check under a lock that the photos are still there, then save
+    C-->>P: Show the review
+  end
+```
+
 ## 5. Components
 
 Inside the web app. This view exists to show one boundary: the coach can't reach targets or log entries, except through a draft the person confirms.
@@ -159,7 +189,7 @@ flowchart LR
   ui[Browser UI] -- "credentials, settings" --> auth[Accounts and settings]
   ui -- "entries, confirmed drafts" --> log[Logging]
   ui -- "start a goal, set targets, run a check-in, accept, reject" --> check["Goals, targets and check-ins"]
-  ui -- "questions, typed text" --> coach["Coach: drafts and chat"]
+  ui -- "questions, typed text" --> coach["Coach: drafts, chat and photo reviews"]
   check -- "figures" --> rules[Rules module]
   coach -- "worst-case cost" --> budget["AI budget"]
   coach -- "consent" --> db
@@ -258,6 +288,7 @@ The app starts on the free `laravel.cloud` address, for the owner only.
 - [ADR 0001](adr/0001-rules-set-targets-not-the-coach.md): fixed rules set every target; the coach explains and drafts.
 - [ADR 0002](adr/0002-host-on-laravel-cloud.md): production runs on Laravel Cloud, without server rendering.
 - [ADR 0003](adr/0003-store-progress-photos-as-private-files.md): progress photos are private files that only the app opens.
+- [ADR 0004](adr/0004-send-photos-to-anthropic-only-on-request.md): photos go to Anthropic only on request, after a consent of their own.
 - [MVP spec](../intent/mvp/spec.md): the app keeps its own coach messages, because the AI package's conversation tables don't delete with the person.
 - [MVP spec](../intent/mvp/spec.md): AI spending stops at $10 a month in total and 30 requests per person per day, reserved before each call.
 
@@ -266,6 +297,7 @@ The app starts on the free `laravel.cloud` address, for the owner only.
 - The calorie floors come from summaries of a guideline, not its full text. Check it before anyone else is invited.
 - Several check-in numbers are judgement calls. Review them after 8 weeks of real use.
 - `laravel/ai` hasn't been tried with `claude-opus-5-6`. The owner makes the first real call after the build.
-- Coach answers can take 120 seconds. Laravel Cloud's request time limit isn't in its docs, so a long answer is tested on the live site.
+- Photo reviews were only tested with fake answers. Whether Claude keeps to the instructions with real photos is unproven, so the owner tries them first.
+- Coach answers and photo reviews can take 120 seconds. Laravel Cloud's request time limit isn't in its docs, so a long answer is tested on the live site.
 - CI doesn't test PostgreSQL. Each ticket that changes the database is also checked on the local one.
 - Age and health answers are self-reported. That is acceptable only while the owner knows everyone who can register.

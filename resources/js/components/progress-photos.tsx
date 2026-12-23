@@ -2,6 +2,8 @@ import { Folded } from '@/components/folded';
 import { Panel } from '@/components/panel';
 import { PhotoComparison } from '@/components/photo-comparison';
 import { PhotoForm } from '@/components/photo-form';
+import { PhotoReviews } from '@/components/photo-reviews';
+import type { ReviewState } from '@/components/photo-reviews';
 import { RowActions } from '@/components/row-actions';
 import { formatDate } from '@/lib/dates';
 import { destroy, show } from '@/routes/photos';
@@ -21,15 +23,22 @@ export function ProgressPhotos({
     today,
     photos,
     poses,
+    review,
 }: {
     today: string;
     /** Newest date first. */
     photos: Photo[];
     poses: Pose[];
+    /** Missing for someone tracking only, who gets no reviews. */
+    review?: ReviewState;
 }) {
     const nameOf = (pose: string) =>
         poses.find(({ value }) => value === pose)?.label ?? pose;
     const dates = [...new Set(photos.map(({ date }) => date))];
+
+    const reviews = review && (
+        <PhotoReviews state={review} photos={photos} poses={poses} />
+    );
 
     return (
         <>
@@ -59,12 +68,17 @@ export function ProgressPhotos({
             </Panel>
 
             {photos.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
-                    No photos yet. Only you can open the ones you add.
-                </p>
+                <>
+                    <p className="text-sm text-muted-foreground">
+                        No photos yet. Only you can open the ones you add.
+                    </p>
+                    {/* Without photos, it can still be turned off. */}
+                    {review?.hasConsented && reviews}
+                </>
             ) : (
                 <>
                     <PhotoComparison photos={photos} poses={poses} />
+                    {reviews}
                     <section className="grid gap-4">
                         <h3 className="font-medium">All photos</h3>
                         {dates.map((date) => (

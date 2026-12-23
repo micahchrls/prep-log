@@ -25,8 +25,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $timezone
  * @property bool $tracking_only
  * @property CarbonImmutable|null $coach_consented_at null until the person agrees, and again after withdrawing
+ * @property CarbonImmutable|null $photo_review_consented_at the same for photo reviews, which the coach's consent doesn't cover
  */
-#[Fillable(['date_of_birth', 'height_cm', 'formula', 'activity_level', 'timezone', 'tracking_only', 'coach_consented_at'])]
+#[Fillable(['date_of_birth', 'height_cm', 'formula', 'activity_level', 'timezone', 'tracking_only', 'coach_consented_at', 'photo_review_consented_at'])]
 class Profile extends Model
 {
     /** @use HasFactory<ProfileFactory> */
@@ -90,6 +91,7 @@ class Profile extends Model
             'activity_level' => ActivityLevel::class,
             'tracking_only' => 'boolean',
             'coach_consented_at' => 'immutable_datetime',
+            'photo_review_consented_at' => 'immutable_datetime',
         ];
     }
 }
