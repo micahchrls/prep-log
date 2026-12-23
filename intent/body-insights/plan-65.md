@@ -4,7 +4,7 @@ Spec: `intent/body-insights/spec.md`, B14 to B23, B45 and B46, and the Photos pa
 
 ## Changes, in order
 
-1. **Tests** in `tests/Feature/ProgressPhotoTest.php`, `tests/Feature/ProgressPhotoFilesTest.php` and `tests/Feature/DeletePhotosWithAccountTest.php`. Their photos are drawn in code by `tests/Support/PlaceholderPhoto.php`.
+1. **Tests** in `tests/Feature/ProgressPhotoTest.php`, `tests/Feature/ProgressPhotoFilesTest.php`, `tests/Feature/DeletePhotosWithAccountTest.php` and `tests/Feature/DeleteEverythingWithPhotosTest.php`. Their photos are drawn in code by `tests/Support/PlaceholderPhoto.php`.
 2. **Table** `progress_photos` with a random UUID, and the `PhotoPose` enum.
 3. **`app/Photos/StoredImage`** turns the bytes of a JPEG, PNG or WebP into a new, upright JPEG of at most 1,600 pixels.
 4. **Actions:** `AddPhoto`, `DeletePhoto` and `DeleteAccount`, which hold the person's lock and keep files and records in step. `DeleteAccount` replaces the direct deletes in the profile settings and the demo seeder.
@@ -22,6 +22,6 @@ Spec: `intent/body-insights/spec.md`, B14 to B23, B45 and B46, and the Photos pa
 
 ## Risks
 
-- **`DeleteEverythingTest` fails from here on.** It lists every table that may be empty, and `progress_photos` is new. Existing tests aren't edited, so it stays red until the owner adds the lines. `DeletePhotosWithAccountTest` checks the same for photos.
+- **`DeleteEverythingTest` fails from here on.** It lists every table that may be empty, and `progress_photos` is new. Existing tests aren't edited, so it stays red until the owner adds the lines. `DeleteEverythingWithPhotosTest` makes the same check with photos.
 - **Memory.** A decoded photo needs 4 bytes a pixel, so photos over 16 million pixels are refused before they are opened.
 - **Uploads in production.** Laravel Cloud doesn't document its upload limit, so the browser shrinks photos to well below 2 MB.

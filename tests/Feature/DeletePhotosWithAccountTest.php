@@ -1,10 +1,12 @@
 <?php
 
 use App\Actions\AddPhoto;
+use App\Actions\DeleteAccount;
 use App\Enums\PhotoPose;
 use App\Models\Profile;
 use App\Models\User;
 use Database\Seeders\DemoSeeder;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Facades\Storage;
 use Tests\Support\PlaceholderPhoto;
@@ -35,6 +37,19 @@ it('deletes the photo files of a deleted account, and nobody else\'s', function 
     $this->assertModelMissing($user);
     $this->assertDatabaseMissing('progress_photos', ['user_id' => $user->id]);
     expect(Storage::allFiles())->toEqualCanonicalizing($other->progressPhotos()->pluck('path')->all())->toHaveCount(2);
+});
+
+it('stores nothing for an upload that waited until the account was gone', function () {
+    $user = User::factory()->has(Profile::factory())->create();
+    $sameUser = User::query()->findOrFail($user->id);
+    app(DeleteAccount::class)->handle($sameUser);
+    $disk = Mockery::mock(FilesystemAdapter::class);
+    $disk->shouldNotReceive('put');
+    $disk->shouldReceive('delete')->andReturnTrue();
+    Storage::set(config('filesystems.default'), $disk);
+
+    expect(fn () => app(AddPhoto::class)->handle($user, '2026-03-01', PhotoPose::FrontRelaxed, PlaceholderPhoto::upload()))
+        ->toThrow(ModelNotFoundException::class);
 });
 
 it('never touches the real photos of whoever runs the tests', function () {

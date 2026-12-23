@@ -25,6 +25,8 @@ class AddPhoto
         try {
             return DB::transaction(function () use ($user, $date, $pose, $image, $path): ProgressPhoto {
                 $user->lockForChange();
+                // The account may have been deleted while this waited, and its folder with it.
+                User::query()->findOrFail($user->id);
                 $this->checkRoom($user, $date, $pose);
 
                 if (! Storage::put($path, $image->bytes)) {
