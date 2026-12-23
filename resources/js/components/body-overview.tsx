@@ -133,9 +133,9 @@ function IdealWeightPanel({ ideal }: { ideal: IdealWeight | null }) {
     return (
         <Panel>
             <Title title="Ideal weight, by four formulas">
-                They use your height only, and come from medicine dosing and
-                insurance tables. They know nothing about your muscle or health,
-                so they aren&apos;t goals.
+                They use your height only, and come from an old diet rule,
+                medicine dosing and insurance tables. They know nothing about
+                your muscle or health, so they aren&apos;t goals.
             </Title>
             {ideal === null ? (
                 <p className="text-sm">

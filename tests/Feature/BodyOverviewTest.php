@@ -109,12 +109,13 @@ it('says to stop a cut below 18.5, as Today does', function (GoalType $goal, boo
     expect(bodyProps($user)['overview']['bmi']['stopCut'])->toBe($stopCut);
 })->with(['on a cut' => [GoalType::Cut, true], 'on maintenance' => [GoalType::Maintenance, false]]);
 
-it('gives examples with the calories the Goal screen would give', function () {
-    $user = personOnBody();
+it('gives examples with the calories the Goal screen would give', function (Closure $person, string $maintenanceFrom) {
+    $user = $person();
     $examples = bodyProps($user)['overview']['examples'];
     $goals = collect($this->get(route('goal'))->inertiaProps('options'))->keyBy('type');
 
-    expect(array_column($examples, 'goal'))->toBe(['maintenance', 'cut', 'bulk']);
+    expect(array_column($examples, 'goal'))->toBe(['maintenance', 'cut', 'bulk'])
+        ->and($goals['maintenance']['workings']['maintenanceFrom'])->toBe($maintenanceFrom);
 
     foreach ($examples as $example) {
         expect($example['calories'])->toBe($goals[$example['goal']]['calories'])
@@ -124,7 +125,10 @@ it('gives examples with the calories the Goal screen would give', function () {
             expect(4 * $split['protein'] + 4 * $split['carbs'] + 9 * $split['fat'])->toBeGreaterThanOrEqual($example['calories']);
         }
     }
-});
+})->with([
+    'by the formula' => [fn () => personOnBody(), 'formula'],
+    'from own logs' => [fn () => LoggedPerson::byWeek([80, 80], eaten: 2500), 'logs'],
+]);
 
 it('keeps a cut\'s examples at the floor or the cut limit', function () {
     // A small, inactive, older woman, whose cut stops at the calorie floor.
