@@ -1,5 +1,4 @@
 import { Form, Head, Link } from '@inertiajs/react';
-import { TriangleAlert } from 'lucide-react';
 import {
     FiguresUsed,
     Reasons,
@@ -9,13 +8,14 @@ import type {
     CheckInFigures,
     CheckInResultName,
 } from '@/components/check-in-result';
+import { FastLossAlert } from '@/components/fast-loss-alert';
+import type { FastLoss } from '@/components/fast-loss-alert';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { StopCutAlert } from '@/components/stop-cut-alert';
 import { Suggestion } from '@/components/suggestion';
 import type { Decision } from '@/components/suggestion';
 import type { TargetFiguresData } from '@/components/target-figures';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { formatDate } from '@/lib/dates';
 import { goalNames } from '@/lib/goals';
@@ -41,12 +41,7 @@ type Props = {
     nextOn: string | null;
     canRun: boolean;
     /** Set while losing over 1% a week, whatever the goal. */
-    fastLoss: {
-        weeklyRate: number;
-        isBelowTarget: boolean;
-        /** After two weeks in a row, unless they ate below their target. */
-        suggestsRaise: boolean;
-    } | null;
+    fastLoss: FastLoss | null;
     /** On a cut with a BMI below 18.5. */
     stopCut: boolean;
     unjudged: { result: CheckInResultName; reasons: string[] } | null;
@@ -80,42 +75,7 @@ export default function CheckIn({
                         variant="small"
                     />
                     {stopCut && <StopCutAlert />}
-                    {fastLoss && (
-                        <Alert>
-                            <TriangleAlert aria-hidden />
-                            <AlertTitle>
-                                You&apos;re losing weight fast
-                            </AlertTitle>
-                            <AlertDescription>
-                                <p>
-                                    Your average fell by{' '}
-                                    {Math.abs(fastLoss.weeklyRate)}% last week.
-                                    Losing over 1% a week can cost you muscle
-                                    and energy.
-                                </p>
-                                {fastLoss.isBelowTarget && (
-                                    <p>
-                                        You ate less than your target. Eat up to
-                                        it.
-                                    </p>
-                                )}
-                                {fastLoss.suggestsRaise && (
-                                    <p>
-                                        You also lost over 1% the week before.
-                                        Consider setting a higher target by hand
-                                        on the{' '}
-                                        <Link
-                                            href={goalPage()}
-                                            className="font-medium text-foreground underline underline-offset-4"
-                                        >
-                                            Goal screen
-                                        </Link>
-                                        .
-                                    </p>
-                                )}
-                            </AlertDescription>
-                        </Alert>
-                    )}
+                    {fastLoss && <FastLossAlert fastLoss={fastLoss} />}
                     {goal ? (
                         <Run
                             nextOn={nextOn}

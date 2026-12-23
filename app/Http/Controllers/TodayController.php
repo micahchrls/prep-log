@@ -33,10 +33,11 @@ class TodayController extends Controller
             ],
             'coachAccess' => CoachAccess::for($user),
             'food' => $this->food($user, $this->chosenLogDate($request, $user->profile)),
-            // Left out for someone tracking only, who sees no goal.
+            // Left out for someone tracking only, who sees no goal and none of its warnings.
             ...$user->profile->tracking_only ? [] : [
                 'goal' => $user->activeGoal?->only('type'),
                 'stopCut' => $user->shouldStopCut(),
+                'fastLoss' => $user->fastLossWarning(),
             ],
         ]);
     }

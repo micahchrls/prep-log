@@ -64,7 +64,7 @@ R21. As a person, I want dates to follow my timezone, so that late entries land 
 
 ### Seeing progress
 
-R22. As a person, I want Today to show my 7-day average, weekly rate, today's totals against targets and today's entries, so that I know where I stand. Done when: each figure matches the logs, and missing data shows what to log instead of a zero. On a cut with a BMI below 18.5 it also shows the advice to switch (R33).
+R22. As a person, I want Today to show my 7-day average, weekly rate, today's totals against targets and today's entries, so that I know where I stand. Done when: each figure matches the logs, and missing data shows what to log instead of a zero. Above everything else it shows the advice to switch, on a cut with a BMI below 18.5 (R33), and below that the fast-loss warning (R32), whichever day's food is shown.
 
 R23. As a person, I want weight trends over 4 weeks, 12 weeks or all time, so that I can see past daily noise. Done when: weigh-ins appear as dots and the 7-day average as a line for the chosen range.
 
@@ -86,7 +86,7 @@ R30. As a person, I want check-in rules that fit my goal, so that gaining on a b
 
 R31. As a person, I want changes sized to the gap, so that corrections are proportionate. Done when: suggested calories and macros match the sizing and macro rules, limited by the calorie floor and, on a cut, by the cut limit.
 
-R32. As a person losing weight quickly, I want a warning whatever my goal, so that I don't undereat unnoticed. Done when: losing over 1% a week shows a warning even when no change is allowed, and tells me to eat up to my target if I'm below it. After two weeks in a row of losing over 1%, when I'm not below my target, it also suggests raising the target by hand on the Goal screen, without naming an amount.
+R32. As a person losing weight quickly, I want a warning whatever my goal, so that I don't undereat unnoticed. Done when: losing over 1% a week shows the same warning on Today and Check-in on any day, even when no change is allowed. It can't be dismissed, and it tells me to eat up to my target if I'm below it. After two weeks in a row of losing over 1%, when I'm not below my target, it also suggests raising the target by hand on the Goal screen, without naming an amount.
 
 R33. As a person on a cut who can't safely eat less, I want another option, so that I'm not stuck. Done when: at the lowest target for a cut (the calorie floor or the cut limit, whichever is higher), a check-in advises accepting a slower rate or moving to maintenance, without changing any setting; below a BMI of 18.5 it suggests switching to maintenance, and no goal suggests fewer calories or lets me accept fewer that were suggested earlier. On a cut, Today and Check-in show that advice to switch on any day, without a check-in and with any number of weigh-ins, and it changes nothing by itself.
 
@@ -199,7 +199,7 @@ Fat or protein already below its minimum, because it was set by hand, isn't chan
 | Review training          | On a recomp for 28 days or more, with weight on track and no progress                                      | Yes   |
 | Keep                     | Nothing else applies                                                                                       | Yes   |
 
-Saved results are the judged check-ins that start the 14-day wait. The fast-loss warning (R32) is separate: it shows on the check-in screen at any time, whatever the result. It uses W1 and W2 even if they began before this goal. Two weeks in a row means that W1 is more than 1% below W2 and W2 more than 1% below W3, each with 3 weigh-ins. Without food logged last week, nothing shows that the person ate below their target, so the advice to raise it still shows. The app asks for 5 to 7 weigh-ins a week, and 3 stays the minimum. The advice to stop a cut below a BMI of 18.5 is separate too: Today and Check-in show it on any day, by the same weight as the Goal screen. It needs no check-in and isn't saved, so "switch goal" stays a result of its own.
+Saved results are the judged check-ins that start the 14-day wait. The fast-loss warning (R32) is separate: Today and Check-in show it at any time, whatever the result, except to tracking-only people. It uses W1 and W2 even if they began before this goal. Two weeks in a row means that W1 is more than 1% below W2 and W2 more than 1% below W3, each with 3 weigh-ins. Without food logged last week, nothing shows that the person ate below their target, so the advice to raise it still shows. The app asks for 5 to 7 weigh-ins a week, and 3 stays the minimum. The advice to stop a cut below a BMI of 18.5 is separate too: Today and Check-in show it on any day, by the same weight as the Goal screen. It needs no check-in and isn't saved, so "switch goal" stays a result of its own.
 
 **Goal rules.** Weight decides first, and lifts count only when weight is on track.
 

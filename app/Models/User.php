@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Enums\GoalType;
 use App\Guidance\BodyFigures;
+use App\Guidance\FastLoss;
+use App\Guidance\IntakeReport;
 use App\Guidance\LiftSeries;
 use App\Guidance\OwnMaintenance;
 use App\Guidance\TargetHistory;
@@ -181,6 +183,36 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function shouldStopCut(): bool
     {
         return $this->activeGoal?->type === GoalType::Cut && $this->bodyFigures()?->isUnderweight() === true;
+    }
+
+    /**
+     * The warning about losing over 1% a week. It holds on any day and counts weigh-ins from before the goal as well.
+     *
+     * @return array{weeklyRate: float, isBelowTarget: bool, suggestsRaise: bool}|null
+     */
+    public function fastLossWarning(): ?array
+    {
+        $today = $this->profile->today();
+        $weighIns = $this->weighInSeries($today->subDays(21));
+        $report = new IntakeReport($this->dailyIntake($today->subDays(7)), $weighIns, $this->targetHistory());
+        $lastWeek = array_filter(
+            $report->daysFrom($today->subDays(7)),
+            fn (array $day): bool => $day['date'] < $today->toDateString() && $day['targetCalories'] !== null,
+        );
+
+        $fastLoss = FastLoss::from(
+            $weighIns->lastWeekChange($today),
+            array_sum(array_column($lastWeek, 'calories')),
+            array_sum(array_column($lastWeek, 'targetCalories')),
+            $weighIns->lastWeekChange($today->subWeek()),
+        );
+
+        return $fastLoss === null ? null : [
+            'weeklyRate' => round($fastLoss->weeklyRate, 2),
+            'isBelowTarget' => $fastLoss->isBelowTarget,
+            // Without a goal there is no target to raise.
+            'suggestsRaise' => $fastLoss->suggestsRaise && $this->activeGoal !== null,
+        ];
     }
 
     /**
