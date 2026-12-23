@@ -25,6 +25,7 @@ type Props = {
     /** For each exercise, its latest day before the one shown. */
     lastTimes: LastTime[];
     exercises: Exercise[];
+    muscleGroups: { value: string; label: string }[];
     keyLiftIds: number[];
     maxKeyLifts: number;
     loggedExerciseIds: number[];
@@ -38,6 +39,7 @@ export default function Lifts({
     sets,
     lastTimes,
     exercises,
+    muscleGroups,
     keyLiftIds,
     maxKeyLifts,
     loggedExerciseIds,
@@ -135,7 +137,7 @@ export default function Lifts({
                         >
                             {(close) => (
                                 <>
-                                    <AddExercise />
+                                    <AddExercise muscleGroups={muscleGroups} />
                                     <SetForm
                                         today={today}
                                         date={date}

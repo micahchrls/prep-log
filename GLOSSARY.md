@@ -107,8 +107,20 @@ What Claude describes in a person's chosen progress photos: a rough body fat ran
 _Avoid_: Assessment, score, diagnosis
 
 **Muscle group**:
-One of the 13 parts of the body that a photo review can name.
+One of the 13 parts of the body that the muscle map shows and a photo review can name.
 _Avoid_: Body part, muscle
+
+**Main group**:
+The muscle group an exercise trains most. Each set counts as one for it.
+_Avoid_: Primary muscle, target muscle
+
+**Helping group**:
+A muscle group that works along in an exercise. Each set counts as a half for it. Only starter exercises have them.
+_Avoid_: Secondary muscle, synergist
+
+**Muscle map**:
+The sets each muscle group got in the last 7 days, as a list and on a drawing of a general body.
+_Avoid_: Heat map, body scan
 
 ### Guidance
 

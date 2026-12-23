@@ -2,6 +2,7 @@ import { Form } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { FormField } from '@/components/form-field';
+import { NativeSelect } from '@/components/native-select';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -13,7 +14,12 @@ import { Input } from '@/components/ui/input';
 import { store } from '@/routes/exercises';
 
 /** Adds an exercise that isn't in the list, for this person only. */
-export function AddExercise() {
+export function AddExercise({
+    muscleGroups,
+}: {
+    /** Empty for someone tracking only, who has no muscle map. */
+    muscleGroups: { value: string; label: string }[];
+}) {
     const [open, setOpen] = useState(false);
 
     return (
@@ -56,6 +62,30 @@ export function AddExercise() {
                                 />
                                 I lift my body weight, as in a pull-up
                             </label>
+                            {muscleGroups.length > 0 && (
+                                <FormField
+                                    id="exercise-group"
+                                    label="Main muscle group, optional"
+                                    help="For the muscle map on Body. You can change it there."
+                                    error={errors.main_group}
+                                >
+                                    <NativeSelect
+                                        id="exercise-group"
+                                        name="main_group"
+                                        defaultValue=""
+                                    >
+                                        <option value="">Not grouped</option>
+                                        {muscleGroups.map((group) => (
+                                            <option
+                                                key={group.value}
+                                                value={group.value}
+                                            >
+                                                {group.label}
+                                            </option>
+                                        ))}
+                                    </NativeSelect>
+                                </FormField>
+                            )}
                             <Button disabled={processing}>Add exercise</Button>
                         </>
                     )}

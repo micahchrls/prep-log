@@ -1,4 +1,4 @@
-# Plan: 3D muscle map (#67)
+# Plan: muscle map (#67)
 
 Spec: `intent/body-insights/spec.md`, B35 to B45.
 
@@ -9,7 +9,7 @@ Spec: `intent/body-insights/spec.md`, B35 to B45.
 3. **`app/Guidance/MuscleSets`** adds up sets for each group. **`app/Models/MuscleMap`** reads a person's sets and passes them to it.
 4. **`PUT exercises/{exercise}`** sets the main group of one's own exercise. Adding one takes an optional group.
 5. **The list** on Overview, which does the whole job: every group with its sets, last day and exercises, the key, and one's own exercises with a choice of group.
-6. **The figure** in `muscle-figure.tsx`, made of stretched spheres with names. It loads as a separate file when the panel comes into view, and not with less motion or without WebGL 2. If it fails, the list stays.
+6. **The drawing** in `muscle-drawing.tsx`, front and back, from the shapes of `body-muscles`. It loads as a separate file with Overview. If it fails, the list stays.
 7. **Docs:** glossary, architecture and spec.
 
 ## Tests that prove it
@@ -18,9 +18,13 @@ Spec: `intent/body-insights/spec.md`, B35 to B45.
 - **Starter exercises:** each has a main group, and no group twice.
 - **Own exercises:** choosing a group when adding and later, and "not found" for a starter exercise or someone else's.
 - **Tracking only:** no muscle figures in any response.
-- **In the app:** turning, tapping, the other side, the colours in light and dark, less motion, no WebGL, and when the 3D file loads.
+- **In the app:** tapping every group, the colours in light and dark, the list without the drawing, and which screens load it.
+
+## Changed on the way
+
+A 3D figure made of stretched spheres came first, with three.js. The owner then chose the `body-muscles` drawing, so the figure and its three packages went. The drawing needs no turning, WebGL or motion, and is 8 KB instead of 248 KB compressed.
 
 ## Risks
 
-- **Size.** Three.js is large, so it is in a file of its own that only Overview asks for, once the panel shows.
+- **A small, new library** (version 1.0.0, one author). We use only its shapes, which are data, so it could be replaced in one file.
 - **No starter exercise trains abs mainly.** The group stays grey until someone groups an exercise of their own.

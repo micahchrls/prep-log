@@ -8,7 +8,7 @@ From: `intent/body-insights/brief.md`. Status: approved with the brief on 2026-1
 | [#64](https://github.com/micahchrls/prep-log/issues/64) Your numbers    | B4 to B13    |
 | [#65](https://github.com/micahchrls/prep-log/issues/65) Progress photos | B14 to B23   |
 | [#66](https://github.com/micahchrls/prep-log/issues/66) AI photo review | B24 to B34   |
-| [#67](https://github.com/micahchrls/prep-log/issues/67) 3D muscle map   | B35 to B44   |
+| [#67](https://github.com/micahchrls/prep-log/issues/67) Muscle map      | B35 to B44   |
 
 ## Problem Statement
 
@@ -16,7 +16,7 @@ A person sees whether they follow their plan, but not what their figures mean fo
 
 ## Solution
 
-Body gets three parts. **Overview** explains figures worked out from the profile and weigh-ins, and shows trained muscle groups on a figure. **Photos** keeps private progress photos and can ask Claude to review them. **Measurements** is what Body was before. Everything informs. Only the rules in `app/Guidance` set targets ([ADR 0001](../../docs/adr/0001-rules-set-targets-not-the-coach.md)).
+Body gets three parts. **Overview** explains figures worked out from the profile and weigh-ins, and shows trained muscle groups on a drawing. **Photos** keeps private progress photos and can ask Claude to review them. **Measurements** is what Body was before. Everything informs. Only the rules in `app/Guidance` set targets ([ADR 0001](../../docs/adr/0001-rules-set-targets-not-the-coach.md)).
 
 ## Requirements
 
@@ -110,13 +110,13 @@ B38. As a person, I want to group my own exercises. Done when: I can choose a ma
 
 B39. As a person, I want to know what the map leaves out. Done when: my own exercises without a group are listed as "Not grouped".
 
-B40. As a person, I want to turn and tap the figure. Done when: dragging turns it, a button shows its other side, and tapping a group shows its sets, the last day trained and the exercises.
+B40. As a person, I want to see and tap the figure. Done when: its front and back stand side by side, and tapping a group shows its sets, the last day trained and the exercises.
 
 B41. As a person, I want to read the colours. Done when: one green scale has a key, and grey means no sets.
 
-B42. As a person without 3D, with less motion, or with a screen reader, I want the same figures. Done when: a list with all of them is always there, and with less motion or no 3D it stands alone.
+B42. As a person who can't use the drawing, I want the same figures. Done when: a list with all of them is always there, works by keyboard and screen reader, and stands alone if the drawing can't load. Nothing moves.
 
-B43. As a person on a slow connection, I want the 3D code only when it shows. Done when: it is a separate file that other screens and parts never load.
+B43. As a person on a slow connection, I want the drawing only where it shows. Done when: it is a separate file that other screens and parts never load.
 
 B44. As a person, I want to know that it isn't me. Done when: the screen says that it is a general figure and not my own shape.
 
@@ -130,7 +130,7 @@ B46. As the owner, I want photos to survive a deploy. Done when: `docs/architect
 
 ### Dependencies
 
-Only these, approved with the brief: `three`, `@types/three`, `@react-three/fiber` and `league/flysystem-aws-s3-v3`.
+Only `league/flysystem-aws-s3-v3`, approved with the brief, and `body-muscles`, which the owner chose on 2026-12-23. The brief's `three`, `@types/three` and `@react-three/fiber` are not needed.
 
 ### Activity level texts
 
@@ -204,7 +204,9 @@ Chest, shoulders, biceps, triceps, forearms, upper back, lats, lower back, abs, 
 
 - **Main and helping groups** are columns on the exercise. Which exercise trains what, and counting a helping group as half a set, are judgement calls.
 - **The scale's steps** (under 5, 5 to 9.5, 10 to 14.5, 15 or more sets) are a judgement call too. They describe and don't advise.
-- **The figure** is built in code from simple shapes. No model is downloaded.
+- **The figure** is the front and back drawing of [Body Muscles](https://github.com/vulovix/body-muscles) (Apache 2.0). The owner chose it on 2026-12-23 instead of the brief's 3D figure, so nothing turns.
+- **Our colours, its shapes.** Its own scale runs from yellow to red, which would break B45. We take only the shapes and draw them ourselves.
+- **What fits no group**, such as knees and inner thighs, stays plain. The shape that the library calls upper lats lies over the shoulder blade, so it counts as upper back.
 
 ## Out of Scope
 

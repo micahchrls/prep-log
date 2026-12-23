@@ -1,13 +1,13 @@
 # Prep Log architecture
 
 Artifact: <https://claude.ai/artifact/QyznbQF6jPUYLn29N9WAkL> (private to the owner; slug `c23773c6-2056-42dd-ad73-5f2b9873d0bd`, last published 2026-12-22 from commit `0919816`).
-Updated: 2026-12-23. Every part of the [MVP spec](../intent/mvp/spec.md) is built, and the [body insights](../intent/body-insights/spec.md) are being added.
+Updated: 2026-12-23. Every part of the [MVP spec](../intent/mvp/spec.md) is built, and so are the [body insights](../intent/body-insights/spec.md).
 
 ## Purpose
 
 Prep Log is for adults working toward a fitness goal. They log weight, food, lifts and measurements, and a check-in based on fixed rules may suggest a target change. Terms are defined in the [glossary](../GLOSSARY.md).
 
-Today the repo holds accounts, sign-in, settings, invite-only registration, navigation between the five main screens, set-up with adult and health screening, weigh-ins with their trend, food entries with daily totals, lifts with key lifts and strength trends, measurements with their changes, figures that explain a person's body (BMI, ideal weight, muscular potential and example macros), private progress photos with a comparison of two dates and an AI review, and goals with targets that start from formulas or logs and can be set by hand, progress against them, check-ins that judge the goal and may suggest a new target, which a person accepts or rejects, drafts of food entries and sets that the coach makes from typed text, and one conversation with the coach about the logs.
+Today the repo holds accounts, sign-in, settings, invite-only registration, navigation between the five main screens, set-up with adult and health screening, weigh-ins with their trend, food entries with daily totals, lifts with key lifts and strength trends, measurements with their changes, figures that explain a person's body (BMI, ideal weight, muscular potential and example macros), a map of the muscle groups trained in the last 7 days, private progress photos with a comparison of two dates and an AI review, and goals with targets that start from formulas or logs and can be set by hand, progress against them, check-ins that judge the goal and may suggest a new target, which a person accepts or rejects, drafts of food entries and sets that the coach makes from typed text, and one conversation with the coach about the logs.
 
 ## 1. System context
 
@@ -79,6 +79,7 @@ erDiagram
 - **A photo is a record and a file.** Three actions keep them in step, and deleting an account deletes its folder of files. A person has one photo for each date and pose, and at most 500.
 - **A photo review describes up to 6 photos** and is deleted with any of them. Nothing but its owner's screen reads it: no calculation and no coach request.
 - **Starter exercises have no owner.** A person's own exercises are visible only to them.
+- **Muscle groups are columns on `EXERCISE`:** a main group and a list of helping groups. A person's own exercise may have no main group, and then the muscle map leaves it out.
 
 ## 4. Key flows
 
