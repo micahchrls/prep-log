@@ -162,9 +162,9 @@ class ReviewPhotos
                 }
             }],
             'stronger' => $groups,
-            'stronger.*' => ['distinct', Rule::enum(MuscleGroup::class)],
+            'stronger.*' => ['required', 'distinct', Rule::enum(MuscleGroup::class)],
             'less_developed' => $groups,
-            'less_developed.*' => ['distinct', Rule::enum(MuscleGroup::class), Rule::notIn((array) ($answer['stronger'] ?? []))],
+            'less_developed.*' => ['required', 'distinct', Rule::enum(MuscleGroup::class), Rule::notIn(array_filter((array) ($answer['stronger'] ?? []), is_string(...)))],
             'changes' => [...$sentences, ...$comparesDates ? ['min:1'] : []],
             'changes.*' => $sentence,
             'hard_to_compare' => $sentences,

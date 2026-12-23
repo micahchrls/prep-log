@@ -187,6 +187,8 @@ it('saves no answer that is incomplete or can\'t be right', function (Closure $r
     'above what is possible' => [fn () => FakeClaude::reply(PhotoReviewer::answer(['body_fat_high' => 80]))],
     'no range' => [fn () => FakeClaude::reply(PhotoReviewer::answer(['body_fat_low' => null]))],
     'an unknown muscle group' => [fn () => FakeClaude::reply(PhotoReviewer::answer(['stronger' => ['neck']]))],
+    'an empty muscle group' => [fn () => FakeClaude::reply(PhotoReviewer::answer(['stronger' => ['']]))],
+    'a list for a muscle group' => [fn () => FakeClaude::reply(PhotoReviewer::answer(['stronger' => [['quads']]]))],
     'a group both strong and less developed' => [fn () => FakeClaude::reply(PhotoReviewer::answer(['less_developed' => ['quads']]))],
     'a very long text' => [fn () => FakeClaude::reply(PhotoReviewer::answer(['hard_to_compare' => [str_repeat('a', 301)]]))],
     'missing parts' => [fn () => FakeClaude::reply(['can_review' => true, 'body_fat_low' => 15, 'body_fat_high' => 20])],
