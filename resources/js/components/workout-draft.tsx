@@ -232,7 +232,7 @@ function SetLine({
                             }
                         />
                     </FormField>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center">
                         <Checkbox
                             id={id('bodyweight')}
                             checked={line.is_bodyweight}
@@ -240,7 +240,10 @@ function SetLine({
                                 onBodyweightChange(checked === true)
                             }
                         />
-                        <Label htmlFor={id('bodyweight')}>
+                        <Label
+                            htmlFor={id('bodyweight')}
+                            className="flex min-h-11 flex-1 items-center pl-2"
+                        >
                             Done with body weight
                         </Label>
                     </div>

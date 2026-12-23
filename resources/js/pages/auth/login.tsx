@@ -71,13 +71,18 @@ export default function Login({ status, canResetPassword }: Props) {
                                 <InputError message={errors.password} />
                             </div>
 
-                            <div className="flex min-h-11 items-center space-x-3">
+                            <div className="flex items-center">
                                 <Checkbox
                                     id="remember"
                                     name="remember"
                                     tabIndex={3}
                                 />
-                                <Label htmlFor="remember">Remember me</Label>
+                                <Label
+                                    htmlFor="remember"
+                                    className="flex min-h-11 flex-1 items-center pl-3"
+                                >
+                                    Remember me
+                                </Label>
                             </div>
 
                             <Button
