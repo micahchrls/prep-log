@@ -93,7 +93,7 @@ export default function Profile({
                                             <Link
                                                 href={send()}
                                                 as="button"
-                                                className="text-primary underline underline-offset-4"
+                                                className="inline-flex min-h-11 items-center text-left text-primary underline underline-offset-4"
                                             >
                                                 Click here to re-send the
                                                 verification email.
