@@ -2,6 +2,7 @@ import { Form, router } from '@inertiajs/react';
 import { X } from 'lucide-react';
 import { FormField } from '@/components/form-field';
 import { NativeSelect } from '@/components/native-select';
+import { Panel } from '@/components/panel';
 import { ExerciseOptions } from '@/components/set-form';
 import type { Exercise } from '@/components/set-form';
 import { Button } from '@/components/ui/button';
@@ -20,19 +21,19 @@ export function KeyLifts({
     const chosen = exercises.filter(({ id }) => keyLiftIds.includes(id));
 
     return (
-        <section className="grid gap-3">
+        <Panel>
             <div>
-                <h3 className="font-medium">Key lifts</h3>
+                <h3 className="font-semibold">Key lifts</h3>
                 <p className="text-sm text-muted-foreground">
                     Choose up to {max} exercises to judge your strength by.
                 </p>
             </div>
             {chosen.length > 0 && (
-                <ul className="divide-y rounded-md border bg-card">
+                <ul className="divide-y border-y">
                     {chosen.map((exercise) => (
                         <li
                             key={exercise.id}
-                            className="flex items-center gap-2 py-1 pr-1 pl-3 text-sm"
+                            className="flex items-center gap-2 py-1 text-sm"
                         >
                             <span className="min-w-0 flex-1 break-words">
                                 {exercise.name}
@@ -94,6 +95,6 @@ export function KeyLifts({
                     )}
                 </Form>
             )}
-        </section>
+        </Panel>
     );
 }

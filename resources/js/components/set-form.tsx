@@ -1,9 +1,13 @@
 import { Form } from '@inertiajs/react';
 import { useState } from 'react';
 import { FormField } from '@/components/form-field';
+import InputError from '@/components/input-error';
 import { NativeSelect } from '@/components/native-select';
+import { NumberStepper } from '@/components/number-stepper';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { formatDate } from '@/lib/dates';
+import { cn } from '@/lib/utils';
 import { store, update } from '@/routes/lift-sets';
 
 export type Exercise = { id: number; name: string; isBodyweight: boolean };
@@ -17,8 +21,19 @@ export type LiftSet = {
     rpe: number | null;
 };
 
+/** The sets of an exercise on its latest day before the one shown. */
+export type LastTime = {
+    exerciseId: number;
+    date: string;
+    /** Such as "60 kg × 8, 2 sets of 70 kg × 5". */
+    summary: string;
+    /** The last set, which the next one starts from. */
+    weightKg: number;
+    reps: number;
+};
+
 /**
- * Adds equal sets to the given day, or edits one set. The figures stay after adding, because the
+ * Adds equal sets to the given day, starting from last time, or edits one set. The figures stay after adding, because the
  * next set is often nearly the same.
  */
 export function SetForm({
@@ -26,6 +41,8 @@ export function SetForm({
     date,
     exercises,
     keyLiftIds,
+    exercise,
+    lastTimes = [],
     set,
     onSaved,
 }: {
@@ -33,17 +50,22 @@ export function SetForm({
     date: string;
     exercises: Exercise[];
     keyLiftIds: number[];
+    /** Leaves out the choice of exercise. */
+    exercise?: Exercise;
+    lastTimes?: LastTime[];
     set?: LiftSet;
     onSaved?: () => void;
 }) {
     const action = set ? update.form(set.id) : store.form();
-    const prefix = set ? 'edit-set' : 'set';
+    const prefix = set ? 'edit-set' : exercise ? `set-${exercise.id}` : 'set';
     const [exerciseId, setExerciseId] = useState(
-        set ? String(set.exerciseId) : '',
+        String(set?.exerciseId ?? exercise?.id ?? ''),
+    );
+    const lastTime = lastTimes.find(
+        (last) => String(last.exerciseId) === exerciseId,
     );
     const isBodyweight = exercises.some(
-        (exercise) =>
-            String(exercise.id) === exerciseId && exercise.isBodyweight,
+        ({ id, isBodyweight }) => String(id) === exerciseId && isBodyweight,
     );
 
     return (
@@ -55,33 +77,57 @@ export function SetForm({
         >
             {({ processing, errors }) => (
                 <>
-                    <FormField
-                        id={`${prefix}-exercise`}
-                        label="Exercise"
-                        error={
-                            errors.exercise_id ??
-                            (set ? undefined : errors.date)
-                        }
-                    >
-                        <NativeSelect
-                            id={`${prefix}-exercise`}
-                            name="exercise_id"
-                            value={exerciseId}
-                            onChange={(event) =>
-                                setExerciseId(event.target.value)
-                            }
-                            required
-                        >
-                            <option value="" disabled>
-                                Choose an exercise
-                            </option>
-                            <ExerciseOptions
-                                exercises={exercises}
-                                keyLiftIds={keyLiftIds}
+                    {exercise ? (
+                        <>
+                            <input
+                                type="hidden"
+                                name="exercise_id"
+                                value={exercise.id}
                             />
-                        </NativeSelect>
-                    </FormField>
-                    <div className="grid grid-cols-2 gap-3">
+                            <InputError
+                                message={errors.exercise_id ?? errors.date}
+                                role="alert"
+                            />
+                        </>
+                    ) : (
+                        <FormField
+                            id={`${prefix}-exercise`}
+                            label="Exercise"
+                            error={
+                                errors.exercise_id ??
+                                (set ? undefined : errors.date)
+                            }
+                        >
+                            <NativeSelect
+                                id={`${prefix}-exercise`}
+                                name="exercise_id"
+                                value={exerciseId}
+                                onChange={(event) =>
+                                    setExerciseId(event.target.value)
+                                }
+                                required
+                            >
+                                <option value="" disabled>
+                                    Choose an exercise
+                                </option>
+                                <ExerciseOptions
+                                    exercises={exercises}
+                                    keyLiftIds={keyLiftIds}
+                                />
+                            </NativeSelect>
+                        </FormField>
+                    )}
+                    {lastTime && !exercise && (
+                        <p className="text-sm text-muted-foreground tabular-nums">
+                            Last time, {formatDate(lastTime.date)}:{' '}
+                            {lastTime.summary}
+                        </p>
+                    )}
+                    <div
+                        // While adding, another exercise starts from its own last time. While editing, edits stay.
+                        key={set ? 'edit' : exerciseId}
+                        className={cn('grid gap-3', set && 'grid-cols-2')}
+                    >
                         <FormField
                             id={`${prefix}-weight`}
                             label={
@@ -96,33 +142,61 @@ export function SetForm({
                             }
                             error={errors.weight_kg}
                         >
-                            <Input
-                                id={`${prefix}-weight`}
-                                name="weight_kg"
-                                type="number"
-                                inputMode="decimal"
-                                min={isBodyweight ? '0' : '0.01'}
-                                max="1000"
-                                step="any"
-                                defaultValue={set?.weightKg}
-                                required
-                            />
+                            {set ? (
+                                <Input
+                                    id={`${prefix}-weight`}
+                                    name="weight_kg"
+                                    type="number"
+                                    inputMode="decimal"
+                                    min={isBodyweight ? '0' : '0.01'}
+                                    max="1000"
+                                    step="any"
+                                    defaultValue={set?.weightKg}
+                                    required
+                                />
+                            ) : (
+                                <NumberStepper
+                                    id={`${prefix}-weight`}
+                                    name="weight_kg"
+                                    what={
+                                        isBodyweight ? 'added weight' : 'weight'
+                                    }
+                                    defaultValue={lastTime?.weightKg}
+                                    min={isBodyweight ? 0 : 0.01}
+                                    max={1000}
+                                    step={2.5}
+                                    lowestStep={isBodyweight ? 0 : 0.5}
+                                    decimals
+                                />
+                            )}
                         </FormField>
                         <FormField
                             id={`${prefix}-reps`}
                             label="Reps"
                             error={errors.reps}
                         >
-                            <Input
-                                id={`${prefix}-reps`}
-                                name="reps"
-                                type="number"
-                                inputMode="numeric"
-                                min="1"
-                                max="100"
-                                defaultValue={set?.reps}
-                                required
-                            />
+                            {set ? (
+                                <Input
+                                    id={`${prefix}-reps`}
+                                    name="reps"
+                                    type="number"
+                                    inputMode="numeric"
+                                    min="1"
+                                    max="100"
+                                    defaultValue={set?.reps}
+                                    required
+                                />
+                            ) : (
+                                <NumberStepper
+                                    id={`${prefix}-reps`}
+                                    name="reps"
+                                    what="reps"
+                                    defaultValue={lastTime?.reps}
+                                    min={1}
+                                    max={100}
+                                    step={1}
+                                />
+                            )}
                         </FormField>
                         <FormField
                             id={`${prefix}-rpe`}
@@ -161,15 +235,14 @@ export function SetForm({
                                 label="Equal sets"
                                 error={errors.count}
                             >
-                                <Input
+                                <NumberStepper
                                     id={`${prefix}-count`}
                                     name="count"
-                                    type="number"
-                                    inputMode="numeric"
-                                    min="1"
-                                    max="20"
-                                    defaultValue="1"
-                                    required
+                                    what="equal sets"
+                                    defaultValue={1}
+                                    min={1}
+                                    max={20}
+                                    step={1}
                                 />
                             </FormField>
                         )}

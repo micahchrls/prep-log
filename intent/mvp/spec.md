@@ -54,6 +54,8 @@ R16. As a person, I want to add, edit and delete food entries, so that my day's 
 
 R17. As a person, I want to log sets of an exercise with weight, reps and optional RPE, so that I can follow my lifts. Done when: I can add several equal sets at once, edit or delete each one, use any past date, and reach only my own.
 
+R48. As a person, I want to see what I lifted last time and start from it, so that I don't have to remember or retype it. Done when: each key lift, and each other exercise I did that day, shows every set of its latest day before the chosen one, the form starts from the last of those sets with RPE empty, plus and minus change weight, reps and equal sets within the allowed values, and nothing is saved until I add the sets.
+
 R18. As a person, I want a starter list of exercises plus my own, so that I can log anything. Done when: I can add an exercise and mark it as bodyweight, duplicate names are refused in any letter case, and nobody else sees mine.
 
 R19. As a person, I want to choose up to six key lifts, so that strength is judged on what matters to me. Done when: a seventh is refused.
@@ -70,7 +72,7 @@ R23. As a person, I want weight trends over 4 weeks, 12 weeks or all time, so th
 
 R24. As a person, I want calories and protein charted against the target of each day, and a week-by-week table, so that I can see how closely I follow my targets. Done when: the table shows average weight, weekly change, average calories and protein, and days on target. Each chart starts with last week's average in a sentence, which says how many days were logged when some are missing.
 
-R25. As a person, I want e1RM trends for each exercise, so that I can see strength change. Done when: the best e1RM per date is charted, and sets over 12 reps appear in the log but not the chart.
+R25. As a person, I want e1RM trends for each exercise, so that I can see strength change. Done when: the best e1RM per date is charted, and sets over 12 reps appear in the log but not the chart. One sentence says whether the exercise is holding, up or down over the four weeks up to its last date, or since the date before after a longer break. Up to 1% apart counts as holding.
 
 R26. As a person, I want measurement trends, so that I can see change over time. Done when: each measurement shows its latest value, its change since the first, and a chart.
 

@@ -142,3 +142,14 @@
         @apply bg-background text-foreground;
     }
 }
+
+/* The browser's own small arrows would crowd a number that has plus and minus buttons. */
+.no-spinner {
+    appearance: textfield;
+
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+        appearance: none;
+        margin: 0;
+    }
+}

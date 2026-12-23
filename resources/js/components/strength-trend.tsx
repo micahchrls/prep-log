@@ -1,6 +1,7 @@
 import { ChartFigure, DataTable } from '@/components/chart-figure';
 import { DotsAndLineChart } from '@/components/dots-and-line-chart';
 import { NativeSelect } from '@/components/native-select';
+import { Panel } from '@/components/panel';
 import { ExerciseOptions } from '@/components/set-form';
 import type { Exercise } from '@/components/set-form';
 import { Label } from '@/components/ui/label';
@@ -8,6 +9,8 @@ import { formatDate } from '@/lib/dates';
 
 export type Strength = {
     exerciseId: number;
+    /** How the best e1RM changed lately, in a sentence. */
+    summary: string | null;
     points: { date: string; e1rm: number }[];
 };
 
@@ -27,9 +30,9 @@ export function StrengthTrend({
     const exercise = exercises.find(({ id }) => id === strength?.exerciseId);
 
     return (
-        <section className="grid gap-4">
+        <Panel>
             <div>
-                <h3 className="font-medium">Strength</h3>
+                <h3 className="font-semibold">Strength</h3>
                 <p className="text-sm text-muted-foreground">
                     e1RM is the heaviest single rep a set suggests you could
                     lift. Sets of up to 12 reps count.
@@ -67,6 +70,8 @@ export function StrengthTrend({
                     ) : (
                         <ChartFigure
                             title={`${exercise.name}, best e1RM (kg)`}
+                            summary={strength.summary}
+                            tableLabel="Show best e1RM by date"
                             chart={
                                 <DotsAndLineChart
                                     points={strength.points.map((point) => ({
@@ -112,6 +117,6 @@ export function StrengthTrend({
                     )}
                 </>
             )}
-        </section>
+        </Panel>
     );
 }

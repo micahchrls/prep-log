@@ -1,14 +1,14 @@
-import { Link, router } from '@inertiajs/react';
+import { router } from '@inertiajs/react';
+import { DayPicker } from '@/components/day-picker';
 import { FoodDraft } from '@/components/food-draft';
 import { FoodEntryForm } from '@/components/food-entry-form';
 import type { FoodEntry } from '@/components/food-entry-form';
 import { FormSheet } from '@/components/form-sheet';
 import { Panel } from '@/components/panel';
+import { PastDayNote } from '@/components/past-day-note';
 import type { TargetFiguresData } from '@/components/target-figures';
 import { TurnOnCoach } from '@/components/turn-on-coach';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { formatDate } from '@/lib/dates';
 import { formatFigure } from '@/lib/goals';
 import type { CoachAccess } from '@/pages/coach';
@@ -43,20 +43,23 @@ export function FoodCard({
                 <h3 id="food-heading" className="font-semibold">
                     Food {day}
                 </h3>
-                <DayPicker today={today} date={food.date} />
+                <DayPicker
+                    id="food-day"
+                    today={today}
+                    date={food.date}
+                    onChange={(date) =>
+                        router.get(
+                            dashboard.url({
+                                query: date === today ? {} : { date },
+                            }),
+                            {},
+                            // Keeps focus while a date is typed digit by digit.
+                            { preserveScroll: true, preserveState: true },
+                        )
+                    }
+                />
             </div>
-            {!isToday && (
-                <p className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 rounded-md bg-muted px-3 text-sm">
-                    You&apos;re looking at a past day.
-                    <Link
-                        href={dashboard()}
-                        preserveScroll
-                        className="flex min-h-11 items-center font-medium text-primary underline underline-offset-4"
-                    >
-                        Back to today
-                    </Link>
-                </p>
-            )}
+            {!isToday && <PastDayNote todayUrl={dashboard.url()} />}
 
             <Calories food={food} day={day} />
             {(food.totals || food.target) && (
@@ -92,37 +95,6 @@ export function FoodCard({
                 )}
             </FormSheet>
         </Panel>
-    );
-}
-
-function DayPicker({ today, date }: { today: string; date: string }) {
-    return (
-        <div>
-            <Label htmlFor="food-day" className="sr-only">
-                Day to show
-            </Label>
-            <Input
-                id="food-day"
-                type="date"
-                max={today}
-                defaultValue={date}
-                onChange={(event) => {
-                    const chosen = event.target.value;
-
-                    // Typing a year passes through dates such as 0002-03-10.
-                    if (chosen >= '1900-01-01' && chosen <= today) {
-                        router.get(
-                            dashboard.url({
-                                query: chosen === today ? {} : { date: chosen },
-                            }),
-                            {},
-                            // Keeps focus while a date is typed digit by digit.
-                            { preserveScroll: true, preserveState: true },
-                        );
-                    }
-                }}
-            />
-        </div>
     );
 }
 
