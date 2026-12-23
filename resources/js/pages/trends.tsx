@@ -90,7 +90,7 @@ function WeightTrend({
             legend={[
                 {
                     label: 'Weigh-in',
-                    mark: <DotMark className="bg-muted-foreground/55" />,
+                    mark: <DotMark className="bg-muted-foreground/70" />,
                 },
                 {
                     label: '7-day average',

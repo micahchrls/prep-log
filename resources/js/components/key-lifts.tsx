@@ -28,7 +28,7 @@ export function KeyLifts({
                 </p>
             </div>
             {chosen.length > 0 && (
-                <ul className="divide-y rounded-md border">
+                <ul className="divide-y rounded-md border bg-card">
                     {chosen.map((exercise) => (
                         <li
                             key={exercise.id}

@@ -13,9 +13,11 @@ export type FastLoss = {
 /** Shown on any day while someone loses over 1% a week. */
 export function FastLossAlert({ fastLoss }: { fastLoss: FastLoss }) {
     return (
-        <Alert>
+        <Alert variant="warning">
             <TriangleAlert aria-hidden />
-            <AlertTitle>You&apos;re losing weight fast</AlertTitle>
+            <AlertTitle role="heading" aria-level={3}>
+                You&apos;re losing weight fast
+            </AlertTitle>
             <AlertDescription>
                 <p>
                     Your average fell by {Math.abs(fastLoss.weeklyRate)}% last
@@ -30,7 +32,7 @@ export function FastLossAlert({ fastLoss }: { fastLoss: FastLoss }) {
                         a higher target by hand on the{' '}
                         <Link
                             href={goal()}
-                            className="font-medium text-foreground underline underline-offset-4"
+                            className="font-medium text-current underline underline-offset-4"
                         >
                             Goal screen
                         </Link>

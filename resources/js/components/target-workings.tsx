@@ -43,7 +43,7 @@ export function TargetWorkings({
 
     return (
         <details className="text-sm">
-            <summary className="w-fit cursor-pointer rounded-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50">
+            <summary className="w-fit cursor-pointer rounded-sm py-3 font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring">
                 How this was worked out
             </summary>
             <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-muted-foreground">

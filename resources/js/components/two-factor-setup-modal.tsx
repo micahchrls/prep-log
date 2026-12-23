@@ -109,7 +109,7 @@ function TwoFactorSetupStep({
                     </div>
 
                     <div className="flex w-full space-x-2">
-                        <div className="flex w-full items-stretch overflow-hidden rounded-xl border border-border">
+                        <div className="flex w-full items-stretch overflow-hidden rounded-md border border-input focus-within:ring-[3px] focus-within:ring-ring">
                             {!manualSetupKey ? (
                                 <div className="flex h-full w-full items-center justify-center bg-muted p-3">
                                     <Spinner />
@@ -120,11 +120,13 @@ function TwoFactorSetupStep({
                                         type="text"
                                         readOnly
                                         value={manualSetupKey}
-                                        className="h-full w-full bg-background p-3 text-foreground outline-none"
+                                        className="h-11 w-full bg-card p-3 text-foreground outline-none"
                                     />
                                     <button
+                                        type="button"
+                                        aria-label="Copy the setup key"
                                         onClick={() => copy(manualSetupKey)}
-                                        className="border-l border-border px-3 hover:bg-muted"
+                                        className="w-11 border-l border-input px-3 outline-none hover:bg-muted focus-visible:bg-accent"
                                     >
                                         <IconComponent className="w-4" />
                                     </button>

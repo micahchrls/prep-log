@@ -47,12 +47,12 @@ export function AddExercise() {
                                     required
                                 />
                             </FormField>
-                            <label className="flex min-h-9 items-center gap-3 text-sm">
+                            <label className="flex min-h-11 items-center gap-3 text-sm">
                                 <input
                                     type="checkbox"
                                     name="is_bodyweight"
                                     value="1"
-                                    className="size-4 accent-foreground"
+                                    className="size-5 accent-primary"
                                 />
                                 I lift my body weight, as in a pull-up
                             </label>

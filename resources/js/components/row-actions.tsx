@@ -28,7 +28,7 @@ export function RowActions({
     const close = () => setOpen(null);
 
     return (
-        <div className="flex justify-end">
+        <div className="flex justify-end gap-2">
             <Button
                 variant="ghost"
                 size="icon"

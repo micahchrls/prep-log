@@ -69,7 +69,7 @@ export function FoodDay({
             {food.totals ? (
                 <>
                     <Totals totals={food.totals} target={food.target} />
-                    <ul className="divide-y rounded-md border">
+                    <ul className="divide-y rounded-md border bg-card">
                         {food.entries.map((entry) => (
                             <li
                                 key={entry.id}

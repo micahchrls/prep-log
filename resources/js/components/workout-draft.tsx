@@ -166,7 +166,7 @@ function SetLine({
     const known = exercises.find(({ name }) => name === line.exercise);
 
     return (
-        <fieldset className="grid gap-3 rounded-md border p-3">
+        <fieldset className="grid gap-3 rounded-md border bg-card p-3">
             <legend className="sr-only">
                 Exercise {index + 1} of {count}
             </legend>
@@ -232,7 +232,7 @@ function SetLine({
                             }
                         />
                     </FormField>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center">
                         <Checkbox
                             id={id('bodyweight')}
                             checked={line.is_bodyweight}
@@ -240,7 +240,10 @@ function SetLine({
                                 onBodyweightChange(checked === true)
                             }
                         />
-                        <Label htmlFor={id('bodyweight')}>
+                        <Label
+                            htmlFor={id('bodyweight')}
+                            className="flex min-h-11 flex-1 items-center pl-2"
+                        >
                             Done with body weight
                         </Label>
                     </div>

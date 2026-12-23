@@ -10,7 +10,7 @@ export function AppBottomNav() {
     return (
         <nav
             aria-label="Main screens"
-            className="fixed inset-x-0 bottom-0 z-20 border-t bg-background pb-[env(safe-area-inset-bottom)] md:hidden"
+            className="fixed inset-x-0 bottom-0 z-20 border-t bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
         >
             <ul className="grid h-16 grid-cols-5">
                 {mainNavItems.map((item) => {
@@ -23,7 +23,7 @@ export function AppBottomNav() {
                                 aria-current={isCurrent ? 'page' : undefined}
                                 className={cn(
                                     'flex h-full flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground outline-none focus-visible:bg-accent',
-                                    isCurrent && 'text-foreground',
+                                    isCurrent && 'text-primary',
                                 )}
                             >
                                 {item.icon && (

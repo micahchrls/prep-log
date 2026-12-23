@@ -65,12 +65,14 @@ export function IntakeTrend({
                           {
                               label: 'Eaten',
                               mark: (
-                                  <DotMark className="bg-muted-foreground/55" />
+                                  <DotMark className="bg-muted-foreground/70" />
                               ),
                           },
                           {
                               label: 'Target',
-                              mark: <LineMark className="bg-chart-2" />,
+                              mark: (
+                                  <LineMark className="h-0 rounded-none border-t-2 border-dashed border-chart-2" />
+                              ),
                           },
                       ]
                     : []

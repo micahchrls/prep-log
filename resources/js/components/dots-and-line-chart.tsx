@@ -106,7 +106,7 @@ export function DotsAndLineChart({
                     dot={{
                         r: 4,
                         fill: dotColor,
-                        fillOpacity: joinDots ? 1 : 0.55,
+                        fillOpacity: joinDots ? 1 : 0.7,
                         stroke: 'var(--background)',
                         strokeWidth: 1,
                     }}
@@ -120,6 +120,7 @@ export function DotsAndLineChart({
                         type={stepped ? 'stepAfter' : 'linear'}
                         stroke={lineColor}
                         strokeWidth={2}
+                        strokeDasharray={stepped ? '5 4' : undefined}
                         dot={({ key, cx, cy, index }) =>
                             standsAlone(points, index) ? (
                                 <circle

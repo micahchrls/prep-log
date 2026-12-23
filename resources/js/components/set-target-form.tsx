@@ -35,7 +35,7 @@ export function SetTargetForm({
 
     return (
         <details className="text-sm">
-            <summary className="w-fit cursor-pointer rounded-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50">
+            <summary className="w-fit cursor-pointer rounded-sm py-3 font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring">
                 Set targets by hand
             </summary>
             <Form

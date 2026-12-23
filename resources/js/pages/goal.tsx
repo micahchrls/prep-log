@@ -8,7 +8,7 @@ import { TargetFigures } from '@/components/target-figures';
 import type { TargetFiguresData } from '@/components/target-figures';
 import { TargetWorkings } from '@/components/target-workings';
 import type { Workings } from '@/components/target-workings';
-import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { formatDate } from '@/lib/dates';
 import { goalAims, goalNames } from '@/lib/goals';
@@ -63,7 +63,7 @@ export default function Goal(props: Props) {
                         />
                         <Link
                             href={editBody()}
-                            className="text-sm font-medium underline underline-offset-4"
+                            className="text-sm font-medium text-primary underline underline-offset-4"
                         >
                             Change your health answer
                         </Link>
@@ -117,7 +117,7 @@ function Current({
                     )}
                     <Link
                         href={checkIn()}
-                        className="w-fit text-sm font-medium underline underline-offset-4"
+                        className="w-fit text-sm font-medium text-primary underline underline-offset-4"
                     >
                         Check in on this target
                     </Link>
@@ -158,7 +158,7 @@ function StartGoal({
                     Targets are worked out from your weight.{' '}
                     <Link
                         href={dashboard()}
-                        className="font-medium underline underline-offset-4"
+                        className="font-medium text-primary underline underline-offset-4"
                     >
                         Log your weight on Today
                     </Link>{' '}
@@ -173,7 +173,7 @@ function StartGoal({
                                 {options.map(({ type }) => (
                                     <label
                                         key={type}
-                                        className="flex items-start gap-3 rounded-md border p-3 text-sm has-checked:border-foreground has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50"
+                                        className="flex items-start gap-3 rounded-md border bg-card p-3 text-sm has-checked:border-primary has-focus-visible:ring-[3px] has-focus-visible:ring-ring"
                                     >
                                         <input
                                             type="radio"
@@ -182,7 +182,7 @@ function StartGoal({
                                             required
                                             checked={type === chosen}
                                             onChange={() => setChosen(type)}
-                                            className="mt-0.5 size-4 shrink-0 accent-foreground outline-none"
+                                            className="mt-0.5 size-5 shrink-0 accent-primary outline-none"
                                         />
                                         <span>
                                             <span className="font-medium">
@@ -203,8 +203,17 @@ function StartGoal({
                                     <>
                                         {option.warning && (
                                             // The live region around it already announces it.
-                                            <Alert role="note">
+                                            <Alert
+                                                variant="warning"
+                                                role="note"
+                                            >
                                                 <TriangleAlert aria-hidden />
+                                                <AlertTitle
+                                                    role="heading"
+                                                    aria-level={3}
+                                                >
+                                                    Your weight is low for a cut
+                                                </AlertTitle>
                                                 <AlertDescription>
                                                     <p>{option.warning}</p>
                                                 </AlertDescription>
@@ -236,7 +245,7 @@ function PastGoals({ goals }: { goals: PastGoal[] }) {
     return (
         <section className="grid gap-3">
             <h2 className="font-medium">Past goals</h2>
-            <ul className="divide-y rounded-md border text-sm">
+            <ul className="divide-y rounded-md border bg-card text-sm">
                 {goals.map((goal) => (
                     <li
                         key={goal.id}

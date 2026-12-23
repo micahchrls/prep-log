@@ -6,7 +6,10 @@ export function TurnOnCoach({ offer }: { offer: string }) {
     return (
         <p className="text-sm text-muted-foreground">
             {offer}{' '}
-            <Link href={coach()} className="underline underline-offset-4">
+            <Link
+                href={coach()}
+                className="text-primary underline underline-offset-4"
+            >
                 Turn on the coach
             </Link>
         </p>
