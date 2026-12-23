@@ -4,9 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Concerns\LogValidationRules;
 use App\Enums\CoachAccess;
+use App\Guidance\TrendSentences;
 use App\Models\Exercise;
 use App\Models\LiftSet;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Query\JoinClause;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -32,6 +35,7 @@ class LiftsController extends Controller
             'date' => $date,
             'coachAccess' => CoachAccess::for($user),
             'sets' => $this->sets($user, $date),
+            'lastTimes' => $this->lastTimes($user, $date),
             'exercises' => Exercise::query()->availableTo($user)->orderBy('name')->get()
                 ->map(fn (Exercise $exercise): array => [
                     'id' => $exercise->id,
@@ -62,6 +66,62 @@ class LiftsController extends Controller
     }
 
     /**
+     * For every exercise, its sets on the latest day before a date, and the last of them for the next set to start from.
+     *
+     * @return list<array{exerciseId: int, date: string, summary: string, weightKg: float, reps: int}>
+     */
+    private function lastTimes(User $user, string $date): array
+    {
+        $latestDays = LiftSet::query()
+            ->selectRaw('exercise_id, max(date) as latest_date')
+            ->where('user_id', $user->id)
+            ->where('date', '<', $date)
+            ->groupBy('exercise_id');
+
+        return array_values($user->liftSets()
+            ->select('lift_sets.*')
+            ->joinSub($latestDays, 'latest_days', fn (JoinClause $join) => $join
+                ->on('latest_days.exercise_id', '=', 'lift_sets.exercise_id')
+                ->on('latest_days.latest_date', '=', 'lift_sets.date'))
+            ->with('exercise')
+            ->orderBy('lift_sets.id')
+            ->get()
+            ->groupBy('exercise_id')
+            ->map(function (Collection $sets): array {
+                $last = $sets->reverse()->firstOrFail();
+
+                return [
+                    'exerciseId' => $last->exercise_id,
+                    'date' => $last->date->toDateString(),
+                    'summary' => $this->describe($sets),
+                    'weightKg' => $last->weight_kg,
+                    'reps' => $last->reps,
+                ];
+            })
+            ->all());
+    }
+
+    /**
+     * Such as "60 kg × 8, 2 sets of 70 kg × 5" or "Body weight + 10 kg × 6".
+     *
+     * @param  Collection<int, LiftSet>  $sets  of one exercise
+     */
+    private function describe(Collection $sets): string
+    {
+        $load = fn (LiftSet $set): string => match (true) {
+            ! $set->exercise->is_bodyweight => "{$set->weight_kg} kg",
+            $set->weight_kg === 0.0 => 'Body weight',
+            default => "Body weight + {$set->weight_kg} kg",
+        };
+
+        return $sets->toBase()
+            ->map(fn (LiftSet $set): string => "{$load($set)} × {$set->reps}")
+            ->chunkWhile(fn (string $text, int $key, $chunk): bool => $text === $chunk->last())
+            ->map(fn ($equal): string => ($equal->count() > 1 ? "{$equal->count()} sets of " : '').$equal->first())
+            ->implode(', ');
+    }
+
+    /**
      * The exercise to chart: the one in the address, else a key lift, else the last one logged. Only exercises with sets.
      *
      * @param  list<int>  $keyLiftIds
@@ -78,7 +138,7 @@ class LiftsController extends Controller
     }
 
     /**
-     * @return array{exerciseId: int, points: list<array{date: string, e1rm: float}>}|null
+     * @return array{exerciseId: int, summary: string|null, points: list<array{date: string, e1rm: float}>}|null
      */
     private function strength(User $user, ?int $exerciseId): ?array
     {
@@ -86,15 +146,18 @@ class LiftsController extends Controller
             return null;
         }
 
-        $best = $user->liftSeries(Exercise::query()->findOrFail($exerciseId))->bestByDate();
+        $exercise = Exercise::query()->findOrFail($exerciseId);
+        $best = $user->liftSeries($exercise)->bestByDate();
+        $points = array_map(
+            fn (string $date, float $e1rm): array => ['date' => $date, 'e1rm' => round($e1rm, 1)],
+            array_keys($best),
+            $best,
+        );
 
         return [
             'exerciseId' => $exerciseId,
-            'points' => array_map(
-                fn (string $date, float $e1rm): array => ['date' => $date, 'e1rm' => round($e1rm, 1)],
-                array_keys($best),
-                $best,
-            ),
+            'summary' => TrendSentences::strength($exercise->name, $points),
+            'points' => $points,
         ];
     }
 }
