@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Concerns\LogValidationRules;
 use App\Enums\CoachAccess;
+use App\Enums\MuscleGroup;
 use App\Guidance\TrendSentences;
 use App\Models\Exercise;
 use App\Models\LiftSet;
@@ -42,6 +43,8 @@ class LiftsController extends Controller
                     'name' => $exercise->name,
                     'isBodyweight' => $exercise->is_bodyweight,
                 ]),
+            // For the muscle map, which someone tracking only doesn't have.
+            'muscleGroups' => $user->profile->tracking_only ? [] : MuscleGroup::options(),
             'keyLiftIds' => $keyLiftIds,
             'maxKeyLifts' => User::MAX_KEY_LIFTS,
             'loggedExerciseIds' => $loggedIds,

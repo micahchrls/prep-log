@@ -72,7 +72,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('workout-drafts', [WorkoutDraftController::class, 'store'])->name('workout-drafts.store');
         Route::post('workout-drafts/sets', [WorkoutDraftController::class, 'save'])->name('workout-drafts.save');
         Route::resource('lift-sets', LiftSetController::class)->only(['store', 'update', 'destroy']);
-        Route::post('exercises', [ExerciseController::class, 'store'])->name('exercises.store');
+        Route::resource('exercises', ExerciseController::class)->only(['store', 'update']);
         Route::post('key-lifts', [KeyLiftController::class, 'store'])->name('key-lifts.store');
         Route::delete('key-lifts/{exercise}', [KeyLiftController::class, 'destroy'])->name('key-lifts.destroy');
     });

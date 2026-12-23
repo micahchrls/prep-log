@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\MuscleGroup;
 use Database\Factories\ExerciseFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -17,8 +18,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int|null $user_id
  * @property string $name
  * @property bool $is_bodyweight
+ * @property MuscleGroup|null $main_group null for a person's own exercise until they choose one
+ * @property list<string>|null $helping_groups only starter exercises have them
  */
-#[Fillable(['name', 'is_bodyweight'])]
+#[Fillable(['name', 'is_bodyweight', 'main_group'])]
 class Exercise extends Model
 {
     /** @use HasFactory<ExerciseFactory> */
@@ -30,6 +33,21 @@ class Exercise extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * The groups that work along with the main one.
+     *
+     * @return list<MuscleGroup>
+     */
+    public function helpingGroups(): array
+    {
+        return array_map(MuscleGroup::from(...), $this->helping_groups ?? []);
+    }
+
+    public function trains(MuscleGroup $group): bool
+    {
+        return $this->main_group === $group || in_array($group, $this->helpingGroups(), true);
     }
 
     /**
@@ -48,6 +66,10 @@ class Exercise extends Model
      */
     protected function casts(): array
     {
-        return ['is_bodyweight' => 'boolean'];
+        return [
+            'is_bodyweight' => 'boolean',
+            'main_group' => MuscleGroup::class,
+            'helping_groups' => 'array',
+        ];
     }
 }
