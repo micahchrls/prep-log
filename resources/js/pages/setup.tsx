@@ -1,5 +1,6 @@
 import { Form, Head } from '@inertiajs/react';
 import { BodyDetailFields } from '@/components/body-detail-fields';
+import type { ActivityLevel } from '@/components/body-detail-fields';
 import { FormField } from '@/components/form-field';
 import Heading from '@/components/heading';
 import { HealthQuestion } from '@/components/health-question';
@@ -7,7 +8,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { create, store } from '@/routes/setup';
 
-export default function Setup() {
+export default function Setup({
+    activityLevels,
+}: {
+    activityLevels: ActivityLevel[];
+}) {
     return (
         <>
             <Head title="Set-up" />
@@ -20,7 +25,10 @@ export default function Setup() {
                 <Form {...store.form()} className="grid gap-6">
                     {({ processing, errors }) => (
                         <>
-                            <BodyDetailFields errors={errors} />
+                            <BodyDetailFields
+                                activityLevels={activityLevels}
+                                errors={errors}
+                            />
 
                             <FormField
                                 id="weight_kg"

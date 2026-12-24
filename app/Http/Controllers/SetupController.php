@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\FinishSetup;
+use App\Enums\ActivityLevel;
 use App\Http\Requests\StoreSetupRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,7 +18,7 @@ class SetupController extends Controller
     public function create(Request $request): Response|RedirectResponse
     {
         return $request->user()->profile === null
-            ? Inertia::render('setup')
+            ? Inertia::render('setup', ['activityLevels' => ActivityLevel::options()])
             : to_route('dashboard');
     }
 
