@@ -33,7 +33,8 @@ class AddExerciseRequest extends FormRequest
         return [
             'name' => $this->exerciseNameRules($this->user()),
             'is_bodyweight' => ['boolean'],
-            'main_group' => ['nullable', Rule::enum(MuscleGroup::class)],
+            // For the muscle map, which someone tracking only doesn't have.
+            'main_group' => [Rule::prohibitedIf($this->user()->profile->tracking_only), 'nullable', Rule::enum(MuscleGroup::class)],
         ];
     }
 }

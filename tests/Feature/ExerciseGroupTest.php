@@ -68,3 +68,13 @@ it('refuses to change a group for someone tracking only', function () {
 
     expect($exercise->fresh()->main_group)->toBeNull();
 });
+
+it('takes no group for a new exercise from someone tracking only, who can still add one', function () {
+    $this->user->profile->update(['tracking_only' => true]);
+
+    $this->post(route('exercises.store'), ['name' => 'Ab Wheel', 'main_group' => 'abs'])->assertSessionHasErrors('main_group');
+    expect($this->user->exercises()->count())->toBe(0);
+
+    $this->post(route('exercises.store'), ['name' => 'Ab Wheel'])->assertSessionHasNoErrors();
+    expect($this->user->exercises()->sole()->main_group)->toBeNull();
+});
