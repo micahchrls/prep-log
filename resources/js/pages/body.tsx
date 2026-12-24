@@ -6,16 +6,20 @@ import { LinkTabs } from '@/components/link-tabs';
 import type { MeasurementRecord } from '@/components/measurement-form';
 import type { Trend } from '@/components/measurement-trend';
 import { Measurements } from '@/components/measurements';
+import { ProgressPhotos } from '@/components/progress-photos';
+import type { Photo, Pose } from '@/components/progress-photos';
 import { body } from '@/routes';
 
-type Part = 'overview' | 'measurements';
+type Part = 'overview' | 'photos' | 'measurements';
 
 type Props = {
     part: Part;
     /** Someone tracking only has no Overview. */
     parts: Part[];
-    /** Only sent while it shows. */
+    /** Overview, photos and poses are only sent while they show. */
     overview?: Overview;
+    photos?: Photo[];
+    poses?: Pose[];
     today: string;
     trends: Trend[];
     measurements: MeasurementRecord[];
@@ -23,6 +27,7 @@ type Props = {
 
 const partNames: Record<Part, string> = {
     overview: 'Overview',
+    photos: 'Photos',
     measurements: 'Measurements',
 };
 
@@ -30,6 +35,8 @@ export default function Body({
     part,
     parts,
     overview,
+    photos,
+    poses,
     today,
     trends,
     measurements,
@@ -50,6 +57,13 @@ export default function Body({
                     />
                 )}
                 {overview && <BodyOverview overview={overview} />}
+                {photos && poses && (
+                    <ProgressPhotos
+                        today={today}
+                        photos={photos}
+                        poses={poses}
+                    />
+                )}
                 {part === 'measurements' && (
                     <Measurements
                         today={today}

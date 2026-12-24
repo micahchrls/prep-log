@@ -4,8 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Enums\BodyPart;
 use App\Enums\MeasurementSite;
+use App\Enums\PhotoPose;
 use App\Models\BodyOverview;
 use App\Models\Measurement;
+use App\Models\ProgressPhoto;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Inertia\Inertia;
@@ -29,7 +32,11 @@ class BodyController extends Controller
         return Inertia::render('body', [
             'part' => $part,
             'parts' => BodyPart::availableTo($trackingOnly),
-            ...$part === BodyPart::Overview ? ['overview' => BodyOverview::for($user)] : [],
+            ...match ($part) {
+                BodyPart::Overview => ['overview' => BodyOverview::for($user)],
+                BodyPart::Photos => ['photos' => $this->photos($user), 'poses' => PhotoPose::options()],
+                BodyPart::Measurements => [],
+            },
             'today' => $user->profile->today()->toDateString(),
             'trends' => array_values(array_filter(array_map(
                 fn (MeasurementSite $site): ?array => $this->trend($site, $records),
@@ -76,5 +83,27 @@ class BodyController extends Controller
             'change' => count($points) === 1 ? null : round($latest - $points[0]['cm'], 1),
             'points' => $points,
         ];
+    }
+
+    /**
+     * The newest date first, and each date in the order of the poses.
+     *
+     * @return list<array{id: string, date: string, pose: PhotoPose, width: int, height: int}>
+     */
+    private function photos(User $user): array
+    {
+        return array_values($user->progressPhotos()->get()
+            ->sortBy([
+                fn (ProgressPhoto $a, ProgressPhoto $b): int => $b->date <=> $a->date,
+                fn (ProgressPhoto $a, ProgressPhoto $b): int => $a->pose->order() <=> $b->pose->order(),
+            ])
+            ->map(fn (ProgressPhoto $photo): array => [
+                'id' => $photo->id,
+                'date' => $photo->date->toDateString(),
+                'pose' => $photo->pose,
+                'width' => $photo->width,
+                'height' => $photo->height,
+            ])
+            ->all());
     }
 }

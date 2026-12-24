@@ -13,6 +13,7 @@ use App\Http\Controllers\KeyLiftController;
 use App\Http\Controllers\LiftsController;
 use App\Http\Controllers\LiftSetController;
 use App\Http\Controllers\MeasurementController;
+use App\Http\Controllers\ProgressPhotoController;
 use App\Http\Controllers\SetupController;
 use App\Http\Controllers\TargetController;
 use App\Http\Controllers\TodayController;
@@ -29,6 +30,7 @@ Route::pattern('lift_set', '[0-9]{1,18}');
 Route::pattern('measurement', '[0-9]{1,18}');
 Route::pattern('exercise', '[0-9]{1,18}');
 Route::pattern('check_in', '[0-9]{1,18}');
+Route::pattern('photo', '[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}');
 
 Route::inertia('/', 'welcome')->name('home');
 
@@ -60,6 +62,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('food-drafts/entries', [FoodDraftController::class, 'save'])->name('food-drafts.save');
         Route::resource('food-entries', FoodEntryController::class)->only(['store', 'update', 'destroy']);
         Route::resource('measurements', MeasurementController::class)->only(['store', 'update', 'destroy']);
+        Route::resource('photos', ProgressPhotoController::class)->only(['store', 'show', 'destroy']);
         Route::post('workout-drafts', [WorkoutDraftController::class, 'store'])->name('workout-drafts.store');
         Route::post('workout-drafts/sets', [WorkoutDraftController::class, 'save'])->name('workout-drafts.save');
         Route::resource('lift-sets', LiftSetController::class)->only(['store', 'update', 'destroy']);

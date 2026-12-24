@@ -94,6 +94,14 @@ _Avoid_: Genetic limit, goal physique
 Three ways to split the calories that a goal would start with. They are never a person's target.
 _Avoid_: Suggested macros, target
 
+**Progress photo**:
+A photo of a person in one pose on one date, which only they can open.
+_Avoid_: Picture, selfie, before and after
+
+**Pose**:
+How a person stands in a progress photo, one of ten. Only photos in the same pose are compared.
+_Avoid_: Angle, view
+
 ### Guidance
 
 **Check-in**:

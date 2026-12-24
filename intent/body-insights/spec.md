@@ -187,7 +187,7 @@ They live in `app/Guidance` with the other formulas, take figures and return fig
 - **Poses:** front, side and back relaxed; front and back double biceps; front lat spread; side chest; side triceps; legs front; legs back.
 - **Record:** person, date, pose, path, width and height, with a random UUID as its id. One per person, date and pose.
 - **Files** are on Laravel's default disk, in a folder for each person. Nothing makes a public or temporary address, and the local disk's own file route is off.
-- **Order:** a new photo's file is written before its record and removed if the record fails. A deleted photo's file goes before its record. Both hold the person's lock, and so does deleting an account.
+- **Order:** a new photo's file is written before its record and removed if the record fails. When a file can't be deleted, its record stays. Both hold the person's lock, and so does deleting an account, which deletes the person's whole folder.
 - **Images** are read and written with PHP's GD extension. The browser shrinks a photo before sending it, because PHP often accepts only 2 MB for a file.
 
 ### Photo review
