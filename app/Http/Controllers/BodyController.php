@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\BodyPart;
 use App\Enums\MeasurementSite;
+use App\Models\BodyOverview;
 use App\Models\Measurement;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -17,9 +19,17 @@ class BodyController extends Controller
     public function __invoke(Request $request): Response
     {
         $user = $request->user();
+        $trackingOnly = $user->profile->tracking_only;
+        $chosen = $request->query('part');
+        $part = (is_string($chosen) ? BodyPart::tryFrom($chosen) : null) ?? BodyPart::default($trackingOnly);
+        abort_unless(in_array($part, BodyPart::availableTo($trackingOnly), true), 403);
+
         $records = $user->measurements()->orderBy('date')->get();
 
         return Inertia::render('body', [
+            'part' => $part,
+            'parts' => BodyPart::availableTo($trackingOnly),
+            ...$part === BodyPart::Overview ? ['overview' => BodyOverview::for($user)] : [],
             'today' => $user->profile->today()->toDateString(),
             'trends' => array_values(array_filter(array_map(
                 fn (MeasurementSite $site): ?array => $this->trend($site, $records),
