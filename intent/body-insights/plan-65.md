@@ -22,6 +22,6 @@ Spec: `intent/body-insights/spec.md`, B14 to B23, B45 and B46, and the Photos pa
 
 ## Risks
 
-- **`DeleteEverythingTest` fails from here on.** It lists every table that may be empty, and `progress_photos` is new. Existing tests aren't edited, so it stays red until the owner adds the lines. `DeleteEverythingWithPhotosTest` makes the same check with photos.
+- **`DeleteEverythingTest` lists every table that may be empty,** and `progress_photos` is new. With the owner's approval on 2026-12-24, the test now makes a photo too. `DeleteEverythingWithPhotosTest` also checks that the photo's file goes.
 - **Memory.** A decoded photo needs 4 bytes a pixel, so photos over 16 million pixels are refused before they are opened.
 - **Uploads in production.** Laravel Cloud doesn't document its upload limit, so the browser shrinks photos to well below 2 MB.

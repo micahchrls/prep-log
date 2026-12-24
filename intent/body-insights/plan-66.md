@@ -29,3 +29,7 @@ Spec: `intent/body-insights/spec.md`, B24 to B34 and B45.
 
 - **No real call was made.** There is no API key, so whether Claude follows the instructions and the format with real photos is unproven until the owner tries it.
 - **Time.** A review may take 120 seconds. Laravel Cloud's request limit isn't documented, as for the coach.
+
+## Changed on the way
+
+`DeleteEverythingTest` lists every table that may be empty. With the owner's approval on 2026-12-24, it now makes a photo review too, for `photo_reviews` and `photo_review_photo`.

@@ -16,8 +16,7 @@ use Illuminate\Support\Facades\Storage;
 use Tests\Support\PlaceholderPhoto;
 
 /**
- * DeleteEverythingTest was written before progress photos and their reviews, and fails because their tables are empty
- * there. This is the same check with them.
+ * The same check as DeleteEverythingTest, with a photo that has a file, which has to go too.
  *
  * @return array<string, int>
  */
