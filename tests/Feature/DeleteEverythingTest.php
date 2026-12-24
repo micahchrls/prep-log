@@ -6,6 +6,7 @@ use App\Models\CoachMessage;
 use App\Models\Exercise;
 use App\Models\Goal;
 use App\Models\Profile;
+use App\Models\ProgressPhoto;
 use App\Models\Target;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -35,6 +36,7 @@ it('leaves nothing of a deleted account but AI costs without a person', function
     $user->weighIns()->create(['date' => '2026-03-01', 'weight_kg' => 80]);
     $user->foodEntries()->create(['date' => '2026-03-01', 'name' => 'Porridge', 'calories' => 300, 'protein' => 10, 'carbs' => 50, 'fat' => 6]);
     $user->measurements()->create(['date' => '2026-03-01', 'waist_cm' => 85]);
+    ProgressPhoto::factory()->for($user)->create();
     CoachMessage::factory()->for($user)->create();
     AiRequest::factory()->for($user)->create();
 
