@@ -3,8 +3,10 @@
 namespace App\Http\Requests\Logs;
 
 use App\Concerns\LiftValidationRules;
+use App\Enums\MuscleGroup;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class AddExerciseRequest extends FormRequest
 {
@@ -31,6 +33,8 @@ class AddExerciseRequest extends FormRequest
         return [
             'name' => $this->exerciseNameRules($this->user()),
             'is_bodyweight' => ['boolean'],
+            // For the muscle map, which someone tracking only doesn't have.
+            'main_group' => [Rule::prohibitedIf($this->user()->profile->tracking_only), 'nullable', Rule::enum(MuscleGroup::class)],
         ];
     }
 }

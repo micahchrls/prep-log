@@ -28,6 +28,7 @@ class BodyOverview
             'idealWeight' => self::idealWeight(IdealWeight::for($profile->formula, $profile->height_cm)),
             'potential' => self::potential(MuscularPotential::for($profile->formula, $profile->height_cm)),
             'examples' => $body === null ? [] : self::examples($user, $body),
+            'muscles' => MuscleMap::for($user),
         ];
     }
 

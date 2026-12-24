@@ -87,6 +87,13 @@
     --ring: #5c8a6c;
     --chart-1: #5c8a6c;
     --chart-2: #121412;
+    /* The muscle map: grey for no sets, then more green for more sets. */
+    --muscle-0: #cfd3d0;
+    --muscle-1: #b5d1be;
+    --muscle-2: #86b196;
+    --muscle-3: #55856a;
+    --muscle-4: #2b513c;
+    --muscle-body: #e4e7e4;
     --radius: 0.625rem;
     --sidebar: #ffffff;
     --sidebar-foreground: #121412;
@@ -123,6 +130,12 @@
     --ring: #8fb59a;
     --chart-1: #8fb59a;
     --chart-2: #f1f3f1;
+    --muscle-0: #4a4f4b;
+    --muscle-1: #35614a;
+    --muscle-2: #55906d;
+    --muscle-3: #86bd98;
+    --muscle-4: #c9ecd3;
+    --muscle-body: #2f3330;
     --sidebar: #151715;
     --sidebar-foreground: #f1f3f1;
     --sidebar-primary: #8fb59a;

@@ -4,6 +4,8 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { DataTable } from '@/components/chart-figure';
 import { ChoiceButtons } from '@/components/choice-buttons';
+import { MuscleMap } from '@/components/muscle-map';
+import type { Muscles } from '@/components/muscle-map';
 import { Panel } from '@/components/panel';
 import { StopCutAlert } from '@/components/stop-cut-alert';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -55,6 +57,7 @@ export type Overview = {
     potential: Potential | null;
     /** Empty without a weigh-in. */
     examples: Example[];
+    muscles: Muscles;
 };
 
 /** Figures worked out from the profile and weigh-ins, each with what it means and its limits. */
@@ -70,6 +73,7 @@ export function BodyOverview({ overview }: { overview: Overview }) {
             {overview.examples.length > 0 && (
                 <ExamplesPanel examples={overview.examples} />
             )}
+            <MuscleMap muscles={overview.muscles} />
         </>
     );
 }
