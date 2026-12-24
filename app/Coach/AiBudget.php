@@ -16,14 +16,15 @@ class AiBudget
     /**
      * Reserve the most a request can cost, before it is sent. One lock covers everyone, because the monthly limit does.
      *
-     * @param  string  $sent  everything the request sends
+     * @param  string  $sent  all text the request sends
+     * @param  int  $imageTokens  what its images cost, from imageTokens()
      *
      * @throws CoachUnavailable
      */
-    public function reserve(User $user, AiRequestKind $kind, string $sent, int $maxOutputTokens): AiRequest
+    public function reserve(User $user, AiRequestKind $kind, string $sent, int $maxOutputTokens, int $imageTokens = 0): AiRequest
     {
-        // Counted high on purpose: a token is usually about four characters.
-        $worstCase = $this->cost((int) ceil(mb_strlen($sent) / 2), $maxOutputTokens);
+        // Text is counted high on purpose: a token is usually about four characters.
+        $worstCase = $this->cost((int) ceil(mb_strlen($sent) / 2) + $imageTokens, $maxOutputTokens);
 
         try {
             return Cache::lock('ai-budget', 10)->block(config()->integer('coach.lock_wait_seconds'), function () use ($user, $kind, $worstCase): AiRequest {
@@ -58,6 +59,17 @@ class AiBudget
                 'cost_microdollars' => $this->cost($usage->inputTokens, $usage->outputTokens),
             ] : [],
         ]);
+    }
+
+    /**
+     * What an image counts as input: one token for each started 28 by 28 pixels. Anthropic would shrink a larger image
+     * than the app stores, so its limits don't matter here.
+     *
+     * @see https://platform.claude.com/docs/en/build-with-claude/vision
+     */
+    public static function imageTokens(int $width, int $height): int
+    {
+        return (int) (ceil($width / 28) * ceil($height / 28));
     }
 
     /** In millionths of a dollar. */

@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Enums\BodyPart;
+use App\Enums\CoachAccess;
 use App\Enums\MeasurementSite;
 use App\Enums\PhotoPose;
 use App\Models\BodyOverview;
 use App\Models\Measurement;
+use App\Models\PhotoReview;
 use App\Models\ProgressPhoto;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -34,7 +36,11 @@ class BodyController extends Controller
             'parts' => BodyPart::availableTo($trackingOnly),
             ...match ($part) {
                 BodyPart::Overview => ['overview' => BodyOverview::for($user)],
-                BodyPart::Photos => ['photos' => $this->photos($user), 'poses' => PhotoPose::options()],
+                BodyPart::Photos => [
+                    'photos' => $this->photos($user),
+                    'poses' => PhotoPose::options(),
+                    ...$trackingOnly ? [] : ['review' => $this->review($user)],
+                ],
                 BodyPart::Measurements => [],
             },
             'today' => $user->profile->today()->toDateString(),
@@ -105,5 +111,21 @@ class BodyController extends Controller
                 'height' => $photo->height,
             ])
             ->all());
+    }
+
+    /**
+     * Whether photos can be reviewed, and the saved reviews with the newest first.
+     *
+     * @return array<string, mixed>
+     */
+    private function review(User $user): array
+    {
+        return [
+            'access' => CoachAccess::forPhotoReview($user),
+            'hasConsented' => $user->profile->photo_review_consented_at !== null,
+            'reviews' => array_values($user->photoReviews()->with('photos')->latest('id')->get()
+                ->map(fn (PhotoReview $review): array => $review->shown())
+                ->all()),
+        ];
     }
 }

@@ -126,6 +126,14 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
+     * @return HasMany<PhotoReview, $this>
+     */
+    public function photoReviews(): HasMany
+    {
+        return $this->hasMany(PhotoReview::class);
+    }
+
+    /**
      * The exercises the person added. Exercise::availableTo() includes the starter ones.
      *
      * @return HasMany<Exercise, $this>

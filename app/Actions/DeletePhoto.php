@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Storage;
 class DeletePhoto
 {
     /**
-     * Delete a person's photo with its file. When the file can't be deleted, the record stays and this returns false.
+     * Delete a person's photo with its file and the reviews that used it. When the file can't be deleted, the record stays and this returns false.
      */
     public function handle(User $user, string $id): bool
     {
@@ -19,7 +19,15 @@ class DeletePhoto
             /** @var ProgressPhoto $photo */
             $photo = $user->progressPhotos()->findOrFail($id);
 
-            return Storage::delete($photo->path) && $photo->delete() === true;
+            if (! Storage::delete($photo->path)) {
+                return false;
+            }
+
+            // They describe the photo, so they go with it.
+            $photo->reviews()->get()->each->delete();
+            $photo->delete();
+
+            return true;
         });
     }
 }
