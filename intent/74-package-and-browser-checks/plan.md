@@ -16,7 +16,7 @@ Issue: #74
 
 1. Update `spomky-labs/pki-framework` (1.6.4 to 1.7.0), the one package `composer audit` names.
 2. `tests.yml`: a separate `audit` job runs both audits. A newly found problem shows up red, but doesn't stop a deploy or the tests.
-3. `dependabot.yml`: weekly Composer and npm updates, with minor and patch versions in one PR each.
+3. `dependabot.yml`: weekly Composer and npm updates, with minor and patch versions in one PR each. `vite` and `vite-plus` are left out: `package.json` repeats vite's version under `overrides`, and npm refuses to install when the two differ.
 4. `tests/Browser/SignInTest.php`, with Pest's browser plugin and Playwright: fill in the sign-in form, land on Today, no JavaScript errors. It runs at the end of the `ci` job. It stays out of the suites in `phpunit.xml`, so `php artisan test` doesn't need a browser.
 5. A `/security-review` line in the PR template.
 
