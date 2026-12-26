@@ -34,6 +34,10 @@ updates:
         update-types:
           - "minor"
           - "patch"
+        # Gets its own PR. The React plugin only accepts some versions of it, and npm installs nothing
+        # when they clash, so in the group it can block every other update.
+        exclude-patterns:
+          - "oxc-transform-react"
     ignore:
       # Pest's browser plugin can't run 1.66 yet: https://github.com/pestphp/pest/issues/2125
       # Remove this once a plugin release fixes it.
