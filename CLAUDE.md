@@ -10,7 +10,8 @@ Stack: laravel. Part of the AI dev studio; studio-wide conventions load from the
 - Tests: `php artisan test --compact` (one test: `--filter=TestName`)
 - PHP format: `vendor/bin/pint --dirty`
 - Frontend format and lint (Vite+): `npm run check`; `npm run check:fix` rewrites files
-- Everything CI runs: `composer ci:check`
+- Everything CI runs: `composer ci:check`, then the browser test and `composer audit` and `npm audit`
+- Browser test (signs in, opens Today): `npm run build`, then `vendor/bin/pest tests/Browser`. Once per machine: `npx playwright install chromium`. `php artisan test` leaves it out
 - Routes: `php artisan route:list --except-vendor`
 - Database: PostgreSQL in the local Docker container `pg` on port 5433 (database `prep_log`). Tests use SQLite in memory.
 - Laravel Boost is installed: prefer its documentation search for version-specific Laravel/Inertia APIs.

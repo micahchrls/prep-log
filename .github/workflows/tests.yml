@@ -46,6 +46,29 @@ jobs:
       - name: Run CI Checks
         run: composer ci:check
 
+      - name: Install Browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Sign In With A Real Browser
+        run: vendor/bin/pest tests/Browser
+
+  # On its own, so a newly found problem shows up without stopping a deploy.
+  audit:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check Composer Packages
+        run: composer audit --locked --abandoned=report
+
+      - name: Check npm Packages
+        if: ${{ !cancelled() }}
+        run: npm audit --package-lock-only
+
   deploy:
     needs: ci
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
